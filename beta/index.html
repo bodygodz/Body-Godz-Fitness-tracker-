@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Free beta · Curly Gurl Fitness</title>
+<meta name="description" content="Claim one of 10 free beta spots for Curly Gurl Fitness.">
+<meta property="og:title" content="Free beta · Curly Gurl Fitness">
+<meta property="og:description" content="Claim one of 10 free beta spots for Curly Gurl Fitness.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/beta/">
+<meta property="og:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-logo.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free beta · Curly Gurl Fitness">
+<meta name="twitter:description" content="Claim one of 10 free beta spots for Curly Gurl Fitness.">
+<meta name="twitter:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-logo.png">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="canonical" href="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/beta/">
+<style>
+:root{
+  --navy:#0B0B39; --lav:#E6E2F0; --btn:#796C9B; --press:#6E5F96; --accent:#8A7BB0;
+  --text-2:rgba(11,11,57,.70); --line:rgba(11,11,57,.48);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --focus:0 0 0 3px #fff,0 0 0 5px #8A7BB0;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--navy);font-family:var(--font)}
+body{min-height:100vh}
+.wrap{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px))}
+.logo{display:block;width:164px;height:auto}
+.eyebrow{margin:22px 0 8px;font:700 12px/16px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0 0 10px;font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.02em}
+.lead,.fine,.home{color:var(--text-2);font-size:15px;line-height:22px}
+.lead{margin:0 0 18px}
+.card{background:var(--lav);border-radius:18px;padding:18px 16px 16px}
+.spots{margin:0 0 14px;font-weight:700}
+label{display:block;margin:0 0 6px;font-size:14px;line-height:20px;font-weight:600}
+.field{margin:0 0 14px}
+input{width:100%;background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:12px 14px;font:16px/22px var(--font)}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(138,123,176,.18)}
+input[aria-invalid="true"]{border-color:var(--navy)}
+.fielderr{margin:6px 0 0;font:500 13px/18px var(--font);color:var(--navy)}
+.fielderr[hidden]{display:none !important}
+button{width:100%;min-height:48px;border:none;border-radius:12px;background:var(--btn);color:#fff;font:600 15px/20px var(--font);cursor:pointer}
+button:hover,button:active{background:var(--press)}
+button:focus-visible{outline:none;box-shadow:var(--focus)}
+button:disabled{background:rgba(121,108,155,.40);cursor:not-allowed}
+.fine{margin:14px 0 0}
+.home{margin:22px 0 0}
+.home a{color:var(--accent);font-weight:700}
+.status{margin:0;color:var(--text-2)}
+#loading .status{margin-top:8px}
+noscript p{margin:16px 0;padding:14px;background:var(--lav);border-radius:12px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="logo" src="../images/cgfitness_logo_400w.webp" width="164" height="28" alt="Curly Gurl Fitness">
+  <p class="eyebrow">Free beta</p>
+  <section id="loading" aria-live="polite">
+    <h1>Free beta</h1>
+    <p class="status">Checking spots…</p>
+  </section>
+  <section id="open" hidden>
+    <h1>Join the free beta</h1>
+    <p class="lead">Nic is opening Curly Gurl Fitness to the first <span id="capOpen">10</span> people. Add your name and email to claim a spot.</p>
+    <form class="card" id="joinForm" novalidate>
+      <p class="spots" id="spotsLine">Spots left</p>
+      <div class="field">
+        <label for="joinName">Name</label>
+        <input id="joinName" name="name" maxlength="80" autocomplete="name" placeholder="Your name" required>
+        <p class="fielderr" id="joinNameErr" hidden></p>
+      </div>
+      <div class="field">
+        <label for="joinEmail">Email</label>
+        <input id="joinEmail" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" placeholder="you@email.com" required>
+        <p class="fielderr" id="joinEmailErr" hidden></p>
+      </div>
+      <button type="submit" id="joinBtn">Claim my spot</button>
+      <p class="fine">This saves your spot. It does not create an app login.</p>
+    </form>
+  </section>
+  <section id="done" hidden aria-live="polite">
+    <h1>You're in</h1>
+    <p class="lead">Thanks, <strong id="doneName"></strong>. Your free beta spot is saved. Nic will email <strong id="doneEmail"></strong>.</p>
+  </section>
+  <section id="full" hidden>
+    <h1 id="fullHeading">Beta is full</h1>
+    <p class="lead" id="fullLead"></p>
+    <form class="card" id="waitForm" novalidate>
+      <div class="field">
+        <label for="waitName">Name</label>
+        <input id="waitName" name="name" maxlength="80" autocomplete="name" placeholder="Your name">
+        <p class="fielderr" id="waitNameErr" hidden></p>
+      </div>
+      <div class="field">
+        <label for="waitEmail">Email</label>
+        <input id="waitEmail" name="email" type="email" inputmode="email" maxlength="254" autocomplete="email" placeholder="you@email.com">
+        <p class="fielderr" id="waitEmailErr" hidden></p>
+      </div>
+      <button type="submit" id="waitBtn">Join the waitlist</button>
+    </form>
+  </section>
+  <section id="waitDone" hidden aria-live="polite">
+    <h1>You're on the waitlist</h1>
+    <p class="lead">Thanks, <strong id="waitDoneName"></strong>. Nic will email <strong id="waitDoneEmail"></strong> if a spot opens.</p>
+  </section>
+  <section id="problem" hidden aria-live="polite">
+    <h1>Signup isn't available</h1>
+    <p class="lead" id="problemText">Something went wrong. Check your connection and try again.</p>
+    <button type="button" id="retry">Try again</button>
+  </section>
+  <p class="home"><a href="../">Back to Curly Gurl Fitness</a></p>
+  <noscript><p>Turn on JavaScript to claim a beta spot.</p></noscript>
+</main>
+<script>
+(function(){
+  var PROJECT = "https://igqxmqirscpurssbuacu.supabase.co";
+  var KEY = "sb_publishable_BF_Sqfkxz78CNzAZCHOQcw_jPp5tb5z";
+  var cap = 10;
+
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    ["loading","open","done","full","waitDone","problem"].forEach(function(name){
+      $(name).hidden = name !== id;
+    });
+  }
+  function cleanName(value){
+    return String(value || "").replace(/[\u0000-\u001F\u007F]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function nameOk(name){
+    if(!name || name.length > 80) return false;
+    if(/^[\s\p{P}]+$/u.test(name)) return false;
+    return true;
+  }
+  function emailOk(value){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || ""));
+  }
+  function fieldError(input, err, message){
+    if(message){
+      err.hidden = false;
+      err.textContent = message;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", err.id);
+    }else{
+      err.hidden = true;
+      err.textContent = "";
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  }
+  function spotsLabel(n){
+    return n === 1 ? "1 spot left" : n + " spots left";
+  }
+  function rpc(name, body){
+    return fetch(PROJECT + "/rest/v1/rpc/" + name, {
+      method: "POST",
+      headers: {
+        apikey: KEY,
+        Authorization: "Bearer " + KEY,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify(body || {})
+    }).then(function(res){
+      return res.text().then(function(text){
+        var data = null;
+        if(text){ try { data = JSON.parse(text); } catch(e){ data = { message: text }; } }
+        if(!res.ok){
+          var err = new Error((data && data.message) || "Could not reach signup");
+          err.status = res.status;
+          err.code = data && (data.code || "");
+          throw err;
+        }
+        return data;
+      });
+    });
+  }
+  function showProblem(err){
+    var missing = err && (err.status === 404 || err.code === "PGRST202" || err.code === "42883");
+    $("problemText").textContent = missing
+      ? "Signup isn't open yet. Please try again soon."
+      : "Something went wrong. Check your connection and try again.";
+    show("problem");
+  }
+  function showFull(reason, limit){
+    var n = limit || cap;
+    if(reason === "closed"){
+      $("fullHeading").textContent = "Beta signup is closed";
+      $("fullLead").textContent = "New spots aren't open right now. Join the waitlist and Nic will email you if signup opens again.";
+    }else{
+      $("fullHeading").textContent = "Beta is full";
+      $("fullLead").textContent = "All " + n + " free spots are taken. Leave your name and email, and Nic will reach out if a spot opens.";
+    }
+    show("full");
+  }
+  function readPerson(form){
+    var nameInput = form.querySelector('input[name="name"]');
+    var emailInput = form.querySelector('input[name="email"]');
+    var nameErr = form.querySelectorAll(".fielderr")[0];
+    var emailErr = form.querySelectorAll(".fielderr")[1];
+    var name = cleanName(nameInput.value);
+    var email = String(emailInput.value || "").trim().toLowerCase();
+    var bad = null;
+    if(!nameOk(name)){
+      fieldError(nameInput, nameErr, name.length > 80 ? "Use 80 characters or fewer" : "Enter your name");
+      bad = bad || nameInput;
+    }else fieldError(nameInput, nameErr, "");
+    if(!emailOk(email)){
+      fieldError(emailInput, emailErr, "Enter a valid email");
+      bad = bad || emailInput;
+    }else fieldError(emailInput, emailErr, "");
+    if(bad){ bad.focus(); return null; }
+    return { name: name, email: email, nameInput: nameInput, nameErr: nameErr, emailInput: emailInput, emailErr: emailErr };
+  }
+  function applyStatus(message, person){
+    if(!message) return "error";
+    if(message.ok) return "joined";
+    if(message.status === "duplicate"){
+      fieldError(person.emailInput, person.emailErr, "That email is already signed up.");
+      person.emailInput.focus();
+      return "stay";
+    }
+    if(message.status === "invalid"){
+      var msg = message.message || "Check your name and email";
+      if(/name|80/i.test(msg)){
+        fieldError(person.nameInput, person.nameErr, msg);
+        person.nameInput.focus();
+      }else{
+        fieldError(person.emailInput, person.emailErr, msg);
+        person.emailInput.focus();
+      }
+      return "stay";
+    }
+    if(message.status === "full" || message.status === "closed"){
+      showFull(message.status === "closed" ? "closed" : "full", cap);
+      return "leave";
+    }
+    return "error";
+  }
+  function load(){
+    show("loading");
+    rpc("beta_spots").then(function(data){
+      cap = data && data.cap ? data.cap : 10;
+      $("capOpen").textContent = String(cap);
+      if(data && data.open){
+        var left = typeof data.spots_left === "number" ? data.spots_left : cap;
+        $("spotsLine").textContent = spotsLabel(left);
+        show("open");
+        $("joinName").focus();
+        return;
+      }
+      showFull(data && data.reason === "closed" ? "closed" : "full", cap);
+    }).catch(showProblem);
+  }
+  $("joinForm").addEventListener("submit", function(event){
+    event.preventDefault();
+    var person = readPerson($("joinForm"));
+    if(!person) return;
+    var button = $("joinBtn");
+    button.disabled = true;
+    button.textContent = "Saving…";
+    rpc("beta_signup", { p_name: person.name, p_email: person.email }).then(function(data){
+      var next = applyStatus(data, person);
+      if(next === "joined"){
+        $("doneName").textContent = person.name;
+        $("doneEmail").textContent = person.email;
+        show("done");
+        return;
+      }
+      if(next === "error") showProblem(new Error("Could not save"));
+    }).catch(function(err){
+      showProblem(err);
+    }).then(function(){
+      button.disabled = false;
+      button.textContent = "Claim my spot";
+    });
+  });
+  $("waitForm").addEventListener("submit", function(event){
+    event.preventDefault();
+    var person = readPerson($("waitForm"));
+    if(!person) return;
+    var button = $("waitBtn");
+    button.disabled = true;
+    button.textContent = "Saving…";
+    rpc("beta_waitlist", { p_name: person.name, p_email: person.email }).then(function(data){
+      var next = applyStatus(data, person);
+      if(next === "joined"){
+        $("waitDoneName").textContent = person.name;
+        $("waitDoneEmail").textContent = person.email;
+        show("waitDone");
+        return;
+      }
+      if(next === "error") showProblem(new Error("Could not save"));
+    }).catch(function(err){
+      showProblem(err);
+    }).then(function(){
+      button.disabled = false;
+      button.textContent = "Join the waitlist";
+    });
+  });
+  $("retry").addEventListener("click", load);
+  load();
+})();
+</script>
+</body>
+</html>
