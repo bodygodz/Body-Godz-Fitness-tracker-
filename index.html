@@ -1748,11 +1748,11 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 <div class="scrim" id="toolScrim" hidden></div>
 <div id="welcome" class="welcome">
   <div id="welcomeFront">
-    <div class="tz-hello" id="welcomeHello">
+    <div class="tz-hello" id="welcomeHello" hidden>
       <p class="tz-lets">Let's Go,</p>
       <h2>Log in</h2>
     </div>
-    <p class="tz-date">Sign in to your account</p>
+    <p class="tz-date" id="welcomeHelloDate" hidden>Sign in to your account</p>
     <section class="front-hero">
       <div class="phonehero">
         <div class="phonehero-copy">
@@ -1992,18 +1992,29 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <button type="button" class="featlink" id="welcomeWeek">Calendar and videos <span aria-hidden="true">›</span></button>
     </section>
   </div>
+  <div id="welcomeSide" hidden>
+    <div class="card tzlogin sidepick">
+      <div class="tzlogin-banner"><img src="images/cgfitness_logo.webp" alt="Curly Gurl Fitness"></div>
+      <h2 id="sideHello">I am a</h2>
+      <p class="tzlogin-lead">Pick one, then create the account.</p>
+      <button type="button" class="sidebtn" id="sideTrainer">I'm a trainer</button>
+      <button type="button" class="sidebtn" id="sideClient">I'm a client</button>
+      <button type="button" class="tzlogin-link" id="sideToLogin">Already have an account? Log in</button>
+    </div>
+  </div>
   <div id="welcomeSignup" hidden>
-    <button type="button" class="iconback" id="signupBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <form class="card" id="signupForm">
-      <h2>Sign up</h2>
+    <form class="card tzlogin" id="signupForm">
+      <div class="tzlogin-banner"><img src="images/cgfitness_logo.webp" alt="Curly Gurl Fitness"></div>
+      <h2 id="signupHeading">Sign up</h2>
+      <p class="side-now" id="signupSideLine"><span id="signupSideText">Trainer account</span><button type="button" class="sideclear" id="signupSideChange">Change</button></p>
       <p class="note" id="signupLocalNote" style="margin-bottom:10px"></p>
       <div class="field"><label class="f" for="signupName">Name</label><input id="signupName" maxlength="60" autocomplete="name" placeholder="Your name"><p class="fielderr" id="signupNameErr" hidden></p></div>
       <div class="field"><label class="f" for="signupEmail">Email</label><input id="signupEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><p class="fieldhelp" id="signupEmailHelp" hidden>Trainer and client need two different emails.</p><p class="fielderr" id="signupEmailErr" hidden></p></div>
       <div class="field"><label class="f" for="signupPass">Password</label><input id="signupPass" type="password" autocomplete="new-password" placeholder="Password"><p class="fieldhelp">At least 6 characters.</p><p class="fielderr" id="signupPassErr" hidden></p></div>
-      <div class="field">
+      <div class="field" id="signupRoleField" hidden>
         <label class="f" id="signupRoleLabel">I am a</label>
         <div class="segment" id="signupRoles" role="radiogroup" aria-labelledby="signupRoleLabel">
-          <button type="button" class="chip sel" role="radio" data-role="trainer" aria-checked="true">Trainer</button>
+          <button type="button" class="chip" role="radio" data-role="trainer" aria-checked="false">Trainer</button>
           <button type="button" class="chip" role="radio" data-role="client" aria-checked="false">Client</button>
         </div>
       </div>
@@ -2012,30 +2023,30 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
         <input id="signupCode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="Optional, from your trainer">
       </div>
       <button class="primary full" type="submit">Create account</button>
-      <button type="button" class="full" id="signupToLogin" style="margin-top:8px">Already have an account? Log in</button>
+      <button type="button" class="tzlogin-link" id="signupToLogin">Already have an account? Log in</button>
     </form>
   </div>
   <div id="welcomeLogin">
-    <button type="button" class="iconback" id="loginBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-    <div class="card" id="loginCard">
+    <button type="button" class="iconback" id="loginBack" aria-label="Back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="card tzlogin" id="loginCard">
+      <div class="tzlogin-banner"><img src="images/cgfitness_logo.webp" alt="Curly Gurl Fitness"></div>
       <h2 id="loginHeading">Log in</h2>
+      <p class="side-now" id="loginSideLine" hidden><span id="loginSideText"></span><button type="button" class="sideclear" id="loginSideChange">Change</button></p>
       <p class="note" id="loginLocalNote" style="margin-bottom:10px"></p>
       <form id="loginForm">
-        <div class="field">
+        <div class="field" id="loginRoleField" hidden>
           <label class="f" id="loginRoleLabel">I am a</label>
           <div class="segment" id="loginRoles" role="radiogroup" aria-labelledby="loginRoleLabel">
-            <button type="button" class="chip sel" role="radio" data-loginrole="trainer" aria-checked="true">Trainer</button>
+            <button type="button" class="chip" role="radio" data-loginrole="trainer" aria-checked="false">Trainer</button>
             <button type="button" class="chip" role="radio" data-loginrole="client" aria-checked="false">Client</button>
           </div>
         </div>
-        <div class="field"><label class="f" for="loginEmail">Email</label><input id="loginEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com"><p class="fielderr" id="loginEmailErr" hidden></p></div>
+        <div class="field"><label class="f" for="loginEmail">Email</label><input id="loginEmail" type="email" inputmode="email" autocomplete="email" placeholder="Email"><p class="fielderr" id="loginEmailErr" hidden></p></div>
         <div class="field"><label class="f" for="loginPass">Password</label><div class="passwrap"><input id="loginPass" type="password" autocomplete="current-password" placeholder="Password"><button type="button" class="eye" id="loginEye" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="1.75"/><path class="shut" d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button></div><p class="fielderr" id="loginPassErr" hidden></p></div>
-        <div class="forgotrow">
-          <button type="button" class="forgot" id="forgotOpen">Forgot password</button>
-          <label class="remember" for="loginRemember"><input id="loginRemember" type="checkbox"> Remember me</label>
-        </div>
-        <button class="primary full" type="submit">Log in</button>
-        <button type="button" class="full" id="loginToSignup" style="margin-top:8px">Need an account? Sign up</button>
+        <button type="button" class="tzlogin-link" id="forgotOpen">Forgot password / Resend invite</button>
+        <button class="primary full" type="submit">Sign in</button>
+        <label class="remember tzstay" for="loginRemember"><input id="loginRemember" type="checkbox"> Stay signed in</label>
+        <button type="button" class="tzlogin-link" id="loginToSignup">Need an account? Sign up</button>
       </form>
       <form id="forgotForm" hidden>
         <p class="note" id="forgotNote" style="margin-bottom:10px">Set a new password for this account.</p>
@@ -3123,6 +3134,10 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 </section>
 
 <!-- ============ YOU ============ -->
+<section class="page" id="page-plans">
+  <h2 class="asktitle">Subscriptions</h2>
+  <div id="plansBody"></div>
+</section>
 <section class="page" id="page-you">
   <h2 class="asktitle" id="youTitle">You</h2>
   <div id="youBody"></div>
@@ -3155,7 +3170,6 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <button type="button" class="navitem" data-tab="checkin"><span class="grow">Progress</span></button>
     <button type="button" class="navitem" data-tab="videos"><span class="grow">Videos</span></button>
     <button type="button" class="navitem" data-tab="ask"><span class="grow">Ask AI</span></button>
-    <button type="button" class="navitem" data-tab="settings"><span class="grow">Settings</span></button>
   </section>
   <div class="findclient" id="menuFind" hidden>
     <label class="findbox">
@@ -3164,7 +3178,14 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     </label>
     <div class="findhits" id="menuFindHits" hidden></div>
   </div>
-  <div class="rolepick" id="menuRoles" role="group" aria-label="Trainer or client">
+  <section class="menugroup" id="menuAccount">
+    <p class="menulabel">Account</p>
+    <button type="button" class="navitem" data-tab="you"><span class="grow">Profile</span></button>
+    <button type="button" class="navitem" data-tab="plans"><span class="grow">Subscriptions</span></button>
+    <button type="button" class="navitem" data-tab="settings"><span class="grow">Settings</span></button>
+  </section>
+  <p class="menulabel" id="menuRoleLabel">Switch side</p>
+  <div class="rolepick" id="menuRoles" role="group" aria-label="Switch between trainer and client">
     <button type="button" data-menurole="trainer" aria-pressed="false">Trainer</button>
     <button type="button" data-menurole="client" aria-pressed="false">Client</button>
   </div>
@@ -4324,7 +4345,7 @@ function customProgress(date, c){
 }
 
 /* ---------- Navigation ---------- */
-const TITLES = {overview:"Clients", clients:"Clients", today:"Home", meals:"Meals", workout:"Workouts", library:"Library", weight:"Weight", photos:"Photos", checkin:"Goals", bmi:"BMI", coach:"Coach", settings:"Settings", checklist:"Checklist", notifications:"Notifications", events:"Events", calendar:"My calendar", videos:"Videos", sessions:"Sessions", ask:"Ask AI", you:"Profile", librarynote:"Habits"};
+const TITLES = {overview:"Clients", clients:"Clients", today:"Home", meals:"Meals", workout:"Workouts", library:"Library", weight:"Weight", photos:"Photos", checkin:"Goals", bmi:"BMI", coach:"Coach", settings:"Settings", plans:"Subscriptions", checklist:"Checklist", notifications:"Notifications", events:"Events", calendar:"My calendar", videos:"Videos", sessions:"Sessions", ask:"Ask AI", you:"Profile", librarynote:"Habits"};
 let currentTab = "today";
 let libraryNote = "habits";
 let diaryDate = todayStr();
@@ -4353,7 +4374,7 @@ function signedInTrainer(){
   return !!(account && account.role==="trainer");
 }
 function clientView(){ return ID.role==="client"; }
-function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="workout" || tab==="events" || tab==="calendar" || tab==="checkin" || tab==="photos" || tab==="coach" || tab==="sessions" || tab==="videos" || tab==="you" || tab==="settings" || tab==="weight" || tab==="bmi" || tab==="library" || tab==="notifications"; }
+function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="workout" || tab==="events" || tab==="calendar" || tab==="checkin" || tab==="photos" || tab==="coach" || tab==="sessions" || tab==="videos" || tab==="you" || tab==="settings" || tab==="plans" || tab==="weight" || tab==="bmi" || tab==="library" || tab==="notifications"; }
 function sessionsVisible(){ return trainerHere() || clientView(); }
 function go(tab){
   if(!TITLES[tab]) tab="today";
@@ -4498,7 +4519,8 @@ function syncMenu(){
   });
   document.body.classList.toggle("trainer-bar", trainerAsk);
   const onWelcome = document.body.classList.contains("welcome-on");
-  if($("menuRoles")) $("menuRoles").hidden = client && !onWelcome;
+  if($("menuRoles")) $("menuRoles").hidden = onWelcome || !(currentAuth() && currentAuth().email);
+  if($("menuRoleLabel")) $("menuRoleLabel").hidden = onWelcome || !(currentAuth() && currentAuth().email);
   const roleShown = onWelcome ? menuRole() : ID.role;
   document.querySelectorAll("#menuRoles [data-menurole]").forEach(b=>{
     const on = b.dataset.menurole===roleShown;
@@ -5780,6 +5802,19 @@ document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>b.onclick=()=>{
 document.querySelectorAll("#menuRoles [data-menurole]").forEach(b=>{
   b.onclick = () => chooseMenuRole(b.dataset.menurole);
 });
+function switchSignedInSide(role){
+  if(role!=="trainer" && role!=="client") return;
+  const auth = currentAuth();
+  if(!auth || !auth.email) return;
+  const account = accountForAuth(auth) || {email:auth.email, id:auth.id||"", name:String(auth.email).split("@")[0], role:role, createdAt:Date.now()};
+  const next = Object.assign({}, account, {email:auth.email, id:auth.id||account.id, role:role});
+  rememberAccount(next);
+  localStorage.setItem(AUTH_KEY, JSON.stringify({email:auth.email, id:next.id, role:role, remember:!!auth.remember}));
+  localStorage.setItem(MENU_ROLE_KEY, role);
+  signupRole = role;
+  loginRole = role;
+  setRole(role);
+}
 function chooseMenuRole(role){
   if(role!=="trainer" && role!=="client") return;
   const onWelcome = document.body.classList.contains("welcome-on");
@@ -5792,29 +5827,12 @@ function chooseMenuRole(role){
     paintLoginRole();
     return;
   }
-  const locked = lockedAccountSide(currentAuth());
-  if(locked && locked!==role){
-    toast(locked==="client"
-      ? "This sign-in is a client account. Sign up as a trainer to use that side."
-      : "This sign-in is a trainer account. Sign up as a client to use that side.");
+  if(!(currentAuth() && currentAuth().email)){
+    toast("Sign in to use that side.");
     syncMenu();
     return;
   }
-  if(!locked){
-    toast("Sign up as a "+role+" to use that side.");
-    syncMenu();
-    return;
-  }
-  localStorage.setItem(MENU_ROLE_KEY, role);
-  if(ID.role!==role){
-    ID.activePairId = "";
-    pairOpen = false;
-    ID.role = role;
-    persistIdentity();
-  }
-  if(role!=="trainer" && currentTab==="ask") go("today");
-  else if(role==="client" && !clientAllows(currentTab)) go("today");
-  else render();
+  switchSignedInSide(role);
 }
 $("tabPlus").onclick = e => { e.stopPropagation(); openTool("add"); };
 $("menuCheck").onclick = (e) => { e.stopPropagation(); closeMenu(); if(signedInTrainer()) go("checklist"); else openTool("check"); };
@@ -14773,7 +14791,7 @@ function render(){
   paintHeader();
   paintSubbar();
   applyMemberLook();
-  ({overview:renderOverview, clients:renderClientGroups, today:renderToday, meals:renderMeals, workout:renderWorkout, library:renderLibraryPage, weight:renderWeight, photos:renderPhotos, checkin:renderCheckin, bmi:renderBmi, coach:renderCoach, settings:renderSettings, checklist:renderChecklist, notifications:renderNotifications, events:renderEvents, calendar:renderCalendar, videos:renderVideos, sessions:renderSessions, ask:renderAsk, you:renderYou, librarynote:renderLibraryNote})[currentTab]();
+  ({overview:renderOverview, clients:renderClientGroups, today:renderToday, meals:renderMeals, workout:renderWorkout, library:renderLibraryPage, weight:renderWeight, photos:renderPhotos, checkin:renderCheckin, bmi:renderBmi, coach:renderCoach, settings:renderSettings, plans:renderPlans, checklist:renderChecklist, notifications:renderNotifications, events:renderEvents, calendar:renderCalendar, videos:renderVideos, sessions:renderSessions, ask:renderAsk, you:renderYou, librarynote:renderLibraryNote})[currentTab]();
   if(typeof refreshNoteBadge==="function") refreshNoteBadge();
   if(typeof updateDemoBanner==="function") updateDemoBanner();
   paintTools();
@@ -15016,35 +15034,86 @@ function paintMyPage(){
 function paintChrome(){
   applyMemberLook();
 }
+function welcomeSideNow(){
+  return signupRole==="trainer" || signupRole==="client" ? signupRole : "";
+}
+function sideForReturningLogin(email){
+  const want = String(email||"").trim().toLowerCase();
+  const accounts = loadAccounts().filter(a => a && String(a.email||"").toLowerCase()===want && (a.role==="trainer" || a.role==="client"));
+  if(accounts.length) return accounts[accounts.length-1].role;
+  const menu = typeof menuRole==="function" ? menuRole() : "";
+  if(menu==="trainer" || menu==="client") return menu;
+  return "client";
+}
+const OFFER_KEY = "curlyGirlFitness.offer.v1";
+function readOffer(){
+  const raw = readStore(localStorage, OFFER_KEY);
+  const row = raw && typeof raw==="object" ? raw : {};
+  const picked = row.tier==="personal" || row.tier==="trainer" ? row.tier : "free";
+  const trialEnds = Number(row.trialEnds)||0;
+  const onTrial = picked!=="free" && trialEnds > Date.now();
+  return {picked:picked, tier:onTrial ? picked : "free", trialEnds:trialEnds, onTrial:onTrial};
+}
+function startOfferTrial(tier){
+  if(tier!=="personal" && tier!=="trainer") return;
+  const days = tier==="trainer" ? 30 : 14;
+  localStorage.setItem(OFFER_KEY, JSON.stringify({tier:tier, trialEnds:Date.now()+days*24*60*60*1000}));
+  renderPlans();
+  toast(tier==="trainer" ? "30-day trainer trial started. No card." : "14-day personal trial started. No card.");
+}
+function renderPlans(){
+  const box = $("plansBody");
+  if(!box) return;
+  if($("hdrTitle")) $("hdrTitle").textContent = "Subscriptions";
+  const offer = readOffer();
+  const when = offer.trialEnds ? new Date(offer.trialEnds).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"}) : "";
+  const status = offer.onTrial
+    ? "You are on the "+(offer.tier==="trainer" ? "Trainer" : "Personal")+" free trial until "+when+". No card is on file. When that date passes, this account goes back to Free."
+    : "You are on Free. Trials do not ask for a card. Paying for a plan is not turned on.";
+  box.innerHTML = '<div class="card"><p>'+esc(status)+'</p><p class="note">The first 10 people in the free beta stay free. When that beta ends, those 10 keep paid features for 3 more months.</p></div>'
+    + '<div class="card"><h2>Free</h2><p>Stays free. Log meals, workouts, and weight. The starter weekly plan is included. A trainer can keep one client.</p></div>'
+    + '<div class="card"><h2>Personal</h2><p>$9.99 a month or $69 a year. 14-day free trial, no card. After the trial, the account goes back to Free unless a subscription is added later.</p><button type="button" class="primary full" data-trial="personal">Start 14-day trial</button></div>'
+    + '<div class="card"><h2>Trainer</h2><p>$19 a month or $149 a year. 30-day free trial, no card. Includes Personal, plus clients, videos sent to one client, and check-ins. After the trial, the account goes back to Free with one client.</p><button type="button" class="primary full" data-trial="trainer">Start 30-day trial</button></div>';
+  box.querySelectorAll("[data-trial]").forEach(btn=>{
+    btn.onclick = () => startOfferTrial(btn.dataset.trial);
+  });
+}
 function showWelcome(view){
+  if(view==="signup" || view==="side") welcomeIntent = "signup";
+  else welcomeIntent = "login";
+  const side = welcomeSideNow();
+  const choice = welcomeIntent==="signup" && !side;
+  const form = choice ? "" : (welcomeIntent==="signup" ? "signup" : "login");
   applyClientLock();
   document.body.classList.add("welcome-on");
-  document.body.classList.remove("app-on","tz-home","tz-meals");
+  document.body.classList.remove("app-on","tz-home","tz-meals","welcome-client","welcome-trainer");
   if($("noteBell")) $("noteBell").hidden = false;
   if($("profileFallback")) $("profileFallback").hidden = false;
-  if($("hdrTitle")) $("hdrTitle").textContent = view==="signup" ? "Sign up" : "";
-  document.body.classList.toggle("front-on", view==="home" || view==="login");
+  const sideName = side==="trainer" ? "Trainer" : side==="client" ? "Client" : "";
+  if($("hdrTitle")) $("hdrTitle").textContent = "";
+  document.body.classList.add("front-on");
   paintChrome(true);
-  document.documentElement.style.backgroundColor = view==="home" ? "#ffffff" : "#FFFFFF";
+  document.documentElement.style.backgroundColor = "#FFFFFF";
   $("welcome").hidden = false;
   $("welcomeHome").hidden = true;
-  if($("welcomeFront")) $("welcomeFront").hidden = view==="signup";
-  $("welcomeSignup").hidden = view!=="signup";
-  $("welcomeLogin").hidden = view==="signup";
-  document.body.classList.toggle("login-open", view!=="signup");
+  if($("welcomeFront")) $("welcomeFront").hidden = true;
+  if($("welcomeHello")) $("welcomeHello").hidden = true;
+  if($("welcomeHelloDate")) $("welcomeHelloDate").hidden = true;
+  if($("welcomeSide")) $("welcomeSide").hidden = !choice;
+  $("welcomeSignup").hidden = form!=="signup";
+  $("welcomeLogin").hidden = form!=="login";
+  document.body.classList.add("login-open");
   $("welcomeDock").hidden = true;
   $("roleGate").style.display = "none";
-  $("signupForm").hidden = false;
-  $("signupLocalNote").textContent = "";
-  $("loginLocalNote").textContent = "";
-  if(view==="signup" || view==="login"){
-    const side = sideFromMenu();
-    if(side){ signupRole = side; loginRole = side; }
-    paintSignupRole();
-    paintLoginRole();
-  }
+  if($("signupForm")) $("signupForm").hidden = false;
+  if($("signupLocalNote")) $("signupLocalNote").textContent = "";
+  if($("loginLocalNote")) $("loginLocalNote").textContent = "";
+  if($("signupHeading")) $("signupHeading").textContent = sideName ? sideName+" sign up" : "Sign up";
+  if($("signupSideText")) $("signupSideText").textContent = sideName ? sideName+" account" : "";
+  paintSignupRole();
+  paintLoginRole();
   closeMenu();
-  if($("forgotForm")) showForgot(false);
+  if($("forgotForm") && typeof showForgot==="function") showForgot(false);
   if($("foodLog")) $("foodLog").hidden = true;
   window.scrollTo(0,0);
   if(location.hash) history.replaceState(null, "", location.pathname+location.search);
@@ -15657,8 +15726,9 @@ async function logInAccount(email, password, remember, side){
   }
   enterAccount(account, !!remember);
 }
-let signupRole = "trainer";
-let loginRole = "trainer";
+let signupRole = "";
+let loginRole = "";
+let welcomeIntent = "login";
 function sideFromMenu(){
   if(menuRole()==="trainer") return "trainer";
   if(menuRole()==="client" || isClientPhone()) return "client";
@@ -15740,20 +15810,26 @@ document.querySelectorAll("#welcomeFront [data-scroll]").forEach(btn=>{
 });
 if($("headLogin")) $("headLogin").onclick = () => showWelcome("login");
 if($("deskLogin")) $("deskLogin").onclick = () => showWelcome("login");
-if($("deskSignup")) $("deskSignup").onclick = () => showWelcome("signup");
-if($("frontTrainer")) $("frontTrainer").onclick = () => showWelcome("signup");
-if($("frontStudio")) $("frontStudio").onclick = () => showWelcome("signup");
+function openSignupChoice(){
+  signupRole = "";
+  loginRole = "";
+  showWelcome("signup");
+}
+if($("deskSignup")) $("deskSignup").onclick = openSignupChoice;
+if($("frontTrainer")) $("frontTrainer").onclick = () => { signupRole = "trainer"; loginRole = "trainer"; showWelcome("signup"); };
+if($("frontStudio")) $("frontStudio").onclick = () => { signupRole = "trainer"; loginRole = "trainer"; showWelcome("signup"); };
 $("learnMore").onclick = scrollFeatures;
 $("learnMoreB").onclick = scrollFeatures;
 $("menuLearn").onclick = () => $("learnMore").click();
 $("welcomeLoginBtn").onclick = () => showWelcome("login");
-$("welcomeSignupBtn").onclick = () => showWelcome("signup");
+$("welcomeSignupBtn").onclick = openSignupChoice;
 $("menuLogin").onclick = () => showWelcome("login");
-$("menuSignup").onclick = () => showWelcome("signup");
-$("signupBack").onclick = () => showWelcome("home");
-$("loginBack").onclick = () => showWelcome("home");
+$("menuSignup").onclick = openSignupChoice;
+if($("signupBack")) $("signupBack").onclick = openSignupChoice;
+if($("loginBack")) $("loginBack").onclick = () => showWelcome("login");
 $("signupToLogin").onclick = () => showWelcome("login");
-$("loginToSignup").onclick = () => showWelcome("signup");
+if($("sideToLogin")) $("sideToLogin").onclick = () => showWelcome("login");
+$("loginToSignup").onclick = openSignupChoice;
 $("welcomeMeals").onclick = () => { showWelcome("login"); toast("Log in to open the meal planner"); };
 $("welcomeWork").onclick = () => { showWelcome("login"); toast("Log in to open workouts and videos"); };
 $("welcomeWeek").onclick = () => { showWelcome("login"); toast("Log in to open the calendar"); };
@@ -15765,7 +15841,7 @@ document.querySelectorAll("#welcomeTabs [data-gate]").forEach(btn=>{
     if(btn.dataset.gate!=="home") toast("Log in to open "+btn.querySelector("span").textContent);
   };
 });
-if($("welcomePlus")) $("welcomePlus").onclick = () => showWelcome("signup");
+if($("welcomePlus")) $("welcomePlus").onclick = openSignupChoice;
 document.querySelectorAll("#signupRoles [data-role]").forEach(btn=>{
   btn.onclick = () => {
     signupRole = btn.dataset.role;
@@ -15782,8 +15858,20 @@ document.querySelectorAll("#loginRoles [data-loginrole]").forEach(btn=>{
     paintSignupRole();
   };
 });
+function pickWelcomeSide(side){
+  if(side!=="trainer" && side!=="client") return;
+  signupRole = side;
+  loginRole = side;
+  try { localStorage.setItem(MENU_ROLE_KEY, side); } catch(e){}
+  showWelcome(welcomeIntent==="signup" ? "signup" : "login");
+}
+if($("sideTrainer")) $("sideTrainer").onclick = () => pickWelcomeSide("trainer");
+if($("sideClient")) $("sideClient").onclick = () => pickWelcomeSide("client");
+if($("signupSideChange")) $("signupSideChange").onclick = openSignupChoice;
+if($("loginSideChange")) $("loginSideChange").onclick = () => showWelcome("login");
 $("signupForm").onsubmit = (e) => {
   e.preventDefault();
+  if(signupRole!=="trainer" && signupRole!=="client"){ showWelcome("signup"); return; }
   const name = $("signupName").value.trim();
   const email = $("signupEmail").value.trim().toLowerCase();
   const password = $("signupPass").value;
@@ -15856,8 +15944,9 @@ $("loginForm").onsubmit = (e) => {
   if(!emailOk(email)){ showFieldError($("loginEmail"), "Enter a valid email"); bad = $("loginEmail"); }
   if(!password){ showFieldError($("loginPass"), "Enter your password"); if(!bad) bad = $("loginPass"); }
   if(bad){ bad.focus(); return; }
+  const side = sideForReturningLogin(email);
   run(async () => {
-    await logInAccount(email, password, remember, loginRole);
+    await logInAccount(email, password, remember, side);
     $("loginPass").value = "";
   });
 };
@@ -15954,10 +16043,6 @@ $("avatarRemove").onclick = () => {
   paintMyPage();
   toast("Photo removed");
 };
-(function(){
-  const side = sideFromMenu();
-  if(side){ signupRole = side; loginRole = side; }
-})();
 paintSignupRole();
 paintLoginRole();
 (function(){

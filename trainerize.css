@@ -483,17 +483,21 @@ body.welcome-on #welcomeFront .front-meals,
 body.welcome-on #welcomeFront .front-dark,
 body.welcome-on #welcomeFront .front-close{display:none !important}
 body.welcome-on .welcome{padding-bottom:128px}
-body.welcome-on #welcomeHello{padding-top:18px}
-body.welcome-on #welcomeHello h2{font:800 40px/44px var(--font) !important;letter-spacing:-.035em;margin:0 !important;color:#0B0B39 !important}
-body.welcome-on.front-on #loginHeading,
-body.welcome-on.front-on #loginBack{display:none !important}
+body.welcome-on #welcomeHello,
+body.welcome-on #sideHello{padding-top:18px}
+body.welcome-on #welcomeHello h2,
+body.welcome-on #sideHello h2{font:800 40px/44px var(--font) !important;letter-spacing:-.035em;margin:0 !important;color:#0B0B39 !important}
+body.welcome-on.front-on #loginHeading{display:none !important}
+body.welcome-on.welcome-trainer.front-on #loginBack,
+body.welcome-on.welcome-client.front-on #loginBack{display:inline-flex !important}
 body.welcome-on #welcomeLogin .card,
-body.welcome-on #welcomeSignup .card{
+body.welcome-on #welcomeSignup .card,
+body.welcome-on #welcomeSide .card{
   border:0 !important;border-radius:22px !important;margin-top:8px;
   box-shadow:0 1px 2px rgba(11,11,57,.04),0 10px 24px rgba(11,11,57,.06);background:#FFFFFF;
 }
 body.welcome-on #welcomeLogin button.primary,
-body.welcome-on #welcomeSignup button.primary{border-radius:999px !important;background:#796C9B !important;color:#FFFFFF !important}
+body.welcome-on #welcomeSignup button.primary{border-radius:8px !important;background:#796C9B !important;color:#FFFFFF !important}
 body.welcome-on #welcomeLogin button.primary:active,
 body.welcome-on #welcomeSignup button.primary:active{background:#6E5F96 !important}
 body.welcome-on #welcomeLogin .chip.sel,
@@ -506,6 +510,20 @@ body.welcome-on .welcome-tabs .tabpill button.sel::before{
   width:22px;height:3px;border-radius:0 0 3px 3px;background:#8A7BB0;
 }
 body.welcome-on .welcome-plus{z-index:31}
+body.welcome-on:not(.welcome-client) #welcomeTabs,
+body.welcome-on:not(.welcome-client) #welcomePlus{display:none !important}
+body.welcome-on .sidebtn{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0 0 12px;
+  border-radius:999px !important;background:#FFFFFF !important;color:#0B0B39 !important;
+  border:1.5px solid #8A7BB0 !important;font:700 17px/22px var(--font) !important;box-shadow:none !important;
+}
+body.welcome-on .sidebtn:last-child{margin-bottom:0}
+body.welcome-on .sidebtn:active{background:#6E5F96 !important;color:#FFFFFF !important;border-color:#6E5F96 !important}
+body.welcome-on .side-now{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;color:#0B0B39;font:600 15px/20px var(--font)}
+body.welcome-on .sideclear{
+  background:transparent !important;border:0 !important;color:#6E5F96 !important;
+  font:700 15px/20px var(--font) !important;padding:8px 0 !important;min-height:44px;
+}
 
 /* Signed-in trainer phone layout. Client screens stay on the rules above. */
 body.trainer-bar #page-overview .ovbar,
@@ -598,7 +616,7 @@ body.trainer-bar #navMenu{
 }
 body.trainer-bar #navMenu .sheetbar,
 body.trainer-bar #navMenu .navscroll{background:#1C1C1F !important}
-body.trainer-bar #navMenu .navscroll{display:flex;flex-direction:column}
+body.trainer-bar #navMenu .navscroll{display:flex;flex-direction:column;padding-bottom:64px}
 body.trainer-bar #menuFind{order:-1}
 body.app-on.trainer-bar #menuBtn{position:absolute;left:8px;top:50%;transform:translateY(-50%)}
 body.app-on.trainer-bar #hdrTitle,
@@ -612,7 +630,13 @@ body.trainer-bar #navMenu .menulogout,
 body.trainer-bar #menuClose{color:#F4F4F6 !important;background:transparent}
 body.trainer-bar #navMenu .navitem.active,
 body.trainer-bar #navMenu .mlrow.sel{background:#796C9B !important;color:#fff !important}
-body.trainer-bar #navMenu .menugroup:not(#trainerMenu):not(#masterLib){display:none !important}
+body.trainer-bar #navMenu .menugroup:not(#trainerMenu):not(#masterLib):not(#menuAccount){display:none !important}
+body.app-on:not(.welcome-on) #menuBtn{display:inline-grid !important}
+body.trainer-bar #menuRoles,
+body.trainer-bar #menuRoleLabel{display:block !important}
+body.trainer-bar #menuRoles{display:flex !important}
+body.trainer-bar .rolepick button{color:#F4F4F6 !important;border-color:#C4B6E8 !important}
+body.trainer-bar .rolepick button.sel{background:#796C9B !important;color:#fff !important;border-color:#796C9B !important}
 body.trainer-bar #menuFind input{background:#2A2A2E;color:#F4F4F6;border-color:#3A3A3E}
 .tz-dash h2{margin:8px 0 14px;font:700 22px/28px var(--font);color:#0B0B39}
 .tz-dash h3{margin:22px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:rgba(11,11,57,.55)}
@@ -631,3 +655,62 @@ body.trainer-bar #menuFind input{background:#2A2A2E;color:#F4F4F6;border-color:#
 .tz-crow{width:100%;text-align:left;background:transparent !important;border:0 !important;padding:0 !important;color:#0B0B39 !important}
 .tz-crow b{font:700 15px/20px var(--font)}
 .tz-crow span{color:rgba(11,11,57,.62);font:500 13px/18px var(--font)}
+
+/* Logged-out login card. Plain white page, dark card, Curly logo, no client tabs. */
+body.welcome-on header,
+body.welcome-on #welcomeTabs,
+body.welcome-on #welcomePlus,
+body.welcome-on #loginHeading{display:none !important}
+body.welcome-on{background:#FFFFFF !important}
+body.welcome-on .welcome{max-width:440px;margin:0 auto;padding:40px 16px 32px;background:#FFFFFF}
+body.welcome-on #welcomeLogin,
+body.welcome-on #welcomeSignup,
+body.welcome-on #welcomeSide{width:100%}
+body.welcome-on .tzlogin{
+  background:#1C1C1F !important;color:#F4F4F6 !important;border:0 !important;border-radius:18px !important;
+  padding:0 20px 22px !important;box-shadow:0 16px 40px rgba(11,11,57,.16) !important;margin:0 0 28px !important;
+}
+body.welcome-on .tzlogin-banner{
+  margin:0 -20px 18px;padding:22px 16px;background:#111114;border-radius:18px 18px 0 0;
+  display:flex;align-items:center;justify-content:center;
+}
+body.welcome-on .tzlogin-banner img{width:min(100%,280px);height:auto;max-height:88px;object-fit:contain;display:block}
+body.welcome-on .tzlogin h2{margin:0 0 8px;color:#F4F4F6 !important;font:700 22px/28px var(--font) !important}
+body.welcome-on .tzlogin-lead,
+body.welcome-on .tzlogin .note,
+body.welcome-on .tzlogin .fieldhelp,
+body.welcome-on .tzlogin label.f{color:#F4F4F6 !important}
+body.welcome-on .tzlogin input:not([type=checkbox]){
+  background:#FFFFFF !important;color:#0B0B39 !important;border:0 !important;border-radius:8px !important;min-height:48px;
+}
+body.welcome-on #loginBack,
+body.welcome-on #loginSideLine{display:none !important}
+body.welcome-on .tzlogin .side-now{color:#F4F4F6 !important}
+body.welcome-on .tzlogin input::placeholder{color:rgba(11,11,57,.45)}
+body.welcome-on .tzlogin .eye{color:#6E5F96 !important}
+body.welcome-on .tzlogin-link{
+  display:block;width:100%;margin:4px 0 14px;padding:8px 0 !important;background:transparent !important;border:0 !important;
+  color:#C4B6E8 !important;font:700 15px/20px var(--font) !important;text-align:center;text-decoration:none;
+}
+body.welcome-on .tzlogin button.primary{
+  border-radius:8px !important;background:#796C9B !important;color:#FFFFFF !important;border:0 !important;
+  min-height:48px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;
+}
+body.welcome-on .tzlogin button.primary:active{background:#6E5F96 !important}
+body.welcome-on .tzstay{justify-content:center;color:#F4F4F6 !important;margin:14px 0 4px}
+body.welcome-on .tzstay input{
+  width:18px !important;height:18px !important;min-width:18px !important;min-height:18px !important;
+  flex:none !important;accent-color:#796C9B;margin:0;
+}
+body.welcome-on #loginCard button.primary,
+body.welcome-on #signupForm button.primary{border-radius:8px !important}
+body.welcome-on .tzlogin .sidebtn{
+  background:transparent !important;color:#F4F4F6 !important;border:1.5px solid #C4B6E8 !important;border-radius:8px !important;
+}
+body.welcome-on .tzlogin .sidebtn:active{background:#6E5F96 !important;color:#FFFFFF !important;border-color:#6E5F96 !important}
+body.welcome-on .sideclear{color:#C4B6E8 !important}
+body.welcome-on .front-creator{margin-top:8px}
+#navMenu .menugroup:not(#menuAccount) [data-tab="settings"]{display:none !important}
+#page-plans .card{margin:0 0 12px}
+#page-plans h2{margin:0 0 8px;font:700 20px/26px var(--font);color:#0B0B39}
+#page-plans p{margin:0 0 8px;color:#0B0B39}
