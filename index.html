@@ -2156,6 +2156,12 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <div class="bar" id="dProBar"><div style="width:0"></div></div>
     </div>
   </div>
+  <div class="dcard" id="cutCard">
+    <div class="k">Cut</div>
+    <p id="cutProtein"></p>
+    <p id="cutLifts"></p>
+    <p class="note" id="cutWeight"></p>
+  </div>
   <div class="sechead">
     <h2>Meals</h2>
     <button type="button" class="linkish" id="viewDiary">View diary</button>
@@ -2196,6 +2202,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <!-- ============ MEALS ============ -->
 <section class="page" id="page-meals">
+  <div id="planChatMeals"></div>
   <div id="clientMealPdf" hidden>
     <div class="card">
       <h2>Meal plan</h2>
@@ -2242,7 +2249,15 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
   <div id="mealPlanSection">
     <div class="card">
       <h2>Meal plan <span id="mPlanTotals" style="text-transform:none;letter-spacing:0;float:right"></span></h2>
+      <p class="note" id="mealPlanSource" hidden>This meal plan is saved on this sign-in only.</p>
       <div id="mealPlanList"></div>
+      <button type="button" class="full" id="groceryOpen">Grocery list</button>
+      <div id="groceryCard" hidden>
+        <h2>Grocery list</h2>
+        <p class="note">From this meal plan for the week. This is not an order.</p>
+        <div id="groceryList"></div>
+        <button type="button" class="full" id="groceryCopy">Copy list</button>
+      </div>
       <details style="margin-top:10px">
         <summary class="btn-ghost"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:1.75"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/></svg> Copy plan</summary>
         <div class="field" style="margin-top:8px"><label class="f">Copy another day's plan here</label>
@@ -2309,6 +2324,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <!-- ============ WORKOUT ============ -->
 <section class="page" id="page-workout">
+  <div id="planChatWorkout"></div>
   <div id="woBuild" class="wobuild" style="display:none">
     <h2>Build a workout</h2>
     <div class="chips" id="woIdeas">
@@ -2344,6 +2360,12 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div class="card">
       <h2>This week</h2>
       <div class="week" id="weekStrip"></div>
+    </div>
+    <div class="card" id="cardioWeek">
+      <h2>Cardio</h2>
+      <p class="note">Separate from lifting. The minutes and sessions come from this week’s plan.</p>
+      <p id="cardioModerate"></p>
+      <p id="cardioIntervals"></p>
     </div>
     <div class="card" id="planCard">
       <div id="woBanner"></div>
@@ -3411,10 +3433,14 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
   </div>
 </div>
 
+<script src="plan-chat.js"></script>
+<script src="person-tools.js"></script>
 <script>
 (function(){
 "use strict";
 const KEY = "nicFitnessTracker.v1";
+const ACCOUNT_PLAN_KEY = "curlyGirlFitness.accountPlan.v1";
+const PLAN_CHAT_KEY = "curlyGirlFitness.planChat.v1";
 
 /* ---------- Plan data ---------- */
 const DEFAULT_PRESETS = [
@@ -4080,15 +4106,62 @@ function clientHasMealItems(pairId){
   const days = clientPlanBucket()[pairId] || {};
   return Object.keys(days).some(date => Array.isArray(days[date]) && days[date].length);
 }
+function planOwnerKey(){
+  const auth = typeof currentAuth==="function" ? currentAuth() : null;
+  if(!auth || !auth.email) return "";
+  const id = String(auth.id||"").trim();
+  if(id) return "id:"+id;
+  return "email:"+String(auth.email).toLowerCase()+":"+(auth.role||"");
+}
+function accountPlanBag(){
+  const raw = readStore(localStorage, ACCOUNT_PLAN_KEY);
+  return raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
+}
+function readAccountRec(){
+  const key = planOwnerKey();
+  if(!key) return null;
+  const rec = accountPlanBag()[key];
+  return rec && typeof rec==="object" && !Array.isArray(rec) ? rec : null;
+}
+function accountWeekDay(dow){
+  const rec = readAccountRec();
+  if(!rec || !rec.week || typeof rec.week!=="object" || Array.isArray(rec.week)) return null;
+  return rec.week[dow] || rec.week[String(dow)] || null;
+}
+function accountMealsOn(date){
+  const rec = readAccountRec();
+  if(!rec || !rec.meals || typeof rec.meals!=="object") return null;
+  const meals = rec.meals;
+  const dow = parseYmd(date).getDay();
+  if(meals.mode==="days" && meals.days && typeof meals.days==="object"){
+    const list = meals.days[dow] || meals.days[String(dow)];
+    if(Array.isArray(list)) return list;
+    if(Array.isArray(meals.daily)) return meals.daily;
+    return null;
+  }
+  if(meals.mode==="daily" && Array.isArray(meals.daily)) return meals.daily;
+  return null;
+}
 function plansOn(date){
   if(trainerPlanning()){
     const days = clientPlanBucket()[trainerMealPairId()] || {};
     return Array.isArray(days[date]) ? days[date] : [];
   }
+  const owned = accountMealsOn(date);
+  if(owned) return owned;
   ensureMealPlans();
   return Array.isArray(S.mealPlans[date]) ? S.mealPlans[date] : [];
 }
 function planTotals(date){ return plansOn(date).reduce((a,m)=>({cal:a.cal+(+m.cal||0), protein:a.protein+(+m.protein||0)}),{cal:0,protein:0}); }
+function writeAccountRec(rec){
+  const key = planOwnerKey();
+  if(!key || !rec) return;
+  const bag = accountPlanBag();
+  rec.updatedAt = Date.now();
+  bag[key] = rec;
+  localStorage.setItem(ACCOUNT_PLAN_KEY, JSON.stringify(bag));
+  pushAccountPlan(rec);
+}
 function setPlans(date, items){
   if(trainerPlanning()){
     const all = clientPlanBucket();
@@ -4102,6 +4175,21 @@ function setPlans(date, items){
     if(typeof bustNotes==="function") bustNotes();
     return;
   }
+  const owned = accountMealsOn(date);
+  if(owned){
+    const rec = readAccountRec();
+    const clean = Array.isArray(items) ? items : [];
+    if(rec.meals.mode==="days"){
+      const dow = String(parseYmd(date).getDay());
+      rec.meals.days = rec.meals.days && typeof rec.meals.days==="object" ? rec.meals.days : {};
+      if(!clean.length) delete rec.meals.days[dow];
+      else rec.meals.days[dow] = clean;
+    } else {
+      rec.meals.daily = clean;
+    }
+    writeAccountRec(rec);
+    return;
+  }
   ensureMealPlans();
   if(!items || !items.length) delete S.mealPlans[date];
   else S.mealPlans[date]=items;
@@ -4110,7 +4198,9 @@ function clonePlanItem(it){ return {id:uid(), name:it.name, cal:Math.round(+it.c
 function sortedWeights(){ return [...S.weights].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0); }
 function woEntry(date){ return S.workouts[date] || {done:false, exercises:{}, notes:""}; }
 function planDay(dow){
-  const src=(S.plan && (S.plan[dow]||S.plan[String(dow)])) || PLAN[dow];
+  const owned = accountWeekDay(dow);
+  const fromAccount = !!(readAccountRec() && readAccountRec().week && typeof readAccountRec().week==="object" && !Array.isArray(readAccountRec().week));
+  const src = owned || (fromAccount ? PLAN[dow] : ((S.plan && (S.plan[dow]||S.plan[String(dow)])) || PLAN[dow]));
   const exercises=(src.exercises||[]).map((e,i)=>({
     id:e.id||("def-"+dow+"-"+i),
     name:e.name,
@@ -4621,6 +4711,58 @@ function openHabit(which){
   $("habitSheet").style.display = "flex";
 }
 function closeHabit(){ $("habitSheet").style.display = "none"; }
+function mondayWeek(anchor){
+  const t = parseYmd(anchor || todayStr());
+  const dow = (t.getDay()+6)%7;
+  const mon = new Date(t);
+  mon.setDate(t.getDate()-dow);
+  return Array.from({length:7}, (_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return ymd(d); });
+}
+function personTargets(){
+  const rec = typeof readAccountRec==="function" ? readAccountRec() : null;
+  const uploaded = rec && rec.targets && typeof rec.targets==="object" ? rec.targets : null;
+  const settings = S.settings || {};
+  if(uploaded && uploaded.proteinLow!=null && uploaded.proteinHigh!=null){
+    return {proteinLow:Number(uploaded.proteinLow), proteinHigh:Number(uploaded.proteinHigh)};
+  }
+  if(settings.proteinTarget) return {protein:Number(settings.proteinTarget)};
+  if(uploaded && uploaded.protein!=null) return {protein:Number(uploaded.protein)};
+  return null;
+}
+function liftRows(){
+  const tools = window.PersonTools;
+  const rows = [];
+  Object.keys(S.workouts||{}).forEach(date=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    const day = planFor(date);
+    const logged = S.workouts[date];
+    (day.exercises||[]).forEach(ex=>{
+      const state = exState(logged, ex.id);
+      if(!state.log) return;
+      if(tools && tools.exerciseTrack(ex)!=="lift") return;
+      rows.push({name:ex.name, date:date, log:state.log});
+    });
+  });
+  return rows;
+}
+function paintCut(){
+  const tools = window.PersonTools;
+  if(!tools || !$("cutProtein")) return;
+  const eaten = mealsOn(diaryDate).length ? totals(diaryDate).protein : null;
+  $("cutProtein").textContent = tools.proteinStatus(eaten, personTargets());
+  const week = mondayWeek(diaryDate);
+  const all = liftRows();
+  const report = tools.liftReport(all.filter(row=>row.date>=week[0] && row.date<=week[6]), all.filter(row=>row.date<week[0]));
+  $("cutLifts").textContent = report.lines.length
+    ? report.lines.map(row=>row.text).join(" ")
+    : "No lifting load is logged this week. A checked box without weight or reps does not show whether a lift held.";
+  const weights = sortedWeights();
+  if(!weights.length) $("cutWeight").textContent = "No weight logged.";
+  else {
+    const last = weights[weights.length-1];
+    $("cutWeight").textContent = "Latest weight "+r1(last.lbs)+" lb on "+fmtDate(last.date)+".";
+  }
+}
 function renderToday(){
   paintMyPage();
   const t = diaryDate, tot = totals(t), st = S.settings;
@@ -4761,6 +4903,7 @@ function renderToday(){
       menu.hidden=true; mealDate=diaryDate; $("fType").value=x.dataset.opendiary; go("meals");
     });
   });
+  paintCut();
 }
 function loggedFoods(){
   const seen = new Set();
@@ -5561,6 +5704,7 @@ document.querySelectorAll("[data-addmode]").forEach(b=>b.onclick=()=>{
 });
 function renderMealPlanList(){
   const items = plansOn(mealDate), tot = planTotals(mealDate), st=S.settings;
+  if($("mealPlanSource")) $("mealPlanSource").hidden = !accountMealsOn(mealDate);
   $("mPlanTotals").textContent = `${Math.round(tot.cal)}${st.calTarget?"/"+st.calTarget:""} kcal · ${r1(tot.protein)}${st.proteinTarget?"/"+st.proteinTarget:""}g`;
   if(!items.length){
     $("mealPlanList").innerHTML='<div class="empty">No planned meals for this day.</div>';
@@ -6000,6 +6144,7 @@ async function paintTrainerStart(seq){
   paintTrainerPick(pairs);
 }
 function renderTrainerMeals(){
+  if($("planChatMeals")) $("planChatMeals").hidden = true;
   const seq = ++trainerMealPaint;
   const pairId = trainerMealPairId();
   const pdfs = mealPdfRows(pairId);
@@ -6062,6 +6207,7 @@ function renderMeals(){
     renderTrainerMeals();
     return;
   }
+  if($("planChatMeals")) $("planChatMeals").hidden = false;
   showMealParts({
     mealDiaryNav:true,
     mModeNote:true,
@@ -6106,6 +6252,8 @@ function renderMeals(){
 
   if(kind!=="past") renderMealPlanList();
   if(kind!=="future") renderMealLogList();
+  if($("groceryCard") && !$("groceryCard").hidden) paintGrocery();
+  paintPlanChat();
 
   if(!$("mCopyFromDate").value) $("mCopyFromDate").value = t;
   if(!$("mCopyToDate").value) $("mCopyToDate").value = addDays(t,1);
@@ -6491,6 +6639,29 @@ $("mCopyToBtn").onclick = () => {
   const to = $("mCopyToDate").value;
   if(copyPlans(mealDate, to)){ render(); toast("Plan copied to "+fmtDate(to)); }
 };
+let groceryText = "";
+function paintGrocery(){
+  const tools = window.PersonTools;
+  const box = $("groceryList");
+  if(!tools || !box) return;
+  const days = mondayWeek(mealDate).map(date=>plansOn(date));
+  const items = tools.groceryList(days);
+  const lines = tools.groceryLines(items);
+  groceryText = lines.length ? lines.join("\n")+"\nThis is not an order." : "";
+  box.innerHTML = lines.length ? "<ul class=\"list\">"+lines.map(line=>"<li><div class=\"grow\"><div class=\"name\">"+esc(line)+"</div></div></li>").join("")+"</ul>" : "<div class=\"empty\">No meal plan for this week, so there is nothing to shop for.</div>";
+}
+if($("groceryOpen")) $("groceryOpen").onclick = () => {
+  const card = $("groceryCard");
+  if(!card) return;
+  card.hidden = !card.hidden;
+  if(!card.hidden) paintGrocery();
+};
+if($("groceryCopy")) $("groceryCopy").onclick = () => {
+  if(!groceryText){ toast("Nothing to copy"); return; }
+  const done = () => toast("Copied");
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(groceryText).then(done).catch(()=>toast("Could not copy"));
+  else toast("Could not copy");
+};
 
 /* ---------- Workout ---------- */
 let woDate = todayStr();
@@ -6717,6 +6888,31 @@ function exerciseLogHtml(ex, state, token){
   const timer=secs?`<button type="button" class="sm" data-wotimer="${secs}">Start ${secs}s</button>`:"";
   return `<div class="ex ${state.checked?"done":""}">${photoTag(workFileForName(ex.name),"","thumb")}<input type="checkbox" data-chk="${esc(token)}" ${state.checked?"checked":""} aria-label="Done: ${esc(ex.name)}"><div class="grow"><div class="topline"><div class="name">${esc(ex.name)}</div>${howtoLink(ex.name)}</div><div class="target">${esc(ex.target||"")}</div>${timer}<input type="text" data-log="${esc(token)}" value="${esc(state.log||"")}" placeholder="${esc(logPlaceholder(ex.name))}"></div></div>`;
 }
+function starterDayCopy(dow){
+  const base = PLAN[dow];
+  return {
+    title: base.title,
+    short: base.short,
+    rest: !!base.rest,
+    note: base.note || "",
+    exercises: base.exercises.map((e, idx)=>({id:"def-"+dow+"-"+idx, name:e.name, target:e.target, kind:inferKind(e)}))
+  };
+}
+function editPlanDay(dow){
+  const key = planOwnerKey();
+  const rec = key ? readAccountRec() : null;
+  if(key && rec && rec.week && typeof rec.week==="object" && !Array.isArray(rec.week)){
+    const bag = accountPlanBag();
+    const live = bag[key];
+    let day = live.week[dow] != null ? live.week[dow] : live.week[String(dow)];
+    if(!day || typeof day!=="object") day = starterDayCopy(dow);
+    if(!Array.isArray(day.exercises)) day.exercises = [];
+    live.week[String(dow)] = day;
+    return {day:day, commit:function(){ writeAccountRec(live); }};
+  }
+  const plan = ensurePlan();
+  return {day:plan[dow], commit:function(){ save(); }};
+}
 function ensurePlan(){
   if(S.plan) return S.plan;
   const plan={};
@@ -6746,6 +6942,7 @@ function showWoViews(){
   $("woBuild").style.display = build?"":"none";
   $("woHome").style.display = (!editor && !build)?"":"none";
   $("woEditor").style.display = editor?"":"none";
+  if($("planChatWorkout")) $("planChatWorkout").hidden = !!editor;
 }
 function renderWorkout(){
   if(woView==="library") woView="home";
@@ -6756,11 +6953,13 @@ function renderWorkout(){
   if(woView==="editor") renderEditor();
   else if(signedInTrainer() && woView==="build") renderWoBuild();
   else renderWorkoutHome();
+  paintPlanChat();
 }
 function renderWorkoutHome(){
   const t=todayStr();
   $("hdrTitle").textContent = "Workout";
-  $("hdrSub").textContent = "Your weekly plan";
+  const accountWeek = readAccountRec() && readAccountRec().week;
+  $("hdrSub").textContent = accountWeek ? "Saved on this sign-in" : "Your weekly plan";
   $("weekStrip").innerHTML = weekDates().map(d=>{
     const p=planFor(d), logged=dayLogged(d), hasC=scheduledCustoms(d).length>0;
     return `<div class="${d===t?"today ":""}${d===woDate?"sel ":""}${logged?"logged ":""}${hasC?"hascustom":""}" data-wodate="${d}">${DAYS[parseYmd(d).getDay()]}<b>${esc(p.short)}</b></div>`;
@@ -6796,7 +6995,7 @@ function renderWorkoutHome(){
   } else {
     $("woDoneBtn").style.display="";
     $("woNotesWrap").style.display="";
-    $("woList").innerHTML = p.exercises.map(ex=>exerciseLogHtml(ex, exState(w, ex.id), "plan:"+ex.id)).join("");
+    $("woList").innerHTML = workoutListHtml(p.exercises, w);
     $("woDoneBtn").textContent = done ? "Mark as not done" : "Mark workout complete";
     $("woDoneBtn").className = done ? "full" : "primary full";
   }
@@ -6804,6 +7003,34 @@ function renderWorkoutHome(){
   if($("woRestBtn")) $("woRestBtn").hidden = $("woDoneBtn").style.display==="none";
   paintWoTimer();
   renderCustomCards();
+  paintCardioWeek();
+}
+function workoutListHtml(exercises, logged){
+  const tools = window.PersonTools;
+  const track = ex => tools ? tools.exerciseTrack(ex) : "lift";
+  const groups = [
+    ["Lifting", exercises.filter(ex=>track(ex)==="lift")],
+    ["Moderate cardio", exercises.filter(ex=>track(ex)==="moderate")],
+    ["Intervals", exercises.filter(ex=>track(ex)==="interval")]
+  ].filter(group=>group[1].length);
+  const flat = groups.length===1 && groups[0][0]==="Lifting";
+  if(flat) return exercises.map(ex=>exerciseLogHtml(ex, exState(logged, ex.id), "plan:"+ex.id)).join("");
+  return groups.map(([label, list])=>`<div class="note" style="margin:8px 0 4px">${esc(label)}</div>`+list.map(ex=>exerciseLogHtml(ex, exState(logged, ex.id), "plan:"+ex.id)).join("")).join("");
+}
+function paintCardioWeek(){
+  const tools = window.PersonTools;
+  if(!tools || !$("cardioModerate")) return;
+  const days = weekDates().map(date=>{
+    const plan = planFor(date);
+    const logged = woEntry(date);
+    return {exercises:(plan.exercises||[]).map(ex=>{
+      const state = exState(logged, ex.id);
+      return {name:ex.name, target:ex.target, track:ex.track, checked:!!state.checked, log:state.log||""};
+    })};
+  });
+  const lines = tools.cardioLines(tools.cardioWeek(days));
+  $("cardioModerate").textContent = lines.moderate;
+  $("cardioIntervals").textContent = lines.intervals;
 }
 function customCard(wo, date){
   const w=customEntry(date, wo.id);
@@ -7033,11 +7260,11 @@ function commitPicked(){
   const ex={id:uid(), name:pickedItem.name, target:spec.target, kind:spec.kind};
   if(pickMode==="plan"){
     const dow=parseYmd(woDate).getDay();
-    const plan=ensurePlan();
-    plan[dow].rest=false;
-    plan[dow].exercises.push(ex);
+    const slot=editPlanDay(dow);
+    slot.day.rest=false;
+    slot.day.exercises.push(ex);
     planEditing=true;
-    save();
+    slot.commit();
     closePicker();
     render();
     toast("Added "+ex.name);
@@ -7069,14 +7296,16 @@ $("planAddBtn").onclick = () => openPicker("plan");
 $("planTitle").onchange = () => {
   const v=$("planTitle").value.trim();
   if(!v){ toast("Day name can't be empty"); render(); return; }
-  ensurePlan()[parseYmd(woDate).getDay()].title=v;
-  save(); render();
+  const slot=editPlanDay(parseYmd(woDate).getDay());
+  slot.day.title=v;
+  slot.commit(); render();
 };
 $("planShort").onchange = () => {
   const v=$("planShort").value.trim().slice(0,8);
   if(!v){ toast("Short label can't be empty"); render(); return; }
-  ensurePlan()[parseYmd(woDate).getDay()].short=v;
-  save(); render();
+  const slot=editPlanDay(parseYmd(woDate).getDay());
+  slot.day.short=v;
+  slot.commit(); render();
 };
 $("btnLibrary").onclick = () => { returnView = woView==="home" ? "plan" : "workout"; libSection="exercises"; go("library"); };
 $("libBack").onclick = () => {
@@ -7089,6 +7318,16 @@ $("libBack").onclick = () => {
 };
 $("btnNewWo").onclick = () => openEditor(null);
 $("btnResetPlan").onclick = () => {
+  const rec = readAccountRec();
+  if(rec && rec.week){
+    if(!confirm("Remove the workout week saved on this account? Uploaded meals, logged meals, logged workouts, and weight stay.")) return;
+    delete rec.week;
+    writeAccountRec(rec);
+    planEditing=false;
+    render();
+    toast("Uploaded week removed");
+    return;
+  }
   if(!confirm("Reset the weekly plan to the original exercises? Custom workouts are kept.")) return;
   S.plan=null;
   planEditing=false;
@@ -7174,9 +7413,9 @@ $("page-workout").addEventListener("change", e=>{
     save();
   } else if(t.matches("[data-plantarget]")){
     const dow=parseYmd(woDate).getDay();
-    const day=ensurePlan()[dow];
-    const ex=day.exercises.find(x=>x.id===t.dataset.plantarget);
-    if(ex){ ex.target=t.value.trim(); ex.kind=inferKind(ex); save(); }
+    const slot=editPlanDay(dow);
+    const ex=slot.day.exercises.find(x=>x.id===t.dataset.plantarget);
+    if(ex){ ex.target=t.value.trim(); ex.kind=inferKind(ex); slot.commit(); }
   } else if(t.matches("[data-edtarget]") && editorDraft){
     const ex=editorDraft.exercises.find(x=>x.id===t.dataset.edtarget);
     if(ex) ex.target=t.value.trim();
@@ -7186,10 +7425,10 @@ $("page-workout").addEventListener("click", e=>{
   const rm=e.target.closest("[data-planrm]");
   if(rm){
     const dow=parseYmd(woDate).getDay();
-    const day=ensurePlan()[dow];
-    day.exercises=day.exercises.filter(ex=>ex.id!==rm.dataset.planrm);
-    if(!day.exercises.length) day.rest = PLAN[dow].rest && day.title===PLAN[dow].title;
-    save(); render(); return;
+    const slot=editPlanDay(dow);
+    slot.day.exercises=slot.day.exercises.filter(ex=>ex.id!==rm.dataset.planrm);
+    if(!slot.day.exercises.length) slot.day.rest = PLAN[dow].rest && slot.day.title===PLAN[dow].title;
+    slot.commit(); render(); return;
   }
   const edit=e.target.closest("[data-editwo]");
   if(edit){ const wo=S.customWorkouts.find(w=>w.id===edit.dataset.editwo); if(wo) openEditor(wo); return; }
@@ -13928,6 +14167,7 @@ async function restoreRememberedSession(){
   let next = TITLES[tab] ? tab : "today";
   if(account && account.role==="trainer" && (!tab || tab==="today" || tab==="overview" || !TITLES[tab])) next = "overview";
   go(next);
+  pullAccountPlan().catch(()=>{});
   return true;
 }
 function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
@@ -14123,6 +14363,7 @@ function enterAccount(account, remember){
     });
   }
   pullPrivateLog().catch(()=>{});
+  pullAccountPlan().catch(()=>{});
 }
 const ENTRY_KEY = "curlyGirlFitness.entry.v1";
 function clientRequested(){
@@ -15024,7 +15265,230 @@ restoreRememberedSession().then(ok => {
   if(!ok) showWelcome("home");
   resumeWearableOAuth();
 });
-window.__fitness = {get state(){return S;}, KEY, applyBarcode};
+const PLAN_CHAT_EXAMPLE = "Friday Push\nBench press 3x8\nPlank 2x30 sec\nMeals\nBreakfast: eggs\nLunch: chicken and rice\nDinner: fish and vegetables";
+function planChatBag(){
+  const raw = readStore(localStorage, PLAN_CHAT_KEY);
+  return raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
+}
+function planChatMessages(){
+  const key = planOwnerKey();
+  if(!key) return Array.isArray(planChatMessages._open) ? planChatMessages._open : [];
+  const list = planChatBag()[key];
+  return Array.isArray(list) ? list : [];
+}
+function writePlanChat(list){
+  const key = planOwnerKey();
+  const next = list.slice(-20);
+  if(!key){ planChatMessages._open = next; return; }
+  const bag = planChatBag();
+  bag[key] = next;
+  try { localStorage.setItem(PLAN_CHAT_KEY, JSON.stringify(bag)); } catch(e){}
+}
+function appendPlanChat(role, text){
+  const list = planChatMessages().slice();
+  list.push({role:role==="user"?"user":"app", text:String(text||"").slice(0, 4000)});
+  writePlanChat(list);
+  paintPlanChat();
+}
+function accountPlanSummary(){
+  if(!planOwnerKey()) return "Sign in to upload a plan for your account. The starter week stays what a new sign-up sees.";
+  const rec = readAccountRec();
+  if(!rec || (!rec.week && !rec.meals)) return "No plan uploaded for this sign-in. The starter week stays until you send one.";
+  const names = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const days = [];
+  if(rec.week && typeof rec.week==="object"){
+    Object.keys(rec.week).sort((a,b)=>Number(a)-Number(b)).forEach(key=>{
+      const day = rec.week[key];
+      if(!day || !names[key]) return;
+      days.push(names[key]+" "+(day.short || day.title || ""));
+    });
+  }
+  const meals = rec.meals && Array.isArray(rec.meals.daily) ? rec.meals.daily : [];
+  const mealLine = meals.map(m=>m && m.name ? m.name : "").filter(Boolean).slice(0, 4).join(" · ");
+  let text = days.length ? days.join(", ") : "No workout days uploaded.";
+  if(mealLine) text += " Meals: "+mealLine+".";
+  if(rec.targets && rec.targets.calories) text += " About "+rec.targets.calories+" kcal.";
+  return text;
+}
+function paintPlanChat(){
+  document.querySelectorAll("[data-planchat]").forEach(card=>{
+    const summary = card.querySelector("[data-planchat-summary]");
+    if(summary) summary.textContent = accountPlanSummary();
+    const box = card.querySelector("[data-planchat-thread]");
+    if(!box) return;
+    const messages = planChatMessages();
+    if(!messages.length){
+      box.innerHTML = '<div class="askbubble"><p>Paste a workout and meal plan from any chat. It is saved for this sign-in only.</p><p>An assistant can send a block that starts with cgf-plan, or you can paste plain text. Start each training day with a weekday such as Monday. Day 1 alone is not tied to a weekday. List meals as Breakfast, Lunch, Snack, and Dinner.</p><div class="askchips"><button type="button" data-planexample="1">Show an example</button></div></div>';
+      const sample = box.querySelector("[data-planexample]");
+      if(sample) sample.onclick = ()=>{
+        const input = card.querySelector("[data-planchat-input]");
+        if(input){ input.value = PLAN_CHAT_EXAMPLE; input.focus(); }
+      };
+      return;
+    }
+    box.innerHTML = messages.map(msg=>{
+      const cls = msg.role==="user" ? "askbubble me" : "askbubble";
+      return '<div class="'+cls+'"><p>'+esc(msg.text)+'</p></div>';
+    }).join("");
+  });
+}
+function mountPlanChat(id){
+  const host = $(id);
+  if(!host || host.dataset.ready) return;
+  host.dataset.ready = "1";
+  host.className = "card";
+  host.innerHTML = '<h2>Plan chat</h2><p class="note">Paste a workout plan and a meal plan from any chat. It is saved for this sign-in only. Other people still see the starter plan.</p><div class="note" data-planchat-summary></div><div class="askthread" data-planchat-thread></div><form data-planchat-form><textarea data-planchat-input maxlength="20000" placeholder="Paste a plan from chat"></textarea><button type="submit" class="primary full">Send</button></form><button type="button" class="full" data-planchat-clear>Remove this account\'s uploaded plan</button>';
+  host.setAttribute("data-planchat", "1");
+}
+function planSavedText(parsed, cloud, keptDays){
+  const names = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const days = [];
+  if(parsed.week){
+    Object.keys(parsed.week).sort((a,b)=>Number(a)-Number(b)).forEach(key=>{
+      const day = parsed.week[key];
+      if(!day || !names[key]) return;
+      days.push(names[key]+" "+(day.title||""));
+    });
+  }
+  const meals = parsed.meals && Array.isArray(parsed.meals.daily) ? parsed.meals.daily : [];
+  let text = "Saved for this sign-in.";
+  if(days.length) text += " Workout: "+days.join(", ")+".";
+  if(meals.length) text += " Meals: "+meals.map(m=>m.name).join("; ")+".";
+  else if(parsed.meals && parsed.meals.mode==="days") text += " Meals were saved by weekday.";
+  text += " Logged meals, logged workouts, and weight were not changed.";
+  if(keptDays) text += " Days already on this account that this message did not name were kept.";
+  if(parsed.warning) text += " "+parsed.warning;
+  if(cloud==="ok") text += " It is stored on this account, so this sign-in can load it on another phone.";
+  else if(cloud==="missing") text += " It is stored for this sign-in on this phone. The account table is not in the database yet, so it will not follow this sign-in to another phone until that SQL is run.";
+  else text += " It is stored for this sign-in on this phone.";
+  return text;
+}
+async function pushAccountPlan(rec){
+  if(!rec || !authKeyReady()) return {cloud:"local"};
+  const session = await authSession();
+  if(!session || !session.user) return {cloud:"local"};
+  const auth = currentAuth();
+  if(auth && auth.id && auth.id!==session.user.id) return {cloud:"local"};
+  try {
+    await sbAuth("personal_plans?on_conflict=owner_id", {
+      method:"POST",
+      prefer:"resolution=merge-duplicates,return=minimal",
+      body:{
+        owner_id: session.user.id,
+        plan: {week: rec.week || null, meals: rec.meals || null, targets: rec.targets || null},
+        updated_at: new Date(rec.updatedAt || Date.now()).toISOString()
+      }
+    });
+    return {cloud:"ok"};
+  } catch(e){
+    if(e && e.code==="missing") return {cloud:"missing"};
+    return {cloud:"error"};
+  }
+}
+async function pullAccountPlan(){
+  try {
+    if(!authKeyReady()) return;
+    const session = await authSession();
+    if(!session || !session.user) return;
+    const auth = currentAuth();
+    if(!auth || (auth.id && auth.id!==session.user.id)) return;
+    const key = planOwnerKey();
+    if(!key) return;
+    let rows;
+    try {
+      rows = await sbAuth("personal_plans?owner_id=eq."+encodeURIComponent(session.user.id)+"&select=plan,updated_at");
+    } catch(e){ return; }
+    const row = Array.isArray(rows) ? rows[0] : null;
+    const bag = accountPlanBag();
+    const local = bag[key];
+    const localAt = local && Number(local.updatedAt) || 0;
+    if(!row){
+      if(local && (local.week || local.meals)) await pushAccountPlan(local);
+      return;
+    }
+    const remoteAt = Date.parse(row.updated_at) || 0;
+    const remote = row.plan && typeof row.plan==="object" ? row.plan : null;
+    if(remote && remoteAt > localAt){
+      bag[key] = {
+        week: remote.week || null,
+        meals: remote.meals || null,
+        targets: remote.targets || null,
+        updatedAt: remoteAt
+      };
+      localStorage.setItem(ACCOUNT_PLAN_KEY, JSON.stringify(bag));
+      if(currentTab==="workout" || currentTab==="meals" || currentTab==="today" || currentTab==="calendar") render();
+    } else if(local && localAt > remoteAt){
+      await pushAccountPlan(local);
+    }
+  } catch(e){}
+}
+async function sendPlanChat(text){
+  const q = String(text||"").trim();
+  if(!q) return;
+  if(!planOwnerKey()){
+    appendPlanChat("user", q.slice(0, 500));
+    appendPlanChat("app", "Sign in so this plan is saved on your account. Nothing was saved, and the starter plan was not changed.");
+    toast("Sign in to save a plan on your account");
+    return;
+  }
+  appendPlanChat("user", q.length>500 ? "Plan pasted ("+q.length+" characters)" : q);
+  if(!window.PlanChat || typeof window.PlanChat.parsePlanMessage!=="function" || typeof window.PlanChat.mergeAccountPlan!=="function"){
+    appendPlanChat("app", "Plan chat did not load. Reload the page and try again. Nothing was saved.");
+    return;
+  }
+  const parsed = window.PlanChat.parsePlanMessage(q);
+  if(!parsed || !parsed.ok){
+    appendPlanChat("app", (parsed && parsed.error) || "Nothing was saved.");
+    return;
+  }
+  const before = readAccountRec();
+  const beforeDays = before && before.week ? Object.keys(before.week) : [];
+  const rec = applyParsedAccountPlan(parsed);
+  const keptDays = beforeDays.some(day=>!parsed.week || (parsed.week[day]==null && parsed.week[String(day)]==null));
+  const cloud = await pushAccountPlan(rec);
+  appendPlanChat("app", planSavedText(parsed, cloud && cloud.cloud, keptDays));
+  render();
+}
+function applyParsedAccountPlan(parsed){
+  const key = planOwnerKey();
+  const bag = accountPlanBag();
+  const existing = bag[key] && typeof bag[key]==="object" ? bag[key] : {};
+  const merged = window.PlanChat.mergeAccountPlan(existing, parsed);
+  merged.updatedAt = Date.now();
+  bag[key] = merged;
+  localStorage.setItem(ACCOUNT_PLAN_KEY, JSON.stringify(bag));
+  return merged;
+}
+function clearUploadedPlan(){
+  if(!planOwnerKey()){ toast("Sign in first"); return; }
+  const rec = readAccountRec();
+  if(!rec || (!rec.week && !rec.meals)){ toast("No uploaded plan"); return; }
+  if(!confirm("Remove the workout and meal plan saved on this account? Logged meals, logged workouts, and weight stay.")) return;
+  delete rec.week;
+  delete rec.meals;
+  delete rec.targets;
+  writeAccountRec(rec);
+  appendPlanChat("app", "The uploaded workout and meal plan for this sign-in was removed. Logged meals, logged workouts, and weight were left as they are.");
+  render();
+  toast("Uploaded plan removed");
+}
+document.addEventListener("submit", function(e){
+  const form = e.target && e.target.closest ? e.target.closest("[data-planchat-form]") : null;
+  if(!form) return;
+  e.preventDefault();
+  const input = form.querySelector("[data-planchat-input]");
+  const text = input ? input.value : "";
+  if(input) input.value = "";
+  sendPlanChat(text);
+});
+document.addEventListener("click", function(e){
+  const btn = e.target && e.target.closest ? e.target.closest("[data-planchat-clear]") : null;
+  if(!btn) return;
+  clearUploadedPlan();
+});
+mountPlanChat("planChatWorkout");
+mountPlanChat("planChatMeals");
+window.__fitness = {get state(){return S;}, KEY, applyBarcode, planOwnerKey, readAccountRec};
 })();
 </script>
 </body>
