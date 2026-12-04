@@ -506,3 +506,53 @@ body.welcome-on .welcome-tabs .tabpill button.sel::before{
   width:22px;height:3px;border-radius:0 0 3px 3px;background:#8A7BB0;
 }
 body.welcome-on .welcome-plus{z-index:31}
+
+/* Signed-in trainer phone layout. Client screens stay on the rules above. */
+body.trainer-bar #page-overview .ovbar,
+body.trainer-bar #page-overview .ovfilterwrap,
+body.trainer-bar #page-overview .ovsections,
+body.trainer-bar #page-overview .ovfoot,
+body.trainer-bar #page-overview .card__title,
+body.trainer-bar #page-overview .card__meta{display:none !important}
+body.trainer-bar #page-overview .ovcard{
+  background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;
+}
+.tz-tr h2{margin:18px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:rgba(11,11,57,.55)}
+.tz-trhead{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.tz-trhead h2{margin:0}
+.tz-tradd{background:transparent !important;border:0 !important;color:#6E5F96 !important;font:700 15px/20px var(--font) !important;min-height:44px}
+.tz-trtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tz-trtile{
+  text-align:left;background:#fff !important;border:0 !important;border-radius:18px !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 8px 20px rgba(11,11,57,.05);
+  padding:14px !important;min-height:84px;color:#0B0B39 !important;
+}
+.tz-trtile b{display:block;font:700 16px/20px var(--font)}
+.tz-trtile small{display:block;margin-top:4px;color:rgba(11,11,57,.55);font:500 13px/18px var(--font)}
+.tz-trempty{margin:0 0 8px;color:rgba(11,11,57,.55);font:500 15px/22px var(--font)}
+.tz-tract{
+  width:100%;display:block;text-align:left;background:#fff !important;border:0 !important;
+  border-radius:16px !important;padding:12px 14px !important;margin:0 0 8px;color:#0B0B39 !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04);
+}
+.tz-tract b{display:block;font:700 15px/20px var(--font)}
+.tz-tract span{display:block;margin-top:2px;color:rgba(11,11,57,.55);font:500 13px/18px var(--font)}
+.tz-trlink{background:transparent !important;border:0 !important;color:#6E5F96 !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
+body.trainer-bar #page-clients .cgrow{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+  background:#fff !important;border:0 !important;border-radius:14px !important;
+  padding:12px 14px !important;margin:0 0 8px;color:#0B0B39 !important;font:700 16px/22px var(--font) !important;
+}
+body.trainer-bar #page-clients .cgrow.sel{background:#E6E2F0 !important;color:#6E5F96 !important}
+body.trainer-bar #page-clients .cgrow svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tz-client{background:#fff;border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(11,11,57,.04),0 8px 20px rgba(11,11,57,.05)}
+.tz-client .cgclient{background:transparent !important;border:0 !important;padding:0 !important;text-align:left;width:100%;color:#0B0B39 !important}
+.tz-client .cgclient b{display:block;font:700 16px/22px var(--font)}
+.tz-client .cgclient small{display:block;margin-top:2px;color:rgba(11,11,57,.55);font:500 13px/18px var(--font)}
+.tz-cacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tz-cacts button{
+  min-height:36px;border-radius:999px !important;background:#fff !important;
+  border:1px solid #E6E8EC !important;color:#6E5F96 !important;font:700 12px/16px var(--font) !important;padding:0 10px !important;
+}
+body.trainer-bar #trainerMenu{display:block}
+body.trainer-bar #trainerMenu[hidden]{display:none !important}
