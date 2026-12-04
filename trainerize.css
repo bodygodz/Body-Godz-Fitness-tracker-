@@ -451,3 +451,85 @@ button.tz-mealempty{
   background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;margin:0 0 14px;
 }
 button.tz-mealempty img{width:100%;height:180px;object-fit:cover;display:block}
+
+/* Logged-out welcome. Same white cards and type as the signed-in client.
+   section.front-creator and .welcome-close are left as they are, at the bottom. */
+body.welcome-on.front-on{background:#FFFFFF !important;color:#0B0B39}
+body.welcome-on.front-on header{background:#FFFFFF !important;border-bottom:0 !important;box-shadow:none !important}
+body.welcome-on.front-on .headlogin,
+body.welcome-on.front-on #deskLogin{
+  background:transparent !important;border:0 !important;color:#6E5F96 !important;
+  font:700 15px/20px var(--font) !important;min-height:44px;box-shadow:none !important;
+}
+body.welcome-on.front-on #welcome,
+body.welcome-on.front-on #welcomeFront{background:#FFFFFF;font-family:var(--font)}
+body.welcome-on.front-on #welcomeFront h1,
+body.welcome-on.front-on #welcomeFront h2,
+body.welcome-on.front-on #welcomeFront h3,
+body.welcome-on.front-on #welcomeFront p,
+body.welcome-on.front-on #welcomeFront li{font-family:var(--font) !important}
+body.welcome-on.front-on #welcomeFront .phonehero-copy h1{
+  font:800 32px/38px var(--font) !important;letter-spacing:-.02em;color:#0B0B39 !important;margin:8px 0 8px !important;
+}
+body.welcome-on.front-on #welcomeFront h2{font:800 22px/28px var(--font) !important;color:#0B0B39 !important;margin:0 0 8px !important}
+body.welcome-on.front-on #welcomeFront h3{font:700 16px/22px var(--font) !important;color:#0B0B39 !important}
+body.welcome-on.front-on #welcomeFront .phonehero-copy p,
+body.welcome-on.front-on #welcomeFront p{color:rgba(11,11,57,.62) !important;font:500 15px/22px var(--font) !important}
+body.welcome-on.front-on #welcomeFront .eyebrow{color:#8A7BB0 !important;font:700 12px/16px var(--font) !important;letter-spacing:.06em}
+body.welcome-on.front-on #welcomeFront .front-hero,
+body.welcome-on.front-on #welcomeFront .front-trust,
+body.welcome-on.front-on #welcomeFront .front-block,
+body.welcome-on.front-on #welcomeFront .front-dark,
+body.welcome-on.front-on #welcomeFront .front-close,
+body.welcome-on.front-on #welcomeFront .front-meals{
+  padding:4px 0 !important;margin:0 !important;background:#FFFFFF !important;
+}
+body.welcome-on.front-on #welcomeFront .band,
+body.welcome-on.front-on #welcomeFront .band.lav{
+  margin-left:0 !important;margin-right:0 !important;padding:8px 0 !important;background:#FFFFFF !important;
+}
+body.welcome-on.front-on #welcomeFront .front-start{
+  display:flex;flex-direction:column;gap:10px;align-items:stretch;
+  background:#FFFFFF !important;border:0 !important;border-radius:22px;padding:16px !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 10px 24px rgba(11,11,57,.06);margin:12px 0 8px !important;
+}
+body.welcome-on.front-on #welcomeFront .front-start input{
+  width:100% !important;border:1px solid #E6E8EC !important;border-radius:14px !important;
+  min-height:48px !important;background:#FFFFFF !important;color:#0B0B39;
+}
+body.welcome-on.front-on #welcomeFront .front-start .btn-primary{
+  width:100%;border-radius:999px !important;background:#796C9B !important;color:#FFFFFF !important;
+  border:0 !important;min-height:48px;box-shadow:none !important;
+}
+body.welcome-on.front-on #deskSignup{
+  border-radius:999px !important;background:#796C9B !important;color:#FFFFFF !important;border:0 !important;
+}
+body.welcome-on.front-on #welcomeFront .front-start .btn-primary:hover,
+body.welcome-on.front-on #welcomeFront .front-start .btn-primary:active,
+body.welcome-on.front-on #deskSignup:hover,
+body.welcome-on.front-on #deskSignup:active{background:#6E5F96 !important}
+body.welcome-on.front-on #welcomeFront .featcard{
+  background:#FFFFFF !important;color:#0B0B39 !important;min-height:0 !important;
+  border-radius:22px !important;padding:16px !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 8px 20px rgba(11,11,57,.05);
+}
+body.welcome-on.front-on #welcomeFront .featcard::before,
+body.welcome-on.front-on #welcomeFront .featcard::after{content:none !important;display:none !important}
+body.welcome-on.front-on #welcomeFront .featcard h3{color:#0B0B39 !important}
+body.welcome-on.front-on #welcomeFront .featcard p{color:rgba(11,11,57,.62) !important}
+body.welcome-on.front-on #welcomeFront .featcard .tileico{background:rgba(138,123,176,.16) !important;color:#6E5F96 !important}
+body.welcome-on.front-on #welcomeFront .btn-secondary{
+  background:#FFFFFF !important;color:#6E5F96 !important;border:1px solid #E6E8EC !important;border-radius:999px !important;
+}
+body.welcome-on.front-on #welcomeFront .loginphone{margin:8px auto}
+body.welcome-on #welcomeLogin .card,
+body.welcome-on #welcomeSignup .card{
+  border:0 !important;border-radius:22px !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 10px 24px rgba(11,11,57,.06);background:#FFFFFF;
+}
+body.welcome-on #welcomeLogin button.primary,
+body.welcome-on #welcomeSignup button.primary{border-radius:999px !important;background:#796C9B !important;color:#FFFFFF !important}
+body.welcome-on #welcomeLogin button.primary:active,
+body.welcome-on #welcomeSignup button.primary:active{background:#6E5F96 !important}
+body.welcome-on #welcomeLogin .chip.sel,
+body.welcome-on #welcomeSignup .chip.sel{background:#E6E2F0 !important;color:#6E5F96 !important;border-color:#8A7BB0 !important}
