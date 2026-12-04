@@ -2367,15 +2367,26 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div id="woSaved"></div>
   </div>
   <div id="woHome">
-    <div class="card">
+    <div id="woProgram">
+      <h2 class="tz-prog-title">This week</h2>
+      <p class="tz-prog-sub" id="woProgSub"></p>
+      <div id="woProgList"></div>
+    </div>
+    <div class="card" id="woWeekCard">
       <h2>This week</h2>
       <div class="week" id="weekStrip"></div>
     </div>
+    <div id="woDetail">
+    <div class="tz-wotop">
+      <button type="button" class="icon-btn" id="woDetailClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 class="tz-wotitle" id="woTitle"></h2>
+      <span class="tz-wospacer"></span>
+    </div>
     <div class="card" id="planCard">
       <div id="woBanner"></div>
-      <div class="row" style="justify-content:space-between;margin-bottom:4px">
+      <div class="row tz-wolegacy" id="woLegacyHead" style="justify-content:space-between;margin-bottom:4px">
         <div style="min-width:0">
-          <div style="font-size:16px;font-weight:700" id="woTitle"></div>
+          <div style="font-size:16px;font-weight:700" id="woLegacyTitle"></div>
           <div class="note" id="woDate"></div>
         </div>
         <span class="pill" id="woStatus"></span>
@@ -2397,7 +2408,13 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <button class="primary full" id="woDoneBtn"></button>
       <button type="button" class="full" id="woRestBtn">Rest timer 60s</button>
       <p class="note" id="woRestRead" hidden></p>
+      <div id="woEquip"></div>
+      <p class="note" id="woMeta"></p>
     </div>
+    </div>
+    <div id="woSession" hidden></div>
+    <div id="woFinish" hidden></div>
+    <div id="woExtras">
     <div class="card" id="cardioWeek">
       <h2>Cardio</h2>
       <p class="note">Separate from lifting. The minutes and sessions come from this week’s plan.</p>
@@ -2413,6 +2430,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div id="customScheduled"></div>
     <div id="customUnscheduled"></div>
     <button class="full" id="btnResetPlan">Reset to default plan</button>
+    </div>
   </div>
 
   <div id="woEditor" style="display:none">
@@ -4891,7 +4909,7 @@ function renderToday(){
   });
   $("weekDots").innerHTML = dots;
   $("weekDots").querySelectorAll("[data-diary]").forEach(b=>b.onclick=()=>{ diaryDate=b.dataset.diary; mealDate=diaryDate; if(currentTab==="workout") woDate=diaryDate; render(); });
-  if($("todaySession")) $("todaySession").onclick = () => { woDate=diaryDate; woView="home"; go("workout"); };
+  if($("todaySession")) $("todaySession").onclick = () => { woDate=diaryDate; woView="home"; woPane="detail"; go("workout"); };
   if($("nutritionOpen")) $("nutritionOpen").onclick = () => { mealDate=diaryDate; go("meals"); };
   if($("nutritionPlus")) $("nutritionPlus").onclick = () => { mealDate=diaryDate; go("meals"); };
 
@@ -5660,7 +5678,7 @@ $("habitSheet").addEventListener("click", e=>{ if(e.target===$("habitSheet")) cl
 $("waterRow").onclick = () => openHabit("water");
 $("stepsRow").onclick = () => openHabit("steps");
 $("noteRow").onclick = () => openHabit("note");
-$("exerciseRow").onclick = () => { woDate=diaryDate; woView="home"; go("workout"); };
+$("exerciseRow").onclick = () => { woDate=diaryDate; woView="home"; woPane="detail"; go("workout"); };
 $("weightRow").onclick = () => go("weight");
 $("weightPrompt").onclick = () => { go("weight"); const el=$("wVal"); if(el) el.focus(); };
 $("viewDiary").onclick = () => { mealDate=diaryDate; go("meals"); };
@@ -5702,7 +5720,10 @@ document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>b.onclick=()=>{
     go(staying ? currentTab : "workout");
   }
   else if(g==="workouts"){
-    if(currentTab!=="workout") woView = signedInTrainer() ? "build" : "home";
+    if(currentTab!=="workout"){
+      woView = signedInTrainer() ? "build" : "home";
+      if(!signedInTrainer()) woPane = "program";
+    }
     go("workout");
   }
   else if(g==="calendar") go("calendar");
@@ -6794,6 +6815,9 @@ if($("groceryCopy")) $("groceryCopy").onclick = () => {
 /* ---------- Workout ---------- */
 let woDate = todayStr();
 let woView = "home"; // home | build | editor
+let woPane = "program"; // program | detail | session | finish
+let woFeel = "hard";
+let woExtraSets = {};
 let woIdea = "";
 let woType = "regular";
 let woClientId = "";
@@ -7084,6 +7108,189 @@ function renderWorkout(){
   else renderWorkoutHome();
   paintPlanChat();
 }
+function workPhoto(src, alt){
+  return `<img class="tz-wophoto" src="${esc(src)}" alt="${esc(alt||"")}" loading="lazy">`;
+}
+function estMinutes(p){
+  if(!p || p.rest) return 0;
+  let n = 0;
+  (p.exercises||[]).forEach(ex=>{
+    const secs = workSeconds(ex.target);
+    if(secs) n += Math.max(1, Math.round(secs/60));
+    else {
+      const sets = String(ex.target||"").match(/(\d+)\s*[x×]/);
+      n += sets ? Math.max(1, +sets[1]) * 2 : 4;
+    }
+  });
+  return n || ((p.exercises||[]).length * 4);
+}
+function setCount(target){
+  const t = String(target||"");
+  const x = t.match(/(\d+)\s*[x×]/);
+  if(x) return Math.min(8, Math.max(1, +x[1]));
+  const rounds = t.match(/(\d+)\s*rounds?/i);
+  if(rounds) return Math.min(8, Math.max(1, +rounds[1]));
+  return 3;
+}
+function plannedReps(target){
+  const t = String(target||"");
+  const x = t.match(/[x×]\s*(\d+)/);
+  if(x) return x[1];
+  const reps = t.match(/(\d+)\s*reps?/i);
+  return reps ? reps[1] : "";
+}
+function previousLog(name, date){
+  const key = String(name||"").trim().toLowerCase();
+  let best = "";
+  Object.keys(S.workouts||{}).sort().forEach(d=>{
+    if(!key || d>=date) return;
+    const day = planFor(d);
+    const logged = S.workouts[d];
+    (day.exercises||[]).forEach(ex=>{
+      if(String(ex.name||"").trim().toLowerCase()!==key) return;
+      const log = exState(logged, ex.id).log;
+      if(log) best = log;
+    });
+  });
+  return best;
+}
+function equipTiles(exercises){
+  const blob = (exercises||[]).map(ex=>(ex.name||"")+" "+(ex.target||"")).join(" ").toLowerCase();
+  const out = [];
+  const add = (id, label) => { if(!out.some(x=>x.id===id)) out.push({id:id, label:label}); };
+  if(/dumbbell|goblet/.test(blob)) add("db", "Dumbbell");
+  if(/kettlebell|\bswing/.test(blob)) add("kb", "Kettlebell");
+  if(/barbell|bench press/.test(blob)) add("bar", "Barbell");
+  if(/push-?up|plank|lunge|squat|bridge/.test(blob)) add("bw", "Body weight");
+  if(!out.length) add("bw", "Body weight");
+  return out;
+}
+function equipIcon(id){
+  if(id==="bw") return '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M8 22l1.4-6H8l2-5h4l2 5h-1.4L16 22"/></svg>';
+  return '<svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M6 12h12M3 8v8M21 8v8"/></svg>';
+}
+function moveRow(ex){
+  return `<div class="tz-move">${workPhoto(workFileForName(ex.name), ex.name)}<div><b>${esc(ex.name)}</b><small>${esc(ex.target||"")}</small></div></div>`;
+}
+function paintProgram(){
+  const box = $("woProgList");
+  if(!box) return;
+  const t = todayStr();
+  if($("woProgSub")){
+    const days = weekDates();
+    $("woProgSub").textContent = days.length ? fmtDate(days[0],{month:"short",day:"numeric"})+" – "+fmtDate(days[days.length-1],{month:"short",day:"numeric"}) : "";
+  }
+  box.innerHTML = weekDates().map(d=>{
+    const p = planFor(d);
+    const mins = estMinutes(p);
+    const n = (p.exercises||[]).length;
+    const when = d===t ? "Today · " : "";
+    const meta = p.rest ? "Rest" : (mins? "est. "+mins+" min · " : "")+n+" exercise"+(n===1?"":"s");
+    return `<button type="button" class="tz-prow" data-woday="${d}">${workPhoto(workFileForDay(p), p.title)}<span><b>${esc(p.title||"Workout")}</b><small>${esc(when+fmtDate(d,{weekday:"short",month:"short",day:"numeric"}))} · ${esc(meta)}</small></span></button>`;
+  }).join("");
+  box.querySelectorAll("[data-woday]").forEach(b=>b.onclick=()=>{ woDate=b.dataset.woday; woPane="detail"; render(); });
+}
+function paintEquip(p){
+  const box = $("woEquip");
+  if(!box) return;
+  const tiles = equipTiles(p && p.exercises);
+  box.innerHTML = `<p class="tz-equiplabel">Equipment</p><div class="tz-equips">${tiles.map(tile=>`<span class="tz-equip">${equipIcon(tile.id)}<small>${esc(tile.label)}</small></span>`).join("")}</div>`;
+}
+function sessionSets(ex){
+  return setCount(ex.target) + (woExtraSets[ex.id]||0);
+}
+function paintSession(){
+  const box = $("woSession");
+  if(!box) return;
+  const p = planFor(woDate);
+  const w = woEntry(woDate);
+  const blocks = (p.exercises||[]).map(ex=>{
+    const prev = previousLog(ex.name, woDate) || ex.target || "—";
+    const n = sessionSets(ex);
+    const state = exState(w, ex.id);
+    const loggedReps = String(state.log||"").split(",").map(part=>{
+      const x = part.match(/[x×]\s*(\d+)/);
+      if(x) return x[1];
+      const n = part.trim().match(/^(\d+)$/);
+      return n ? n[1] : "";
+    }).filter(Boolean);
+    const wtMatch = String(state.log||"").match(/(\d+(?:\.\d+)?)\s*(?:x|×|lb)/i);
+    let rows = "";
+    for(let i=1;i<=n;i++){
+      rows += `<div class="tz-setrow"><span>${i}</span><span>${esc(i===1?prev:"—")}</span><input inputmode="numeric" data-setrep="${esc(ex.id)}" data-setn="${i}" aria-label="Reps set ${i} ${esc(ex.name)}" value="${esc(loggedReps[i-1]||"")}"></div>`;
+    }
+    return `<section class="tz-setblock">${moveRow(ex)}<label class="tz-weight">Weight<input inputmode="decimal" data-setwt="${esc(ex.id)}" aria-label="Weight ${esc(ex.name)}" placeholder="lb" value="${esc(wtMatch?wtMatch[1]:"")}"></label><div class="tz-sethead"><span>Set</span><span>Previous</span><span>Reps</span></div>${rows}<button type="button" class="tz-addset" data-addset="${esc(ex.id)}">Add new set</button></section>`;
+  }).join("");
+  box.innerHTML = `<div class="tz-wotop"><button type="button" class="tz-textbtn" id="woSessionCancel">Cancel</button><b>${esc(p.title||"Workout")}</b><button type="button" class="tz-textbtn" id="woSessionSave">Save</button></div>${blocks}`;
+  const cancel = $("woSessionCancel");
+  if(cancel) cancel.onclick = () => { woPane = "detail"; render(); };
+  const save = $("woSessionSave");
+  if(save) save.onclick = () => { commitSession(); woPane = "finish"; render(); };
+  box.querySelectorAll("[data-addset]").forEach(b=>b.onclick=()=>{
+    commitSession();
+    woExtraSets[b.dataset.addset] = (woExtraSets[b.dataset.addset]||0)+1;
+    paintSession();
+  });
+}
+function plannedRepsFromLog(log){
+  const m = String(log||"").match(/[x×]\s*(\d+)/);
+  return m ? m[1] : "";
+}
+function commitSession(){
+  const box = $("woSession");
+  if(!box) return;
+  const p = planFor(woDate);
+  const w = ensureWo(woDate);
+  (p.exercises||[]).forEach(ex=>{
+    const wt = box.querySelector(`[data-setwt="${ex.id}"]`);
+    const weight = wt && String(wt.value||"").trim();
+    const reps = [...box.querySelectorAll(`[data-setrep="${ex.id}"]`)].map(inp=>String(inp.value||"").trim()).filter(Boolean);
+    let log = "";
+    if(weight && reps.length) log = reps.map(r=>weight+" x "+r).join(", ");
+    else if(reps.length) log = reps.join(", ");
+    else if(weight) log = weight+" lb";
+    patchEx(w, ex.id, {log:log, checked:!!log});
+  });
+  save();
+}
+function paintFinish(){
+  const box = $("woFinish");
+  if(!box) return;
+  const marks = [["easy","Easy"],["medium","Medium"],["hard","Hard"]];
+  box.innerHTML = `<div class="tz-finish"><p>How difficult was this workout?</p><div class="tz-gauge" data-feel="${esc(woFeel)}"><span></span></div><div class="tz-feels">${marks.map(([id,label])=>`<button type="button" class="${woFeel===id?"sel":""}" data-feel="${id}">${label}</button>`).join("")}</div><button type="button" class="primary" id="woFinishDone">DONE</button></div>`;
+  box.querySelectorAll("[data-feel]").forEach(b=>b.onclick=()=>{ woFeel=b.dataset.feel; paintFinish(); });
+  const done = $("woFinishDone");
+  if(done) done.onclick = () => {
+    const w = ensureWo(woDate);
+    const p = planFor(woDate);
+    w.done = true;
+    (p.exercises||[]).forEach(ex=>{ w.exercises[ex.id]=Object.assign(w.exercises[ex.id]||{log:""},{checked:true}); });
+    const felt = "Felt "+woFeel+".";
+    if(!String(w.notes||"").includes("Felt ")) w.notes = (w.notes ? w.notes+" " : "")+felt;
+    save();
+    shareLoggedWorkout(woDate);
+    woPane = "program";
+    toast("Workout complete");
+    render();
+  };
+}
+function syncWoPane(){
+  const client = !signedInTrainer() && woView==="home";
+  const pane = client ? woPane : "detail";
+  if($("woProgram")) $("woProgram").hidden = pane!=="program";
+  if($("woDetail")) $("woDetail").hidden = pane!=="detail";
+  if($("woSession")) $("woSession").hidden = pane!=="session";
+  if($("woFinish")) $("woFinish").hidden = pane!=="finish";
+  if($("woWeekCard")) $("woWeekCard").hidden = client;
+  if($("woExtras")) $("woExtras").hidden = client && pane!=="program";
+  if($("woLegacyHead")) $("woLegacyHead").hidden = client && pane==="detail";
+  if(client && pane==="session") paintSession();
+  if(client && pane==="finish") paintFinish();
+  if(client && $("hdrTitle")){
+    $("hdrTitle").textContent = pane==="program" ? "Program" : "Workout";
+  }
+  if(client && $("tabPlus")) $("tabPlus").hidden = pane==="detail" || pane==="session" || pane==="finish";
+}
 function renderWorkoutHome(){
   const t=todayStr();
   $("hdrTitle").textContent = "Workouts";
@@ -7098,6 +7305,7 @@ function renderWorkoutHome(){
   const p=planFor(woDate), w=woEntry(woDate);
   setPhotoBox($("woBanner"), workFileForDay(p), p.title||"Workout", "shot");
   $("woTitle").textContent = p.title;
+  if($("woLegacyTitle")) $("woLegacyTitle").textContent = p.title;
   $("woDate").textContent = (woDate===t?"Today · ":"") + fmtDate(woDate,{weekday:"long",month:"short",day:"numeric"}) + (p.note?" · "+p.note:"");
   const done=isWoDone(woDate);
   $("woStatus").className = "pill "+(p.rest?"":done?"ok":"no");
@@ -7121,6 +7329,12 @@ function renderWorkoutHome(){
     $("woList").innerHTML = '<div class="empty">No exercises on this day. Edit exercises to add some.</div>';
     $("woDoneBtn").style.display="none";
     $("woNotesWrap").style.display="";
+  } else if(!signedInTrainer()){
+    $("woDoneBtn").style.display="";
+    $("woNotesWrap").style.display="";
+    $("woList").innerHTML = (p.exercises||[]).map(moveRow).join("");
+    $("woDoneBtn").textContent = done ? "Mark as not done" : "Mark workout complete";
+    $("woDoneBtn").className = done ? "full" : "primary full";
   } else {
     $("woDoneBtn").style.display="";
     $("woNotesWrap").style.display="";
@@ -7134,6 +7348,14 @@ function renderWorkoutHome(){
   paintWoTimer();
   renderCustomCards();
   paintCardioWeek();
+  paintProgram();
+  paintEquip(p);
+  if($("woMeta")){
+    const kind = /circuit/i.test(p.title||"") ? "Circuit" : p.rest ? "Rest" : "Regular";
+    const mins = estMinutes(p);
+    $("woMeta").textContent = kind+(mins?" · est. "+mins+" min":"")+" · "+(p.exercises||[]).length+" exercises";
+  }
+  syncWoPane();
 }
 function workoutListHtml(exercises, logged){
   const tools = window.PersonTools;
@@ -7407,11 +7629,18 @@ function commitPicked(){
 }
 $("woNotes").onchange = () => { ensureWo(woDate).notes=$("woNotes").value.trim(); save(); };
 if($("woStartBtn")) $("woStartBtn").onclick = () => {
+  if(!signedInTrainer()){
+    woExtraSets = {};
+    woPane = "session";
+    render();
+    return;
+  }
   const list = $("woList");
   if(list && list.scrollIntoView) list.scrollIntoView({block:"center"});
   const field = list && list.querySelector("input");
   if(field) field.focus();
 };
+if($("woDetailClose")) $("woDetailClose").onclick = () => { woPane = "program"; render(); };
 if($("planChatWorkoutToggle")) $("planChatWorkoutToggle").onclick = () => {
   const el = $("planChatWorkout");
   if(!el) return;
@@ -11501,7 +11730,7 @@ function paintCalWeek(){
   });
   act.innerHTML = cards.join("");
   const wo = act.querySelector("[data-calwo]");
-  if(wo) wo.onclick = () => { woDate = calSelected; woView = "home"; go("workout"); };
+  if(wo) wo.onclick = () => { woDate = calSelected; woView = "home"; woPane = "detail"; go("workout"); };
   act.querySelectorAll("[data-calev]").forEach(b=>b.onclick=()=>go("events"));
   act.querySelectorAll("[data-calopen]").forEach(b=>b.onclick=()=>openCalSheet({editId:b.dataset.calopen}));
 }
