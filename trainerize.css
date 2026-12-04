@@ -1,0 +1,342 @@
+/* Signed-in client look: white / light gray, golden yellow accent.
+   Scoped to body.app-on so the public welcome page keeps its own branding. */
+
+body.app-on [hidden]{display:none !important}
+
+body.app-on{
+  --accent:#F5C400;
+  --accent2:#F5C400;
+  --btn:#F5C400;
+  --accent-press:#E0AE00;
+  --accent-08:rgba(245,196,0,.16);
+  --accent-16:rgba(245,196,0,.30);
+  --focus:0 0 0 3px #fff,0 0 0 5px #F5C400;
+  --tz:#F5C400;
+  --tz-ink:#1C1C1E;
+  --tz-muted:#8A8A8E;
+  --tz-bg:#F6F7F9;
+  --tz-line:#ECEDEF;
+  background:#F6F7F9 !important;
+  color:#1C1C1E;
+  padding-bottom:calc(176px + var(--safe-b)) !important;
+}
+body.app-on main{background:transparent;padding-bottom:calc(176px + var(--safe-b)) !important}
+body.app-on header,
+body.app-on.member-look:not(.welcome-on),
+body.app-on.member-look:not(.welcome-on) header{background:#F6F7F9 !important;border-bottom-color:transparent !important}
+body.app-on .topbar{position:relative;background:transparent}
+body.app-on .streak,
+body.app-on .topgap{display:none !important}
+body.app-on .headside{flex:1;min-width:0}
+body.app-on #profileBtn{order:-1}
+body.app-on #noteBell{margin-left:auto}
+body.app-on #hdrTitle,
+body.app-on header .screentitle{
+  position:absolute;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:48%;text-align:center;pointer-events:none;
+  font:700 17px/22px var(--font) !important;color:#1C1C1E !important;
+}
+body.app-on.tz-home #hdrTitle,
+body.app-on.tz-home header .screentitle,
+body.app-on.tz-home #todayPick,
+body.app-on.tz-home #tabPlus,
+body.app-on.tz-workouts #todayPick,
+body.app-on.tz-meals #todayPick,
+body.app-on.tz-meals #mealDiaryNav,
+body.app-on.tz-meals #mModeNote{display:none !important}
+body.app-on .toast{bottom:calc(168px + var(--safe-b)) !important;z-index:40}
+body.app-on #subbar:not([hidden]){background:#fff;border:1px solid var(--tz-line)}
+body.app-on #subbar button.sel{color:#1C1C1E !important}
+
+/* Bottom bar: five labels, yellow tick on the selected item, white bar. */
+body.app-on .tabbar{
+  background:#fff !important;
+  border-top:1px solid var(--tz-line) !important;
+  box-shadow:none !important;
+}
+body.app-on .tabpill{height:74px !important;align-items:stretch}
+body.app-on .tabpill button{
+  position:relative;
+  color:#1C1C1E !important;
+  background:transparent !important;
+  font:500 10px/12px var(--font) !important;
+  gap:3px;padding-top:10px !important;
+}
+body.app-on .tabpill button span{
+  white-space:normal !important;
+  text-align:center;
+  max-width:68px;
+  overflow:hidden;
+}
+body.app-on .tabpill button svg{
+  width:24px;height:24px;background:none !important;padding:0 !important;border-radius:0 !important;color:#1C1C1E;
+}
+body.app-on .tabpill button.sel{color:#1C1C1E !important;background:transparent !important}
+body.app-on .tabpill button.sel::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:22px;height:3px;border-radius:0 0 3px 3px;background:#F5C400;
+}
+body.app-on #tabPlus,
+body.app-on .tabplus{
+  position:fixed !important;
+  right:16px !important;
+  bottom:calc(90px + var(--safe-b)) !important;
+  width:56px !important;height:56px !important;
+  display:grid !important;place-items:center;
+  padding:0 !important;margin:0 !important;
+  border:0 !important;border-radius:50% !important;
+  background:#F5C400 !important;color:#1C1C1E !important;
+  font:400 34px/1 var(--font) !important;
+  box-shadow:0 8px 18px rgba(28,28,30,.12) !important;
+  z-index:31;
+}
+
+/* Yellow primary actions, dark type on the yellow. */
+body.app-on button.primary,
+body.app-on .btn-primary,
+body.app-on .menuaction,
+body.app-on #tmStart:not(:disabled),
+body.app-on .foodplus,
+body.app-on .tabplus:hover,
+body.app-on #tabPlus:hover,
+body.app-on button.primary:hover,
+body.app-on button.primary:active,
+body.app-on .menuaction:hover,
+body.app-on .chip.sel,
+body.app-on button.chip.sel,
+body.app-on .eventfilters button.sel,
+body.app-on .yesno button.sel,
+body.app-on .csteps button.sel,
+body.app-on #csteps button.sel{
+  background:#F5C400 !important;
+  color:#1C1C1E !important;
+  border-color:#F5C400 !important;
+}
+body.app-on .chip.sel:hover,
+body.app-on button.chip.sel:hover,
+body.app-on .rolepick button.sel,
+body.app-on .rolepick button.sel:hover{background:#F5C400 !important;color:#1C1C1E !important;border-color:#E0AE00 !important}
+body.app-on a,body.app-on .linkish,body.app-on .cflink{color:#1C1C1E}
+body.app-on input[type=checkbox]:checked{background:#F5C400 !important;border-color:#E0AE00 !important}
+body.app-on input[type=checkbox]:checked::after{border-color:#1C1C1E}
+body.app-on .bar>div,
+body.app-on .tz-bar>div{background:#F5C400 !important}
+body.app-on .week div.sel,
+body.app-on .week div.today{background:#FFF6D4 !important;border-color:#F5C400 !important;color:#1C1C1E !important}
+body.app-on .calgrid button.today{box-shadow:inset 0 0 0 1.5px #F5C400 !important;color:#1C1C1E !important;background:#fff !important}
+body.app-on .calgrid button.sel{background:#FFF6D4 !important;color:#1C1C1E !important;box-shadow:inset 0 0 0 1.5px #F5C400 !important}
+body.app-on .card,
+body.app-on .dcard,
+body.app-on .stat,
+body.app-on .promptcard,
+body.app-on .noterow,
+body.app-on .modalbox,
+body.app-on .setupcard{
+  background:#fff !important;
+  border:1px solid #F0F1F4 !important;
+  box-shadow:0 1px 2px rgba(28,28,30,.04),0 8px 24px rgba(28,28,30,.04) !important;
+  border-radius:18px !important;
+}
+
+/* Home */
+.tz-hello{text-align:center;padding:6px 8px 0}
+.tz-lets{margin:0;color:#8A8A8E;font:500 16px/22px var(--font)}
+.tz-hello h2{margin:0;color:#1C1C1E;font:800 34px/40px var(--font);letter-spacing:-.03em}
+.tz-date{margin:18px 2px 8px;font:700 16px/22px var(--font);color:#1C1C1E}
+body.app-on .tz-days{
+  display:flex;gap:6px;overflow:hidden;justify-content:space-between;
+  padding:2px 0 16px;margin:0;
+}
+body.app-on .tz-days button{
+  flex:1 1 0;width:auto;min-width:0;height:68px;min-height:68px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  padding:8px 0 6px !important;margin:0;
+  background:#fff !important;color:#1C1C1E !important;
+  border:1px solid #E6E8EC !important;border-radius:16px !important;
+  box-shadow:none !important;font:700 11px/14px var(--font) !important;
+}
+body.app-on .tz-days button b{display:block;font:800 18px/22px var(--font);color:#1C1C1E}
+body.app-on .tz-days button span{display:block;font:600 11px/14px var(--font);color:#8A8A8E}
+body.app-on .tz-days button .dot{
+  width:5px;height:5px;border-radius:50%;margin:4px auto 0;border:0;
+  background:transparent;display:block;
+}
+body.app-on .tz-days button.sel{
+  background:#FFF6D4 !important;
+  border:1.5px solid #F5C400 !important;
+}
+body.app-on .tz-days button.sel .dot{background:#F5C400}
+.tz-card{
+  background:#fff;border:1px solid #F0F1F4;border-radius:18px;
+  box-shadow:0 1px 2px rgba(28,28,30,.04),0 8px 24px rgba(28,28,30,.04);
+  padding:14px 14px;margin:0 0 12px;color:#1C1C1E;
+}
+button.tz-act{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+  background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;
+  box-shadow:0 1px 2px rgba(28,28,30,.04),0 8px 24px rgba(28,28,30,.04);
+  padding:14px !important;min-height:72px;margin:0 0 12px;color:#1C1C1E !important;
+}
+.tz-ico{
+  width:36px;height:36px;border-radius:12px;background:#F6F7F9;color:#1C1C1E;
+  display:grid;place-items:center;flex:none;
+}
+.tz-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tz-actmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tz-actmain b,.tz-cutmain b{font:700 16px/20px var(--font);color:#1C1C1E}
+.tz-actmain small{color:#8A8A8E;font:500 13px/18px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tz-pill{
+  flex:none;background:#FFF6D4;color:#8A6D00;border-radius:8px;
+  font:700 11px/16px var(--font);padding:3px 8px;
+}
+.tz-pill-pink{background:#FDE7EE;color:#C43B62}
+.tz-pill-line{background:#fff;color:#8A6D00;box-shadow:inset 0 0 0 1px #F5C400}
+.tz-cut{display:flex;gap:12px;align-items:flex-start}
+.tz-cutmain p{margin:4px 0 0;color:#1C1C1E;font:500 14px/20px var(--font)}
+body.app-on #nutritionCard{margin-bottom:0;border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important;border-bottom-color:transparent !important}
+body.app-on #ringCard{margin-top:0;border-top-left-radius:0 !important;border-top-right-radius:0 !important;border-top:0 !important}
+.tz-rings{display:flex;justify-content:space-between;gap:6px;text-align:center;padding:4px 6px 14px}
+.tz-ringcell{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tz-ring{width:56px;height:56px;display:block}
+.tz-ringcell small{font:600 11px/14px var(--font);color:#8A8A8E}
+.tz-ringcell em{
+  font-style:normal;font:700 11px/14px var(--font);border-radius:8px;padding:2px 6px;margin-top:2px;
+}
+.tz-ringcell em.cal{background:#E8F0FE;color:#3B6FD8}
+.tz-ringcell em.pro{background:#E7F6EA;color:#1F8A4C}
+.tz-ringcell em.carb{background:#FFF6D4;color:#8A6D00}
+.tz-ringcell em.fat{background:#FDE7EE;color:#C43B62}
+body.app-on #page-today .sec,
+body.app-on #page-today .sechead h2{font:800 13px/18px var(--font);letter-spacing:.08em;text-transform:uppercase;color:#8A8A8E}
+body.app-on #mealRows{background:#fff}
+body.app-on .habitrow{background:transparent;border:0;border-top:1px solid var(--tz-line);min-height:56px}
+body.app-on #weightRow{border-top:0}
+
+/* Workouts */
+body.app-on #woHome .card h2{font:800 13px/18px var(--font) !important;letter-spacing:.08em;text-transform:uppercase !important;color:#8A8A8E !important}
+body.app-on #woBanner{display:none}
+body.app-on #woTitle{font:800 22px/28px var(--font) !important;color:#1C1C1E}
+body.app-on .tz-ex{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--tz-line);margin:0;
+}
+body.app-on .tz-ex:last-child{border-bottom:0}
+body.app-on .tz-exmain{flex:1;min-width:0}
+body.app-on .tz-ex .name{
+  display:block;font:700 16px/20px var(--font);color:#1C1C1E;text-decoration:none;
+}
+body.app-on .tz-ex.done .name{color:#8A8A8E}
+body.app-on .tz-ex .target{color:#8A8A8E;font:500 13px/18px var(--font);margin:2px 0 0}
+body.app-on .tz-log{
+  width:108px !important;flex:none;min-height:40px !important;height:40px;
+  border-radius:12px !important;background:#F6F7F9 !important;border:1px solid #E6E8EC !important;
+  text-align:center;padding:0 8px !important;font:600 14px/20px var(--font) !important;
+}
+body.app-on .tz-timer{min-height:36px;border-radius:999px !important;padding:0 10px !important}
+body.app-on #woStartBtn{
+  display:block;width:auto;min-width:180px;margin:14px auto 4px;
+  background:#F5C400 !important;color:#1C1C1E !important;border:0 !important;
+  border-radius:999px !important;min-height:48px;padding:0 28px !important;
+  font:700 16px/20px var(--font) !important;
+}
+body.app-on .tz-disclosure{
+  width:100%;background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;
+  min-height:52px;margin:0 0 12px;font:700 15px/20px var(--font) !important;color:#1C1C1E !important;
+  text-align:left;padding:0 16px !important;
+}
+
+/* Meals */
+body.app-on .tz-daytabs{
+  display:flex;gap:4px;overflow-x:auto;margin:4px 0 8px;padding-bottom:0;
+  border-bottom:1px solid var(--tz-line);
+}
+body.app-on .tz-daytab{
+  flex:0 0 auto;background:transparent !important;border:0 !important;border-radius:0 !important;
+  border-bottom:2px solid transparent !important;min-height:52px;padding:8px 12px !important;
+  color:#8A8A8E !important;box-shadow:none !important;
+}
+body.app-on .tz-daytab b{display:block;font:800 12px/16px var(--font);letter-spacing:.04em}
+body.app-on .tz-daytab span{display:block;font:600 11px/14px var(--font)}
+body.app-on .tz-daytab.sel{color:#1C1C1E !important;border-bottom-color:#1C1C1E !important}
+body.app-on.tz-meals #mealPlanSection > .card{
+  background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;
+}
+body.app-on.tz-meals #mealPlanSection > .card > h2{
+  text-align:center;font:800 22px/28px var(--font) !important;letter-spacing:0 !important;
+  text-transform:none !important;margin:8px 0 14px;
+}
+body.app-on #mTypeStrip{display:flex;gap:8px;margin:0 0 14px}
+body.app-on #mTypeStrip button{
+  flex:1;min-height:44px;border-radius:14px !important;background:#fff !important;
+  border:1px solid #E6E8EC !important;padding:0 !important;overflow:hidden;
+}
+body.app-on #mTypeStrip .ex-thumb,
+body.app-on #mTypeStrip img{display:none !important}
+body.app-on #mTypeStrip span{display:block;padding:12px 4px;font:700 12px/16px var(--font);text-align:center}
+.tz-mealcard{
+  display:block;background:#fff;border:1px solid #F0F1F4;border-radius:18px;overflow:hidden;
+  margin:0 0 14px;box-shadow:0 1px 2px rgba(28,28,30,.04);
+}
+.tz-mealcard img{width:100%;height:180px;object-fit:cover;display:block;background:#F6F7F9}
+.tz-mealcard .tz-mealbody{display:flex;align-items:center;gap:8px;padding:12px 14px}
+.tz-mealcard b{display:block;font:700 16px/20px var(--font);color:#1C1C1E}
+.tz-mealcard small{display:block;color:#8A8A8E;font:500 13px/18px var(--font);margin-top:2px}
+.tz-mealcard .grow{flex:1;min-width:0}
+.tz-grocery{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;column-count:1}
+.tz-grocery li{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:12px 0;border-bottom:1px solid var(--tz-line);break-inside:avoid;min-height:44px;
+}
+.tz-grocery li span{flex:1;min-width:0;font:600 15px/20px var(--font);color:#1C1C1E}
+.tz-grocery li small{flex:none;color:#8A8A8E;font:600 12px/16px var(--font);padding-top:2px}
+
+/* Goals and profile */
+.tz-kicker{margin:18px 2px 8px;font:800 12px/16px var(--font);letter-spacing:.12em;color:#8A8A8E}
+.tz-goalcard{
+  width:100%;display:block;text-align:left;background:#fff !important;color:#1C1C1E !important;
+  border:1px solid #F0F1F4 !important;border-radius:18px !important;
+  box-shadow:0 1px 2px rgba(28,28,30,.04);padding:16px !important;margin:0 0 12px;
+}
+.tz-goalcard b{display:block;font:700 16px/22px var(--font);margin:0 0 8px}
+.tz-goalcard small{display:block;color:#8A8A8E;font:500 13px/18px var(--font)}
+.tz-split{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#F0F1F4;gap:2px}
+.tz-split i{display:block;height:8px;background:#F5C400;border-radius:99px}
+.tz-split i:nth-child(1){background:#3DDC97}
+.tz-split i:nth-child(2){background:#5B8DEF}
+.tz-split i:nth-child(3){background:#F5A524}
+.tz-splitlab{display:flex;justify-content:space-between;gap:6px;margin-top:8px;color:#8A8A8E;font:600 11px/14px var(--font)}
+.tz-bar{height:8px;background:#F0F1F4;border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.tz-bar>div{height:100%;background:#F5C400;border-radius:99px}
+.tz-pct{font:800 14px/18px var(--font);color:#1C1C1E}
+.tz-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.tz-links button{
+  background:#fff !important;border:1px solid #E6E8EC !important;border-radius:999px !important;
+  min-height:40px;padding:0 14px !important;font:700 13px/18px var(--font) !important;color:#1C1C1E !important;
+}
+.tz-profile{text-align:center;padding:8px 0 12px}
+.tz-avatar{
+  width:104px;height:104px;border-radius:50%;object-fit:cover;background:#F5C400;
+  border:4px solid #fff;box-shadow:0 8px 24px rgba(28,28,30,.08);
+}
+.tz-profile h2{margin:10px 0 14px;font:800 22px/28px var(--font);color:#1C1C1E}
+.tz-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin:0 0 8px}
+.tz-stats div{background:#F3F4F6;border-radius:16px;padding:14px}
+.tz-stats small{display:block;color:#8A8A8E;font:600 12px/16px var(--font)}
+.tz-stats b{display:block;font:800 28px/34px var(--font);color:#1C1C1E;margin-top:4px}
+.tz-account{text-align:left}
+.tz-row{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+  background:#fff !important;border:0 !important;border-bottom:1px solid var(--tz-line) !important;
+  border-radius:0 !important;min-height:52px;padding:8px 2px !important;color:#1C1C1E !important;
+  font:650 16px/22px var(--font) !important;
+}
+.tz-row b{flex:1;font:650 16px/22px var(--font)}
+.tz-back{
+  background:transparent !important;border:0 !important;color:#1C1C1E !important;
+  min-height:40px;padding:0 !important;margin:0 0 8px;font:700 15px/20px var(--font) !important;
+}
+body.app-on #page-calendar .calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+body.app-on #page-calendar .calnav b{font:800 18px/24px var(--font)}
+body.app-on .calitem,body.app-on .checkrow{
+  background:#fff;border:1px solid #F0F1F4;border-radius:14px;padding:12px;margin:0 0 8px;
+}

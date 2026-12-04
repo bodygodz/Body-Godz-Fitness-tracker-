@@ -1679,6 +1679,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 .pickhit.gtile .name{color:#fff !important}
 .pickhit.gtile .meta{color:rgba(255,255,255,.88) !important;white-space:normal}
 </style>
+<link rel="stylesheet" href="trainerize.css">
 </head>
 <body class="welcome-on front-on">
 <script>
@@ -2122,45 +2123,54 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <!-- ============ TODAY ============ -->
 <section class="page active" id="page-today">
+  <div class="tz-hello">
+    <p class="tz-lets">Let's Go,</p>
+    <h2 id="tzName">there</h2>
+  </div>
+  <p class="tz-date" id="tzDate"></p>
+  <div class="weekdots tz-days" id="weekDots"></div>
+  <button type="button" class="tz-act" id="todaySession">
+    <span class="tz-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M6 12h12M3 8v8M21 8v8"/></svg></span>
+    <span class="tz-actmain"><b id="sessionTitle">Today's session</b><small id="sessionSub"></small></span>
+    <span class="tz-pill" id="sessionPill">Workout</span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="tz-card" id="cutCard">
+    <div class="tz-cut">
+      <span class="tz-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+      <div class="tz-cutmain">
+        <b>Cut</b>
+        <p id="cutProtein"></p>
+        <p id="cutLifts"></p>
+        <p class="note" id="cutWeight" hidden></p>
+      </div>
+    </div>
+  </div>
   <div id="targetBanner" hidden></div>
-  <div class="weekdots" id="weekDots"></div>
-  <button type="button" class="promptcard" id="weightPrompt">
+  <button type="button" class="promptcard" id="weightPrompt" hidden>
     <div class="grow">
       <b id="weightPromptTitle">Log weight</b>
       <span class="card__meta" id="weightPromptMeta">Today</span>
     </div>
     <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
   </button>
-  <div class="dcard">
-    <div class="k">Calories</div>
-    <div class="caltop">
-      <div><b id="dCal">0</b> <span class="of">cal / <span id="dCalTarget">2,793</span></span></div>
-      <div class="left" id="dCalSub">2,793 left</div>
-    </div>
-    <div class="bar" id="dCalBar"><div style="width:0"></div></div>
+  <button type="button" class="tz-act" id="nutritionCard" hidden>
+    <span class="tz-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/></svg></span>
+    <span class="tz-actmain"><b>Hit your daily nutrition goal</b><small id="nutritionSub">Nutrition</small></span>
+    <span class="tz-pill tz-pill-pink">Nutrition</span>
+    <span class="chev" aria-hidden="true"></span>
+  </button>
+  <div class="tz-card tz-rings" id="ringCard" hidden>
+    <div class="tz-ringcell"><span id="ringCal"></span><small>Calories</small><em class="cal" id="dCalPct">0%</em></div>
+    <div class="tz-ringcell"><span id="ringPro"></span><small>Protein</small><em class="pro" id="dProPct">0%</em></div>
+    <div class="tz-ringcell"><span id="ringCarb"></span><small>Carbs</small><em class="carb" id="dCarbPct">0%</em></div>
+    <div class="tz-ringcell"><span id="ringFat"></span><small>Fat</small><em class="fat" id="dFatPct">0%</em></div>
   </div>
-  <div class="dcard macrosheet">
-    <div>
-      <div class="k">Carbs</div>
-      <div><b id="dCarb">0</b> <span class="of">g / <span id="dCarbTarget">360</span></span></div>
-      <div class="bar" id="dCarbBar"><div style="width:0"></div></div>
-    </div>
-    <div>
-      <div class="k">Fat</div>
-      <div><b id="dFat">0</b> <span class="of">g / <span id="dFatTarget">77</span></span></div>
-      <div class="bar" id="dFatBar"><div style="width:0"></div></div>
-    </div>
-    <div>
-      <div class="k">Protein</div>
-      <div><b id="dPro">0</b> <span class="of">g / <span id="dProTarget">165</span></span></div>
-      <div class="bar" id="dProBar"><div style="width:0"></div></div>
-    </div>
-  </div>
-  <div class="dcard" id="cutCard">
-    <div class="k">Cut</div>
-    <p id="cutProtein"></p>
-    <p id="cutLifts"></p>
-    <p class="note" id="cutWeight"></p>
+  <div id="macroReads" hidden>
+    <b id="dCal">0</b><span id="dCalTarget"></span><span id="dCalSub"></span><span id="dCalBar"><span></span></span>
+    <b id="dCarb">0</b><span id="dCarbTarget"></span><span id="dCarbBar"><span></span></span>
+    <b id="dFat">0</b><span id="dFatTarget"></span><span id="dFatBar"><span></span></span>
+    <b id="dPro">0</b><span id="dProTarget"></span><span id="dProBar"><span></span></span>
   </div>
   <div class="sechead">
     <h2>Meals</h2>
@@ -2202,7 +2212,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <!-- ============ MEALS ============ -->
 <section class="page" id="page-meals">
-  <div id="planChatMeals"></div>
+  <div class="tz-daytabs" id="mealDays"></div>
   <div id="clientMealPdf" hidden>
     <div class="card">
       <h2>Meal plan</h2>
@@ -2248,7 +2258,8 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
   <div id="mealPlanSection">
     <div class="card">
-      <h2>Meal plan <span id="mPlanTotals" style="text-transform:none;letter-spacing:0;float:right"></span></h2>
+      <h2>Meal plan</h2>
+      <p class="note" id="mPlanTotals" style="text-align:center;margin:-6px 0 12px"></p>
       <p class="note" id="mealPlanSource" hidden>This meal plan is saved on this sign-in only.</p>
       <div id="mealPlanList"></div>
       <button type="button" class="full" id="groceryOpen">Grocery list</button>
@@ -2258,6 +2269,8 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
         <div id="groceryList"></div>
         <button type="button" class="full" id="groceryCopy">Copy list</button>
       </div>
+      <button type="button" class="tz-disclosure" id="planChatMealsToggle">Plan chat</button>
+      <div id="planChatMeals" hidden></div>
       <details style="margin-top:10px">
         <summary class="btn-ghost"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:1.75"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/></svg> Copy plan</summary>
         <div class="field" style="margin-top:8px"><label class="f">Copy another day's plan here</label>
@@ -2324,7 +2337,6 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <!-- ============ WORKOUT ============ -->
 <section class="page" id="page-workout">
-  <div id="planChatWorkout"></div>
   <div id="woBuild" class="wobuild" style="display:none">
     <h2>Build a workout</h2>
     <div class="chips" id="woIdeas">
@@ -2353,19 +2365,9 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div id="woSaved"></div>
   </div>
   <div id="woHome">
-    <div class="toolbar">
-      <button class="sm" id="btnLibrary">Exercise library</button>
-      <button class="sm" id="btnNewWo">+ Custom workout</button>
-    </div>
     <div class="card">
       <h2>This week</h2>
       <div class="week" id="weekStrip"></div>
-    </div>
-    <div class="card" id="cardioWeek">
-      <h2>Cardio</h2>
-      <p class="note">Separate from lifting. The minutes and sessions come from this week’s plan.</p>
-      <p id="cardioModerate"></p>
-      <p id="cardioIntervals"></p>
     </div>
     <div class="card" id="planCard">
       <div id="woBanner"></div>
@@ -2383,6 +2385,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
         </div>
         <div class="note" style="margin-bottom:6px">Add or remove exercises for this weekday. Short is the label on the week strip.</div>
       </div>
+      <button type="button" class="primary" id="woStartBtn">Start Workout</button>
       <div id="woList"></div>
       <div class="toolbar" style="margin-top:10px;margin-bottom:0">
         <button class="sm" id="planEditBtn">Edit exercises</button>
@@ -2392,6 +2395,18 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <button class="primary full" id="woDoneBtn"></button>
       <button type="button" class="full" id="woRestBtn">Rest timer 60s</button>
       <p class="note" id="woRestRead" hidden></p>
+    </div>
+    <div class="card" id="cardioWeek">
+      <h2>Cardio</h2>
+      <p class="note">Separate from lifting. The minutes and sessions come from this week’s plan.</p>
+      <p id="cardioModerate"></p>
+      <p id="cardioIntervals"></p>
+    </div>
+    <button type="button" class="tz-disclosure" id="planChatWorkoutToggle">Plan chat</button>
+    <div id="planChatWorkout" hidden></div>
+    <div class="toolbar">
+      <button class="sm" id="btnLibrary">Exercise library</button>
+      <button class="sm" id="btnNewWo">+ Custom workout</button>
     </div>
     <div id="customScheduled"></div>
     <div id="customUnscheduled"></div>
@@ -2495,6 +2510,8 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <!-- ============ CHECK-IN ============ -->
 <section class="page" id="page-checkin">
+  <div id="goalsHome" hidden></div>
+  <div id="checkinFlow">
   <div class="csteps" id="csteps">
     <button type="button" data-cstep="questions" class="sel">Feedback questions</button>
     <button type="button" data-cstep="weight">Weight</button>
@@ -2503,6 +2520,8 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
   </div>
   <p class="cinote" id="checkinNote"></p>
   <div id="checkinBody"></div>
+  <button type="button" class="tz-back" id="checkinBackBoard">Goals</button>
+  </div>
 </section>
 
 <!-- ============ WEIGHT ============ -->
@@ -2986,6 +3005,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <h2 id="calDayTitle"></h2>
     <div id="calDayBody"></div>
     <button type="button" class="btn-secondary full" id="calDayAdd">Add</button>
+    <button type="button" class="tz-disclosure" id="calEvents" style="margin-top:8px">Events</button>
   </div>
 </section>
 
@@ -3124,7 +3144,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
   </section>
   <section class="menugroup">
     <p class="menulabel">Plan</p>
-    <button type="button" class="navitem" data-tab="workout"><svg class="navico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8"/></svg><span class="grow">Workout</span></button>
+    <button type="button" class="navitem" data-tab="workout"><svg class="navico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 7v10M16 7v10M20 9v6M8 12h8"/></svg><span class="grow">Workouts</span></button>
     <button type="button" class="navitem" id="menuWeekPlan" hidden><svg class="navico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span class="grow">This week's plan</span></button>
     <div class="navsplit">
       <button type="button" class="navitem" data-tab="library" data-lib="home"><svg class="navico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5z"/><path d="M5 5.5V21"/></svg><span class="grow">Library</span></button>
@@ -3278,13 +3298,17 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 </div>
 <nav class="tabbar" id="tabbar" aria-label="Primary">
   <div class="tabpill">
-    <button type="button" data-tabgo="overview" hidden aria-label="Clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="2.2"/><circle cx="16" cy="9" r="1.8"/><path d="M4.5 18c.6-2.2 2.2-3.3 4.5-3.3s3.9 1.1 4.5 3.3M14 18c.4-1.6 1.5-2.4 3-2.4 1.2 0 2.2.6 2.8 1.8"/></svg><span>Clients</span></button>
-    <button type="button" data-tabgo="today" class="sel" aria-label="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><span>Today</span></button>
-    <button type="button" data-tabgo="meals" aria-label="Meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v6"/><path d="M5 3v4.5a2 2 0 0 0 4 0V3"/><path d="M7 9.5V21"/><path d="M17 3v18"/><path d="M17 3c2 2.2 2 4.2 0 6.2"/></svg><span>Meals</span></button>
-    <button type="button" data-tabgo="plan" aria-label="Plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>Plan</span></button>
-    <button type="button" data-tabgo="progress" aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg><span>Progress</span></button>
-    <button type="button" data-tabgo="coach" aria-label="Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M18 14l.7 1.8L20.5 16.5 18.7 17.2 18 19l-.7-1.8L15.5 16.5l1.8-.7L18 14z"/></svg><span>Coach</span></button>
-    <button type="button" data-tabgo="ask" aria-label="Ask AI" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg><span>Ask AI</span></button>
+    <button type="button" data-audience="client" data-tabgo="today" class="sel" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10.5V20h12v-9.5"/></svg><span>Home</span></button>
+    <button type="button" data-audience="client" data-tabgo="calendar" aria-label="My calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>My calendar</span></button>
+    <button type="button" data-audience="client" data-tabgo="workouts" aria-label="Workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5a3 3 0 0 1 6 0"/><path d="M8 9.5h8l.8 2.2a5 5 0 0 1-9.6 0L8 9.5z"/><path d="M10 13.2h4"/></svg><span>Workouts</span></button>
+    <button type="button" data-audience="client" data-tabgo="goals" aria-label="Goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8.2l1 2.2 2.4.3-1.8 1.6.5 2.3L12 13.4l-2.1 1.2.5-2.3-1.8-1.6 2.4-.3z"/></svg><span>Goals</span></button>
+    <button type="button" data-audience="client" data-tabgo="meals" aria-label="Meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7M4.5 3v4.5a1.5 1.5 0 0 0 3 0V3M6 10v11"/><path d="M17 3v18M14.5 3v5c0 1.5 1.2 2.5 2.5 2.5"/></svg><span>Meals</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="overview" hidden aria-label="Clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="2.2"/><circle cx="16" cy="9" r="1.8"/><path d="M4.5 18c.6-2.2 2.2-3.3 4.5-3.3s3.9 1.1 4.5 3.3M14 18c.4-1.6 1.5-2.4 3-2.4 1.2 0 2.2.6 2.8 1.8"/></svg><span>Clients</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="plan" hidden aria-label="Workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5a3 3 0 0 1 6 0"/><path d="M8 9.5h8l.8 2.2a5 5 0 0 1-9.6 0L8 9.5z"/></svg><span>Workouts</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="meals" hidden aria-label="Meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7M4.5 3v4.5a1.5 1.5 0 0 0 3 0V3M6 10v11"/><path d="M17 3v18"/></svg><span>Meals</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="progress" hidden aria-label="Progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V10M10 19V5M16 19v-7M22 19H2"/></svg><span>Progress</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="coach" hidden aria-label="Coach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg><span>Coach</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="ask" hidden aria-label="Ask AI"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg><span>Ask AI</span></button>
   </div>
   <button type="button" class="tabplus" id="tabPlus" aria-label="Add">+</button>
 </nav>
@@ -4247,18 +4271,26 @@ function customProgress(date, c){
 }
 
 /* ---------- Navigation ---------- */
-const TITLES = {overview:"Clients", clients:"Clients", today:"Today", meals:"Meals", workout:"Workout", library:"Library", weight:"Weight", photos:"Photos", checkin:"Check-in", bmi:"BMI", coach:"Coach", settings:"Settings", checklist:"Checklist", notifications:"Notifications", events:"Events", calendar:"Calendar", videos:"Videos", sessions:"Sessions", ask:"Ask AI", you:"You", librarynote:"Habits"};
+const TITLES = {overview:"Clients", clients:"Clients", today:"Home", meals:"Meals", workout:"Workouts", library:"Library", weight:"Weight", photos:"Photos", checkin:"Goals", bmi:"BMI", coach:"Coach", settings:"Settings", checklist:"Checklist", notifications:"Notifications", events:"Events", calendar:"My calendar", videos:"Videos", sessions:"Sessions", ask:"Ask AI", you:"Profile", librarynote:"Habits"};
 let currentTab = "today";
 let libraryNote = "habits";
 let diaryDate = todayStr();
 function tabGroup(tab){
-  if(tab==="overview") return "overview";
-  if(tab==="workout"||tab==="events"||tab==="calendar") return "plan";
-  if(tab==="weight"||tab==="photos"||tab==="checkin"||tab==="bmi") return "progress";
-  if(tab==="coach") return "coach";
-  if(tab==="meals") return "meals";
+  if(tab==="overview" || tab==="clients") return "overview";
+  if(signedInTrainer()){
+    if(tab==="workout"||tab==="events"||tab==="calendar") return "plan";
+    if(tab==="weight"||tab==="photos"||tab==="checkin"||tab==="bmi") return "progress";
+    if(tab==="coach"||tab==="sessions"||tab==="videos") return "coach";
+    if(tab==="meals") return "meals";
+    if(tab==="today") return "today";
+    if(tab==="ask") return "ask";
+    return "";
+  }
   if(tab==="today") return "today";
-  if(tab==="ask") return "ask";
+  if(tab==="calendar"||tab==="events") return "calendar";
+  if(tab==="workout"||tab==="library") return "workouts";
+  if(tab==="checkin"||tab==="weight"||tab==="photos"||tab==="bmi") return "goals";
+  if(tab==="meals") return "meals";
   return "";
 }
 function signedInTrainer(){
@@ -4278,6 +4310,9 @@ function go(tab){
   if(tab==="checklist" && !signedInTrainer()) tab="today";
   if(clientView() && !clientAllows(tab)) tab="today";
   currentTab = tab;
+  document.body.classList.toggle("tz-home", tab==="today");
+  document.body.classList.toggle("tz-meals", tab==="meals");
+  document.body.classList.toggle("tz-workouts", tab==="workout");
   document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active", p.id==="page-"+tab));
   $("hdrTitle").textContent = TITLES[tab];
   if(typeof closeTools==="function") closeTools();
@@ -4365,7 +4400,7 @@ function syncMenu(){
     $("menuEditPanel").hidden = true;
     $("menuEdit").setAttribute("aria-expanded", "false");
   }
-  $("tabPlus").hidden = client;
+  $("tabPlus").hidden = false;
   const youList = $("youList");
   const signedHere = !!(currentAuth() && currentAuth().email) && !document.body.classList.contains("welcome-on");
   if(youList) youList.hidden = !signedHere;
@@ -4401,15 +4436,10 @@ function syncMenu(){
     weekPlan.hidden = !signedInTrainer();
     weekPlan.classList.toggle("active", signedInTrainer() && currentTab==="workout" && woView==="home");
   }
-  const askBtn = document.querySelector('#tabbar [data-tabgo="ask"]');
   const trainerAsk = signedInTrainer();
-  const overviewBtn = document.querySelector('#tabbar [data-tabgo="overview"]');
-  if(overviewBtn) overviewBtn.hidden = !trainerAsk;
-  if(askBtn) askBtn.hidden = !trainerAsk;
-  const todayTab = document.querySelector('#tabbar [data-tabgo="today"]');
-  const mealsTab = document.querySelector('#tabbar [data-tabgo="meals"]');
-  if(todayTab) todayTab.hidden = trainerAsk;
-  if(mealsTab) mealsTab.hidden = trainerAsk;
+  document.querySelectorAll("#tabbar [data-audience]").forEach(b=>{
+    b.hidden = (b.dataset.audience==="trainer") !== trainerAsk;
+  });
   document.body.classList.toggle("trainer-bar", trainerAsk);
   const onWelcome = document.body.classList.contains("welcome-on");
   if($("menuRoles")) $("menuRoles").hidden = client && !onWelcome;
@@ -4421,7 +4451,7 @@ function syncMenu(){
   });
   const g = tabGroup(currentTab);
   document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>{
-    b.classList.toggle("sel", b.dataset.tabgo===g);
+    b.classList.toggle("sel", !b.hidden && b.dataset.tabgo===g);
   });
 }
 function setMenuOpen(open){
@@ -4763,65 +4793,82 @@ function paintCut(){
     $("cutWeight").textContent = "Latest weight "+r1(last.lbs)+" lb on "+fmtDate(last.date)+".";
   }
 }
+function greetingName(){
+  const auth = currentAuth();
+  const account = auth ? accountForAuth(auth) : null;
+  const full = account && account.name ? String(account.name).trim() : "";
+  if(!full) return "there";
+  return full.split(/\s+/)[0];
+}
+function ordinalDate(ds){
+  const d = parseYmd(ds);
+  const n = d.getDate();
+  const v = n % 100;
+  const suf = (v>=11 && v<=13) ? "th" : (["th","st","nd","rd"][n%10] || "th");
+  return d.toLocaleDateString("en-US",{month:"long"})+" "+n+suf;
+}
+function ringMarkup(pct, color){
+  const p = Math.max(0, Math.min(100, Number(pct)||0));
+  const c = 2 * Math.PI * 16;
+  const dash = (p/100) * c;
+  return '<svg class="tz-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#EEEFF2" stroke-width="4"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="'+color+'" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(2)+' '+c.toFixed(2)+'" transform="rotate(-90 20 20)"></circle></svg>';
+}
 function renderToday(){
   paintMyPage();
   const t = diaryDate, tot = totals(t), st = S.settings;
   $("hdrSub").textContent = fmtDate(t,{weekday:"long",month:"long",day:"numeric"});
+  if($("tzName")) $("tzName").textContent = greetingName();
+  if($("tzDate")) $("tzDate").textContent = ordinalDate(t);
   const hasGoal = !!(st.calTarget || st.proteinTarget || st.carbTarget || st.fatTarget);
-  const calCard = document.querySelector("#page-today .dcard:not(#mealRows):not(#weightRow)");
-  if(calCard) calCard.hidden = !hasGoal;
-  const macros = document.querySelector("#page-today .macrosheet");
-  if(macros) macros.hidden = !hasGoal;
-  const banner = $("targetBanner");
-  if(banner){
-    banner.hidden = hasGoal;
-    if(!hasGoal){
-      banner.innerHTML = '<div class="empty"><p class="empty__body">Set a calorie and macro goal to see targets.</p><button type="button" class="btn-secondary" id="setTargetsBtn">Set targets</button></div>';
-      const setBtn = $("setTargetsBtn");
-      if(setBtn) setBtn.onclick = () => go("settings");
-    }
-  }
+  if($("targetBanner")) $("targetBanner").hidden = true;
+  if($("nutritionCard")) $("nutritionCard").hidden = !hasGoal;
+  if($("ringCard")) $("ringCard").hidden = !hasGoal;
   const calTarget = hasGoal ? (st.calTarget || 0) : 0;
   const proTarget = hasGoal ? (st.proteinTarget || 0) : 0;
   const carbTarget = hasGoal ? (st.carbTarget || 0) : 0;
   const fatTarget = hasGoal ? (st.fatTarget || 0) : 0;
-  if(!hasGoal){
-    $("weightPromptTitle").textContent = "Log weight";
-    if($("weightPromptMeta")) $("weightPromptMeta").textContent = parseYmd(t).toLocaleDateString("en-US",{weekday:"long"});
-  }
+  const pct = (v, target) => target ? Math.min(100, Math.round(v/target*100)) : 0;
   if(hasGoal){
-  $("dCal").textContent = fmtComma(tot.cal);
-  $("dCalTarget").textContent = fmtComma(calTarget);
-  const calLeft = calTarget - tot.cal;
-  $("dCalSub").textContent = calLeft>=0 ? fmtComma(calLeft)+" left" : fmtComma(-calLeft)+" over";
-  $("dCalBar").firstElementChild.style.width = Math.min(100, (calTarget?tot.cal/calTarget*100:0))+"%";
-  $("dCarb").textContent = fmtComma(tot.carbs);
-  $("dCarbTarget").textContent = fmtComma(carbTarget);
-  $("dCarbBar").firstElementChild.style.width = Math.min(100, (carbTarget?tot.carbs/carbTarget*100:0))+"%";
-  $("dFat").textContent = fmtComma(tot.fat);
-  $("dFatTarget").textContent = fmtComma(fatTarget);
-  $("dFatBar").firstElementChild.style.width = Math.min(100, (fatTarget?tot.fat/fatTarget*100:0))+"%";
-  $("dPro").textContent = fmtComma(tot.protein);
-  $("dProTarget").textContent = fmtComma(proTarget);
-  $("dProBar").firstElementChild.style.width = Math.min(100, proTarget ? tot.protein/proTarget*100 : 0)+"%";
+    const calPct = pct(tot.cal, calTarget), proPct = pct(tot.protein, proTarget), carbPct = pct(tot.carbs, carbTarget), fatPct = pct(tot.fat, fatTarget);
+    $("dCal").textContent = fmtComma(tot.cal);
+    $("dCalTarget").textContent = fmtComma(calTarget);
+    const calLeft = calTarget - tot.cal;
+    $("dCalSub").textContent = calLeft>=0 ? fmtComma(calLeft)+" left" : fmtComma(-calLeft)+" over";
+    if($("dCalBar") && $("dCalBar").firstElementChild) $("dCalBar").firstElementChild.style.width = calPct+"%";
+    $("dCarb").textContent = fmtComma(tot.carbs);
+    $("dCarbTarget").textContent = fmtComma(carbTarget);
+    if($("dCarbBar") && $("dCarbBar").firstElementChild) $("dCarbBar").firstElementChild.style.width = carbPct+"%";
+    $("dFat").textContent = fmtComma(tot.fat);
+    $("dFatTarget").textContent = fmtComma(fatTarget);
+    if($("dFatBar") && $("dFatBar").firstElementChild) $("dFatBar").firstElementChild.style.width = fatPct+"%";
+    $("dPro").textContent = fmtComma(tot.protein);
+    $("dProTarget").textContent = fmtComma(proTarget);
+    if($("dProBar") && $("dProBar").firstElementChild) $("dProBar").firstElementChild.style.width = proPct+"%";
+    if($("dCalPct")) $("dCalPct").textContent = calPct+"%";
+    if($("dProPct")) $("dProPct").textContent = proPct+"%";
+    if($("dCarbPct")) $("dCarbPct").textContent = carbPct+"%";
+    if($("dFatPct")) $("dFatPct").textContent = fatPct+"%";
+    if($("ringCal")) $("ringCal").innerHTML = ringMarkup(calPct, "#3B6FD8");
+    if($("ringPro")) $("ringPro").innerHTML = ringMarkup(proPct, "#1F8A4C");
+    if($("ringCarb")) $("ringCarb").innerHTML = ringMarkup(carbPct, "#F5C400");
+    if($("ringFat")) $("ringFat").innerHTML = ringMarkup(fatPct, "#C43B62");
+    if($("nutritionSub")) $("nutritionSub").textContent = fmtComma(tot.cal)+" cal";
   }
   const wd = parseYmd(t).toLocaleDateString("en-US",{weekday:"long"});
-  $("weightPromptTitle").textContent = "Log weight";
+  if($("weightPromptTitle")) $("weightPromptTitle").textContent = "Log weight";
   if($("weightPromptMeta")) $("weightPromptMeta").textContent = wd;
 
-  const start = parseYmd(t); start.setDate(start.getDate()-start.getDay());
-  const letters = ["S","M","T","W","T","F","S"];
   const realToday = todayStr();
   let dots = "";
-  for(let i=0;i<7;i++){
-    const d = new Date(start); d.setDate(start.getDate()+i);
-    const ds = ymd(d);
-    const cls = (ds===realToday?" today":"")+(ds===t && ds!==realToday?" sel":"");
-    const logged = mealsOn(ds).length || (S.weights||[]).some(w=>w.date===ds) || isWoDone(ds);
-    dots += `<button type="button" class="${cls.trim()}" data-diary="${ds}" ${ds===t?'aria-selected="true"':""}>${letters[i]}<span class="dot${logged?" on":""}"></span></button>`;
-  }
+  mondayWeek(t).forEach(ds=>{
+    const d = parseYmd(ds);
+    const cls = (ds===t?" sel":"")+(ds===realToday?" today":"");
+    dots += `<button type="button" class="${cls.trim()}" data-diary="${ds}" ${ds===t?'aria-selected="true"':""}><b>${d.getDate()}</b><span>${DAYS[d.getDay()]}</span><i class="dot"></i></button>`;
+  });
   $("weekDots").innerHTML = dots;
-  $("weekDots").querySelectorAll("[data-diary]").forEach(b=>b.onclick=()=>{ diaryDate=b.dataset.diary; mealDate=diaryDate; render(); });
+  $("weekDots").querySelectorAll("[data-diary]").forEach(b=>b.onclick=()=>{ diaryDate=b.dataset.diary; mealDate=diaryDate; if(currentTab==="workout") woDate=diaryDate; render(); });
+  if($("todaySession")) $("todaySession").onclick = () => { woDate=diaryDate; woView="home"; go("workout"); };
+  if($("nutritionCard")) $("nutritionCard").onclick = () => { mealDate=diaryDate; go("meals"); };
 
   const p = planFor(t), done = isWoDone(t), customs = scheduledCustoms(t);
   const w = S.workouts[t];
@@ -4839,6 +4886,17 @@ function renderToday(){
   }
   $("exerciseLine").textContent = exerciseText;
   $("dWo").textContent = exerciseText;
+  if($("sessionTitle")){
+    const title = p.rest ? (customs.length ? customs[0].name : "Rest day") : (p.title || "Workout");
+    $("sessionTitle").textContent = title;
+    const bits = [];
+    if(!p.rest && p.exercises) bits.push(p.exercises.length+(p.exercises.length===1?" exercise":" exercises"));
+    if(!p.rest && checked) bits.push(checked+" logged");
+    if(p.note) bits.push(p.note);
+    $("sessionSub").textContent = bits.join(" · ") || fmtDate(t,{weekday:"long"});
+    $("sessionPill").textContent = p.rest ? "Rest" : (done ? "Done" : "Workout");
+    $("sessionPill").className = p.rest ? "tz-pill tz-pill-line" : "tz-pill";
+  }
 
   const cups = S.water && S.water[t]!=null ? Number(S.water[t]) : 0;
   $("waterLine").textContent = cups>0 ? cups.toFixed(1)+" cups" : "0.0 cups";
@@ -5618,9 +5676,18 @@ document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>b.onclick=()=>{
     if(!staying && signedInTrainer() && woView!=="editor") woView = "build";
     go(staying ? currentTab : "workout");
   }
+  else if(g==="workouts"){
+    if(currentTab!=="workout") woView = signedInTrainer() ? "build" : "home";
+    go("workout");
+  }
+  else if(g==="calendar") go("calendar");
   else if(g==="progress"){
     const stay = tabGroup(currentTab)==="progress" && clientAllows(currentTab);
     go(stay ? currentTab : "checkin");
+  }
+  else if(g==="goals"){
+    checkinStep = "board";
+    go("checkin");
   }
   else if(g==="coach") go("coach");
   else if(g==="ask") go("ask");
@@ -5713,9 +5780,9 @@ function renderMealPlanList(){
   $("mealPlanList").innerHTML = MEAL_TYPES.map(type=>{
     const g = items.filter(m=>m.type===type); if(!g.length) return "";
     const gc = g.reduce((a,m)=>a+(+m.cal||0),0), gp=g.reduce((a,m)=>a+(+m.protein||0),0);
-    return `<div class="mealgroup"><h3>${cap(type)} <span>${Math.round(gc)} kcal · ${r1(gp)}g</span></h3><ul class="list">${
-      g.map(m=>`<li>${photoTag(foodFileForMeal(m),"","thumb")}<div class="grow"><div class="name">${esc(m.name)}</div><div class="meta">${foodMeta(m)}</div></div><button class="x" data-delplan="${m.id}" aria-label="Delete">×</button></li>`).join("")
-    }</ul></div>`;
+    return `<div class="mealgroup"><h3>${cap(type)} <span>${Math.round(gc)} kcal · ${r1(gp)}g</span></h3>${
+      g.map(m=>`<article class="tz-mealcard"><img src="${esc(foodFileForMeal(m))}" alt=""><div class="tz-mealbody"><div class="grow"><b>${esc(m.name)}</b><small>${esc(foodMeta(m))}</small></div><button class="x" data-delplan="${m.id}" aria-label="Delete">×</button></div></article>`).join("")
+    }</div>`;
   }).join("");
   document.querySelectorAll("[data-delplan]").forEach(b=>b.onclick=()=>{
     setPlans(mealDate, plansOn(mealDate).filter(m=>m.id!==b.dataset.delplan));
@@ -6145,6 +6212,8 @@ async function paintTrainerStart(seq){
 }
 function renderTrainerMeals(){
   if($("planChatMeals")) $("planChatMeals").hidden = true;
+  if($("planChatMealsToggle")) $("planChatMealsToggle").hidden = true;
+  if($("mealDays")) $("mealDays").hidden = true;
   const seq = ++trainerMealPaint;
   const pairId = trainerMealPairId();
   const pdfs = mealPdfRows(pairId);
@@ -6202,12 +6271,27 @@ function paintClientMealPdf(){
     paintMealPdfLinks(body, rows);
   }).catch(()=>{});
 }
+function paintMealDays(){
+  const box = $("mealDays");
+  if(!box) return;
+  const days = mondayWeek(mealDate);
+  box.innerHTML = days.map((d,i)=>{
+    const dt = parseYmd(d);
+    return `<button type="button" class="tz-daytab${d===mealDate?" sel":""}" data-mealday="${d}"><b>DAY ${i+1}</b><span>${DAYS[dt.getDay()]}</span></button>`;
+  }).join("");
+  box.querySelectorAll("[data-mealday]").forEach(b=>b.onclick=()=>{
+    mealDate = b.dataset.mealday;
+    diaryDate = mealDate;
+    render();
+  });
+}
 function renderMeals(){
   if(signedInTrainer()){
     renderTrainerMeals();
     return;
   }
-  if($("planChatMeals")) $("planChatMeals").hidden = false;
+  if($("mealDays")) $("mealDays").hidden = false;
+  if($("planChatMealsToggle")) $("planChatMealsToggle").hidden = false;
   showMealParts({
     mealDiaryNav:true,
     mModeNote:true,
@@ -6237,6 +6321,7 @@ function renderMeals(){
   if(kind==="future") mealAddMode = "plan";
   syncAddModeChips();
 
+  paintMealDays();
   $("mTypeStrip").innerHTML = mealIdeaHtml("data-mealtype");
   $("mTypeStrip").querySelectorAll("[data-mealtype]").forEach(b=>b.onclick=()=>{
     $("fType").value=b.dataset.mealtype;
@@ -6641,14 +6726,26 @@ $("mCopyToBtn").onclick = () => {
 };
 let groceryText = "";
 function paintGrocery(){
-  const tools = window.PersonTools;
   const box = $("groceryList");
-  if(!tools || !box) return;
-  const days = mondayWeek(mealDate).map(date=>plansOn(date));
-  const items = tools.groceryList(days);
-  const lines = tools.groceryLines(items);
-  groceryText = lines.length ? lines.join("\n")+"\nThis is not an order." : "";
-  box.innerHTML = lines.length ? "<ul class=\"list\">"+lines.map(line=>"<li><div class=\"grow\"><div class=\"name\">"+esc(line)+"</div></div></li>").join("")+"</ul>" : "<div class=\"empty\">No meal plan for this week, so there is nothing to shop for.</div>";
+  if(!box) return;
+  const map = new Map();
+  mondayWeek(mealDate).forEach(date=>{
+    const seen = new Set();
+    plansOn(date).forEach(meal=>{
+      const name = String(meal && meal.name || "").replace(/\s+/g, " ").trim();
+      const key = name.toLowerCase();
+      if(!name || seen.has(key)) return;
+      seen.add(key);
+      const row = map.get(key) || {name:name, days:0};
+      row.days += 1;
+      map.set(key, row);
+    });
+  });
+  const rows = Array.from(map.values()).sort((a,b)=>a.name.localeCompare(b.name));
+  groceryText = rows.length ? rows.map(row=>row.name+" × "+row.days+(row.days===1?" day":" days")).join("\n")+"\nThis is not an order." : "";
+  box.innerHTML = rows.length
+    ? '<ul class="tz-grocery">'+rows.map(row=>'<li><span>'+esc(row.name)+'</span><small>× '+row.days+' '+(row.days===1?"day":"days")+'</small></li>').join("")+'</ul>'
+    : '<div class="empty">No meal plan for this week, so there is nothing to shop for.</div>';
 }
 if($("groceryOpen")) $("groceryOpen").onclick = () => {
   const card = $("groceryCard");
@@ -6885,8 +6982,8 @@ function workSeconds(target){
 }
 function exerciseLogHtml(ex, state, token){
   const secs=workSeconds(ex.target);
-  const timer=secs?`<button type="button" class="sm" data-wotimer="${secs}">Start ${secs}s</button>`:"";
-  return `<div class="ex ${state.checked?"done":""}">${photoTag(workFileForName(ex.name),"","thumb")}<input type="checkbox" data-chk="${esc(token)}" ${state.checked?"checked":""} aria-label="Done: ${esc(ex.name)}"><div class="grow"><div class="topline"><div class="name">${esc(ex.name)}</div>${howtoLink(ex.name)}</div><div class="target">${esc(ex.target||"")}</div>${timer}<input type="text" data-log="${esc(token)}" value="${esc(state.log||"")}" placeholder="${esc(logPlaceholder(ex.name))}"></div></div>`;
+  const timer=secs?`<button type="button" class="sm tz-timer" data-wotimer="${secs}">${secs}s</button>`:"";
+  return `<div class="ex tz-ex ${state.checked?"done":""}"><div class="tz-exmain"><a class="name" href="${esc(watchUrl(ex.name))}" target="_blank" rel="noopener noreferrer">${esc(ex.name)}</a><div class="target">${esc(ex.target||"")}</div></div>${timer}<input type="text" class="tz-log" data-log="${esc(token)}" value="${esc(state.log||"")}" placeholder="Log" aria-label="Log ${esc(ex.name)}"></div>`;
 }
 function starterDayCopy(dow){
   const base = PLAN[dow];
@@ -6942,7 +7039,8 @@ function showWoViews(){
   $("woBuild").style.display = build?"":"none";
   $("woHome").style.display = (!editor && !build)?"":"none";
   $("woEditor").style.display = editor?"":"none";
-  if($("planChatWorkout")) $("planChatWorkout").hidden = !!editor;
+  if($("planChatWorkout") && editor) $("planChatWorkout").hidden = true;
+  if($("planChatWorkoutToggle")) $("planChatWorkoutToggle").hidden = !!editor || !!build;
 }
 function renderWorkout(){
   if(woView==="library") woView="home";
@@ -6957,7 +7055,7 @@ function renderWorkout(){
 }
 function renderWorkoutHome(){
   const t=todayStr();
-  $("hdrTitle").textContent = "Workout";
+  $("hdrTitle").textContent = "Workouts";
   const accountWeek = readAccountRec() && readAccountRec().week;
   $("hdrSub").textContent = accountWeek ? "Saved on this sign-in" : "Your weekly plan";
   $("weekStrip").innerHTML = weekDates().map(d=>{
@@ -6987,7 +7085,7 @@ function renderWorkoutHome(){
   } else if(planEditing){
     $("woDoneBtn").style.display="none";
     $("woNotesWrap").style.display="none";
-    $("woList").innerHTML = p.exercises.length ? p.exercises.map(ex=>`<div class="ex">${photoTag(workFileForName(ex.name),"","thumb")}<div class="grow"><div class="topline"><div class="name">${esc(ex.name)}</div><button class="x" data-planrm="${esc(ex.id)}" aria-label="Remove ${esc(ex.name)}">×</button></div><div style="margin:2px 0 6px">${howtoLink(ex.name)}</div><input type="text" data-plantarget="${esc(ex.id)}" value="${esc(ex.target)}" placeholder="Sets × reps or time"></div></div>`).join("") : '<div class="empty">No exercises on this day yet.</div>';
+    $("woList").innerHTML = p.exercises.length ? p.exercises.map(ex=>`<div class="ex tz-ex"><div class="tz-exmain"><div class="name">${esc(ex.name)}</div></div><input type="text" class="tz-log" data-plantarget="${esc(ex.id)}" value="${esc(ex.target)}" placeholder="Sets × reps" aria-label="Sets for ${esc(ex.name)}"><button class="x" data-planrm="${esc(ex.id)}" aria-label="Remove ${esc(ex.name)}">×</button></div>`).join("") : '<div class="empty">No exercises on this day yet.</div>';
   } else if(!p.exercises.length){
     $("woList").innerHTML = '<div class="empty">No exercises on this day. Edit exercises to add some.</div>';
     $("woDoneBtn").style.display="none";
@@ -6999,6 +7097,7 @@ function renderWorkoutHome(){
     $("woDoneBtn").textContent = done ? "Mark as not done" : "Mark workout complete";
     $("woDoneBtn").className = done ? "full" : "primary full";
   }
+  if($("woStartBtn")) $("woStartBtn").hidden = !!(p.rest || planEditing || !p.exercises.length);
   if(document.activeElement!==$("woNotes")) $("woNotes").value = w.notes||"";
   if($("woRestBtn")) $("woRestBtn").hidden = $("woDoneBtn").style.display==="none";
   paintWoTimer();
@@ -7276,6 +7375,26 @@ function commitPicked(){
   }
 }
 $("woNotes").onchange = () => { ensureWo(woDate).notes=$("woNotes").value.trim(); save(); };
+if($("woStartBtn")) $("woStartBtn").onclick = () => {
+  const list = $("woList");
+  if(list && list.scrollIntoView) list.scrollIntoView({block:"center"});
+  const field = list && list.querySelector("input");
+  if(field) field.focus();
+};
+if($("planChatWorkoutToggle")) $("planChatWorkoutToggle").onclick = () => {
+  const el = $("planChatWorkout");
+  if(!el) return;
+  el.hidden = !el.hidden;
+  if(!el.hidden) paintPlanChat();
+};
+if($("planChatMealsToggle")) $("planChatMealsToggle").onclick = () => {
+  const el = $("planChatMeals");
+  if(!el) return;
+  el.hidden = !el.hidden;
+  if(!el.hidden) paintPlanChat();
+};
+if($("calEvents")) $("calEvents").onclick = () => go("events");
+if($("checkinBackBoard")) $("checkinBackBoard").onclick = () => { checkinStep = "board"; renderCheckin(); };
 $("woDoneBtn").onclick = () => {
   const w=ensureWo(woDate), p=planFor(woDate);
   if(isWoDone(woDate)){
@@ -7388,12 +7507,16 @@ $("page-workout").addEventListener("change", e=>{
   const t=e.target;
   if(t.matches("[data-log]")){
     const token=t.dataset.log;
+    const text=t.value.trim();
+    const patch={log:text, checked:!!text};
     if(token.indexOf("plan:")===0){
-      patchEx(ensureWo(woDate), token.slice(5), {log:t.value.trim()});
+      patchEx(ensureWo(woDate), token.slice(5), patch);
     } else if(token.indexOf("cw:")===0){
       const parts=token.split(":");
-      patchEx(ensureCustom(woDate, parts[1]), parts.slice(2).join(":"), {log:t.value.trim()});
+      patchEx(ensureCustom(woDate, parts[1]), parts.slice(2).join(":"), patch);
     }
+    const row=t.closest(".ex");
+    if(row) row.classList.toggle("done", !!text);
     save();
   } else if(t.matches("[data-chk]")){
     const token=t.dataset.chk;
@@ -7608,7 +7731,7 @@ function libraryMoves(idea){
   return out.slice(0,6);
 }
 function renderWoBuild(){
-  $("hdrTitle").textContent = "Workout";
+  $("hdrTitle").textContent = "Workouts";
   $("hdrSub").textContent = "";
   document.querySelectorAll("[data-woidea]").forEach(b=>b.classList.toggle("sel", b.dataset.woidea===woIdea));
   document.querySelectorAll("[data-wotype]").forEach(b=>b.classList.toggle("sel", b.dataset.wotype===woType));
@@ -11318,7 +11441,7 @@ function renderCalendar(){
   if(!calSelected) calSelected=todayStr();
   if(!calPullStarted){ calPullStarted=true; pullCalendarItems(); }
   const y=calCursor.getFullYear(), m=calCursor.getMonth();
-  $("hdrTitle").textContent="Calendar";
+  $("hdrTitle").textContent="My calendar";
   $("hdrSub").textContent="Tap a day to plan it";
   $("calTitle").textContent=calCursor.toLocaleDateString(undefined,{month:"long",year:"numeric"});
   const first=new Date(y,m,1).getDay();
@@ -11882,8 +12005,56 @@ async function paintTrainerCheckins(){
   $("cinClient").onchange = ()=>{ checkinPairId = $("cinClient").value; checkinDate = ""; paintTrainerCheckins().catch(()=>{}); };
   if($("cinWhen")) $("cinWhen").onchange = ()=>{ checkinDate = $("cinWhen").value; paintTrainerCheckins().catch(()=>{}); };
 }
+function paintGoalsBoard(){
+  const home = $("goalsHome");
+  if(!home) return;
+  const st = S.settings || {};
+  const tot = totals(todayStr());
+  const hasGoal = !!(st.calTarget || st.proteinTarget || st.carbTarget || st.fatTarget);
+  const pct = (v, target) => target ? Math.min(100, Math.round(Number(v)/Number(target)*100)) : 0;
+  const proPct = pct(tot.protein, st.proteinTarget);
+  const carbPct = pct(tot.carbs, st.carbTarget);
+  const fatPct = pct(tot.fat, st.fatTarget);
+  const days = weekDates();
+  let scheduled = 0, finished = 0;
+  days.forEach(d=>{
+    const plan = planFor(d);
+    if(!plan || plan.rest) return;
+    scheduled++;
+    if(isWoDone(d)) finished++;
+  });
+  const fitPct = scheduled ? Math.round(finished/scheduled*100) : 0;
+  const steps = S.steps && S.steps[todayStr()];
+  const stepText = steps!=null && steps!=="" ? Number(steps).toLocaleString("en-US")+" steps today" : "Log steps to start this habit.";
+  const cups = S.water && S.water[todayStr()]!=null ? Number(S.water[todayStr()]) : 0;
+  const goalCard = hasGoal
+    ? '<button type="button" class="tz-goalcard" data-go="settings"><b>'+(st.calTarget?("Eat "+fmtComma(st.calTarget)+" calories a day"):"Daily nutrition")+'</b><div class="tz-split"><i style="width:'+proPct+'%"></i><i style="width:'+carbPct+'%"></i><i style="width:'+fatPct+'%"></i></div><div class="tz-splitlab"><span>'+proPct+'% protein</span><span>'+carbPct+'% carbs</span><span>'+fatPct+'% fat</span></div></button>'
+    : '<button type="button" class="tz-goalcard" data-go="settings"><b>Set a calorie and macro goal</b><small>Targets show here after you save them in Settings.</small></button>';
+  home.innerHTML = '<p class="tz-kicker">GOALS</p>'+goalCard
+    + '<button type="button" class="tz-goalcard" data-go="workout"><b>Finish this week\'s workouts</b><div class="tz-bar"><div style="width:'+fitPct+'%"></div></div><span class="tz-pct">'+fitPct+'%</span></button>'
+    + '<p class="tz-kicker">HABITS</p>'
+    + '<button type="button" class="tz-goalcard" data-habit="steps"><b>Get your steps in</b><small>'+esc(stepText)+'</small></button>'
+    + '<button type="button" class="tz-goalcard" data-habit="water"><b>Water</b><small>'+(cups>0?cups.toFixed(1):"0")+' cups today</small></button>'
+    + '<div class="tz-links"><button type="button" data-board="questions">Check-in</button><button type="button" data-go="photos">Photos</button><button type="button" data-go="weight">Weight</button><button type="button" data-go="bmi">Measurements</button></div>';
+  home.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.go==="workout") woView = "home";
+    go(b.dataset.go);
+  });
+  home.querySelectorAll("[data-habit]").forEach(b=>b.onclick=()=>openHabit(b.dataset.habit));
+  const board = home.querySelector("[data-board]");
+  if(board) board.onclick = ()=>{ checkinStep = "questions"; renderCheckin(); };
+}
 function renderCheckin(){
   $("hdrSub").textContent = "";
+  const board = checkinStep==="board" && !trainerHere();
+  if($("goalsHome")) $("goalsHome").hidden = !board;
+  if($("checkinFlow")) $("checkinFlow").hidden = board;
+  if(board){
+    $("hdrTitle").textContent = "Goals";
+    paintGoalsBoard();
+    return;
+  }
+  $("hdrTitle").textContent = "Check-in";
   document.querySelectorAll("#csteps [data-cstep]").forEach(b=>{
     b.classList.toggle("sel", b.dataset.cstep===checkinStep);
     b.onclick = ()=>{ checkinStep = b.dataset.cstep; renderCheckin(); };
@@ -13375,7 +13546,7 @@ function refreshYou(){
   syncMenu();
 }
 const YOU_TITLES = {
-  premium:"My Premium", profile:"My Profile", accounts:"Accounts", glp1:"GLP-1 Support", fasting:"Fasting",
+  home:"Profile", premium:"My Premium", profile:"My Profile", accounts:"Accounts", glp1:"GLP-1 Support", fasting:"Fasting",
   sleep:"Sleep", goals:"Goals", weight:"Weight & Measurements", report:"My Weekly Report",
   nutrition:"Nutrition", reminders:"Reminders", devices:"Apps & devices", steps:"Steps",
   community:"Community", learn:"Learn", friends:"Friends", messages:"Messages",
@@ -13383,6 +13554,21 @@ const YOU_TITLES = {
 };
 function youHtml(view){
   const y = loadYou();
+  if(view==="home"){
+    const auth = currentAuth();
+    const account = auth ? accountForAuth(auth) : null;
+    const name = account && account.name ? account.name : "Your account";
+    let workouts = 0, cardio = 0;
+    Object.keys(S.workouts||{}).forEach(date=>{
+      if(isWoDone(date)) workouts++;
+      const plan = planFor(date);
+      const logged = S.workouts[date];
+      (plan.exercises||[]).forEach(ex=>{
+        if(window.PersonTools && window.PersonTools.exerciseTrack(ex)!=="lift" && exState(logged, ex.id).checked) cardio++;
+      });
+    });
+    return '<div class="tz-profile"><img class="tz-avatar" src="'+esc(currentAvatar())+'" alt=""><h2>'+esc(name)+'</h2><div class="tz-stats"><div><small>Total workouts</small><b>'+workouts+'</b></div><div><small>Total cardio</small><b>'+cardio+'</b></div></div><button type="button" class="tz-disclosure" data-avatar="1">Change photo</button></div><div class="tz-account"><p class="tz-kicker">MY ACCOUNT</p><button type="button" class="tz-row" data-go="coach"><b>Coach</b><span class="chev"></span></button><button type="button" class="tz-row" data-openplan="1"><b>Plan chat</b><span class="chev"></span></button><button type="button" class="tz-row" data-libopen="exercises"><b>Exercise library</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="videos"><b>Videos</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="sessions"><b>Sessions</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="events"><b>Events</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="settings"><b>Settings</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="notifications"><b>Notifications</b><span class="chev"></span></button></div>';
+  }
   if(view==="premium") return '<div class="card"><p>Premium is not open yet. There is nothing to buy.</p></div>';
   if(view==="profile"){
     const auth = currentAuth();
@@ -13491,7 +13677,7 @@ function renderYou(){
     return;
   }
   body.dataset.view = youView;
-  body.innerHTML = youHtml(youView);
+  body.innerHTML = (youView==="home" ? "" : '<button type="button" class="tz-back" data-youback="1">Back</button>') + youHtml(youView);
   if(youView==="fasting"){
     paintFastClock();
     armFastTimer();
@@ -13681,6 +13867,21 @@ function onYouClick(e){
     else if(del.dataset.youdel==="devices") saveYou({devices: y.devices.filter(d=>d.id!==id)});
     refreshYou();
     toast("Removed");
+    return;
+  }
+  if(e.target.closest("[data-youback]")){
+    youView = "home";
+    const body = $("youBody");
+    if(body) body.dataset.view = "";
+    refreshYou();
+    return;
+  }
+  if(e.target.closest("[data-avatar]")){ openAvatarSheet(); return; }
+  if(e.target.closest("[data-openplan]")){
+    woView = "home";
+    go("workout");
+    const el = $("planChatWorkout");
+    if(el){ el.hidden = false; paintPlanChat(); const input = el.querySelector("[data-planchat-input]"); if(input) input.focus(); }
     return;
   }
   const goBtn = e.target.closest("[data-go]");
@@ -14314,6 +14515,8 @@ function paintChrome(){
 function showWelcome(view){
   applyClientLock();
   document.body.classList.add("welcome-on");
+  document.body.classList.remove("app-on","tz-home","tz-meals");
+  if($("noteBell")) $("noteBell").hidden = true;
   document.body.classList.toggle("front-on", view==="home");
   paintChrome(true);
   document.documentElement.style.backgroundColor = view==="home" ? "#ffffff" : "#FFFFFF";
@@ -14342,6 +14545,8 @@ function showWelcome(view){
 }
 function showApp(){
   document.body.classList.remove("welcome-on","front-on");
+  document.body.classList.add("app-on");
+  if($("noteBell")) $("noteBell").hidden = false;
   paintChrome(false);
   $("welcome").hidden = true;
 }
@@ -15193,7 +15398,14 @@ $("bubbleClear").onclick = () => {
   paintMyPage();
   toast("Photo removed");
 };
-$("profileBtn").onclick = () => openAvatarSheet();
+$("profileBtn").onclick = () => {
+  if(document.body.classList.contains("welcome-on")) return;
+  if(!(currentAuth() && currentAuth().email)){ openAvatarSheet(); return; }
+  youView = "home";
+  const body = $("youBody");
+  if(body) body.dataset.view = "";
+  go("you");
+};
 $("avatarClose").onclick = () => closeAvatarSheet();
 $("avatarSheet").addEventListener("click", e=>{ if(e.target===$("avatarSheet")) closeAvatarSheet(); });
 $("avatarChange").onclick = () => $("avatarFile").click();
