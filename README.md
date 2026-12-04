@@ -24,6 +24,8 @@ Logged meals, logged workouts, and weight are left in place. JSON backup import 
 
 The account copy lives in `public.personal_plans`. Run `supabase/personal-plans.sql` in the Supabase SQL editor before that copy can follow the account to another phone. Until then, Plan chat keeps it for that sign-in on the phone.
 
+Today has a Cut card: protein logged today against that person’s protein target, next to whether logged lift loads held. A checked box with no weight or reps is not counted. Workout has a Cardio card for moderate minutes and interval sessions, separate from the lifting list. Meals can build a grocery list from that person’s meal plan for the week. The list is not an order. None of these set a default calorie, protein, or cardio target.
+
 Settings fields for two phones:
 
 - Supabase project URL

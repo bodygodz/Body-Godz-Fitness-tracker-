@@ -2156,6 +2156,12 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <div class="bar" id="dProBar"><div style="width:0"></div></div>
     </div>
   </div>
+  <div class="dcard" id="cutCard">
+    <div class="k">Cut</div>
+    <p id="cutProtein"></p>
+    <p id="cutLifts"></p>
+    <p class="note" id="cutWeight"></p>
+  </div>
   <div class="sechead">
     <h2>Meals</h2>
     <button type="button" class="linkish" id="viewDiary">View diary</button>
@@ -2245,6 +2251,13 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <h2>Meal plan <span id="mPlanTotals" style="text-transform:none;letter-spacing:0;float:right"></span></h2>
       <p class="note" id="mealPlanSource" hidden>This meal plan is saved on this sign-in only.</p>
       <div id="mealPlanList"></div>
+      <button type="button" class="full" id="groceryOpen">Grocery list</button>
+      <div id="groceryCard" hidden>
+        <h2>Grocery list</h2>
+        <p class="note">From this meal plan for the week. This is not an order.</p>
+        <div id="groceryList"></div>
+        <button type="button" class="full" id="groceryCopy">Copy list</button>
+      </div>
       <details style="margin-top:10px">
         <summary class="btn-ghost"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:1.75"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/></svg> Copy plan</summary>
         <div class="field" style="margin-top:8px"><label class="f">Copy another day's plan here</label>
@@ -2347,6 +2360,12 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div class="card">
       <h2>This week</h2>
       <div class="week" id="weekStrip"></div>
+    </div>
+    <div class="card" id="cardioWeek">
+      <h2>Cardio</h2>
+      <p class="note">Separate from lifting. The minutes and sessions come from this week’s plan.</p>
+      <p id="cardioModerate"></p>
+      <p id="cardioIntervals"></p>
     </div>
     <div class="card" id="planCard">
       <div id="woBanner"></div>
@@ -3415,6 +3434,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 </div>
 
 <script src="plan-chat.js"></script>
+<script src="person-tools.js"></script>
 <script>
 (function(){
 "use strict";
@@ -4691,6 +4711,58 @@ function openHabit(which){
   $("habitSheet").style.display = "flex";
 }
 function closeHabit(){ $("habitSheet").style.display = "none"; }
+function mondayWeek(anchor){
+  const t = parseYmd(anchor || todayStr());
+  const dow = (t.getDay()+6)%7;
+  const mon = new Date(t);
+  mon.setDate(t.getDate()-dow);
+  return Array.from({length:7}, (_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return ymd(d); });
+}
+function personTargets(){
+  const rec = typeof readAccountRec==="function" ? readAccountRec() : null;
+  const uploaded = rec && rec.targets && typeof rec.targets==="object" ? rec.targets : null;
+  const settings = S.settings || {};
+  if(uploaded && uploaded.proteinLow!=null && uploaded.proteinHigh!=null){
+    return {proteinLow:Number(uploaded.proteinLow), proteinHigh:Number(uploaded.proteinHigh)};
+  }
+  if(settings.proteinTarget) return {protein:Number(settings.proteinTarget)};
+  if(uploaded && uploaded.protein!=null) return {protein:Number(uploaded.protein)};
+  return null;
+}
+function liftRows(){
+  const tools = window.PersonTools;
+  const rows = [];
+  Object.keys(S.workouts||{}).forEach(date=>{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+    const day = planFor(date);
+    const logged = S.workouts[date];
+    (day.exercises||[]).forEach(ex=>{
+      const state = exState(logged, ex.id);
+      if(!state.log) return;
+      if(tools && tools.exerciseTrack(ex)!=="lift") return;
+      rows.push({name:ex.name, date:date, log:state.log});
+    });
+  });
+  return rows;
+}
+function paintCut(){
+  const tools = window.PersonTools;
+  if(!tools || !$("cutProtein")) return;
+  const eaten = mealsOn(diaryDate).length ? totals(diaryDate).protein : null;
+  $("cutProtein").textContent = tools.proteinStatus(eaten, personTargets());
+  const week = mondayWeek(diaryDate);
+  const all = liftRows();
+  const report = tools.liftReport(all.filter(row=>row.date>=week[0] && row.date<=week[6]), all.filter(row=>row.date<week[0]));
+  $("cutLifts").textContent = report.lines.length
+    ? report.lines.map(row=>row.text).join(" ")
+    : "No lifting load is logged this week. A checked box without weight or reps does not show whether a lift held.";
+  const weights = sortedWeights();
+  if(!weights.length) $("cutWeight").textContent = "No weight logged.";
+  else {
+    const last = weights[weights.length-1];
+    $("cutWeight").textContent = "Latest weight "+r1(last.lbs)+" lb on "+fmtDate(last.date)+".";
+  }
+}
 function renderToday(){
   paintMyPage();
   const t = diaryDate, tot = totals(t), st = S.settings;
@@ -4831,6 +4903,7 @@ function renderToday(){
       menu.hidden=true; mealDate=diaryDate; $("fType").value=x.dataset.opendiary; go("meals");
     });
   });
+  paintCut();
 }
 function loggedFoods(){
   const seen = new Set();
@@ -6179,6 +6252,7 @@ function renderMeals(){
 
   if(kind!=="past") renderMealPlanList();
   if(kind!=="future") renderMealLogList();
+  if($("groceryCard") && !$("groceryCard").hidden) paintGrocery();
   paintPlanChat();
 
   if(!$("mCopyFromDate").value) $("mCopyFromDate").value = t;
@@ -6565,6 +6639,29 @@ $("mCopyToBtn").onclick = () => {
   const to = $("mCopyToDate").value;
   if(copyPlans(mealDate, to)){ render(); toast("Plan copied to "+fmtDate(to)); }
 };
+let groceryText = "";
+function paintGrocery(){
+  const tools = window.PersonTools;
+  const box = $("groceryList");
+  if(!tools || !box) return;
+  const days = mondayWeek(mealDate).map(date=>plansOn(date));
+  const items = tools.groceryList(days);
+  const lines = tools.groceryLines(items);
+  groceryText = lines.length ? lines.join("\n")+"\nThis is not an order." : "";
+  box.innerHTML = lines.length ? "<ul class=\"list\">"+lines.map(line=>"<li><div class=\"grow\"><div class=\"name\">"+esc(line)+"</div></div></li>").join("")+"</ul>" : "<div class=\"empty\">No meal plan for this week, so there is nothing to shop for.</div>";
+}
+if($("groceryOpen")) $("groceryOpen").onclick = () => {
+  const card = $("groceryCard");
+  if(!card) return;
+  card.hidden = !card.hidden;
+  if(!card.hidden) paintGrocery();
+};
+if($("groceryCopy")) $("groceryCopy").onclick = () => {
+  if(!groceryText){ toast("Nothing to copy"); return; }
+  const done = () => toast("Copied");
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(groceryText).then(done).catch(()=>toast("Could not copy"));
+  else toast("Could not copy");
+};
 
 /* ---------- Workout ---------- */
 let woDate = todayStr();
@@ -6898,7 +6995,7 @@ function renderWorkoutHome(){
   } else {
     $("woDoneBtn").style.display="";
     $("woNotesWrap").style.display="";
-    $("woList").innerHTML = p.exercises.map(ex=>exerciseLogHtml(ex, exState(w, ex.id), "plan:"+ex.id)).join("");
+    $("woList").innerHTML = workoutListHtml(p.exercises, w);
     $("woDoneBtn").textContent = done ? "Mark as not done" : "Mark workout complete";
     $("woDoneBtn").className = done ? "full" : "primary full";
   }
@@ -6906,6 +7003,34 @@ function renderWorkoutHome(){
   if($("woRestBtn")) $("woRestBtn").hidden = $("woDoneBtn").style.display==="none";
   paintWoTimer();
   renderCustomCards();
+  paintCardioWeek();
+}
+function workoutListHtml(exercises, logged){
+  const tools = window.PersonTools;
+  const track = ex => tools ? tools.exerciseTrack(ex) : "lift";
+  const groups = [
+    ["Lifting", exercises.filter(ex=>track(ex)==="lift")],
+    ["Moderate cardio", exercises.filter(ex=>track(ex)==="moderate")],
+    ["Intervals", exercises.filter(ex=>track(ex)==="interval")]
+  ].filter(group=>group[1].length);
+  const flat = groups.length===1 && groups[0][0]==="Lifting";
+  if(flat) return exercises.map(ex=>exerciseLogHtml(ex, exState(logged, ex.id), "plan:"+ex.id)).join("");
+  return groups.map(([label, list])=>`<div class="note" style="margin:8px 0 4px">${esc(label)}</div>`+list.map(ex=>exerciseLogHtml(ex, exState(logged, ex.id), "plan:"+ex.id)).join("")).join("");
+}
+function paintCardioWeek(){
+  const tools = window.PersonTools;
+  if(!tools || !$("cardioModerate")) return;
+  const days = weekDates().map(date=>{
+    const plan = planFor(date);
+    const logged = woEntry(date);
+    return {exercises:(plan.exercises||[]).map(ex=>{
+      const state = exState(logged, ex.id);
+      return {name:ex.name, target:ex.target, track:ex.track, checked:!!state.checked, log:state.log||""};
+    })};
+  });
+  const lines = tools.cardioLines(tools.cardioWeek(days));
+  $("cardioModerate").textContent = lines.moderate;
+  $("cardioIntervals").textContent = lines.intervals;
 }
 function customCard(wo, date){
   const w=customEntry(date, wo.id);
