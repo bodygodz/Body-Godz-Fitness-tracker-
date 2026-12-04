@@ -2368,7 +2368,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
   </div>
   <div id="woHome">
     <div id="woProgram">
-      <h2 class="tz-prog-title">Weekly program</h2>
+      <h2 class="tz-prog-title" id="woProgName">Weekly program</h2>
       <p class="tz-prog-kicker">Main</p>
       <p class="tz-prog-sub" id="woProgSub"></p>
       <div id="woProgList"></div>
@@ -7207,21 +7207,38 @@ function equipIcon(id){
 function moveRow(ex){
   return `<div class="tz-move">${workPhoto(workFileForName(ex.name), ex.name)}<div><b>${esc(ex.name)}</b><small>${esc(ex.target||"")}</small></div></div>`;
 }
-function programBucket(p){
-  const title = String(p && p.title || "").toLowerCase();
-  if(p && p.rest) return "Rest";
-  if(/walk|cardio|run|bike|cycle/.test(title)) return "Cardio";
-  return "Strength";
+function programTitle(){
+  const first = greetingName();
+  if(!first || /^there$/i.test(first)) return "Weekly program";
+  return first+"'s program";
+}
+function programPhaseGroups(days){
+  const rec = readAccountRec();
+  const saved = rec && Array.isArray(rec.phases) ? rec.phases : [];
+  const used = {};
+  const groups = [];
+  saved.forEach(phase=>{
+    const name = phase && String(phase.name||"").trim();
+    const listed = phase && Array.isArray(phase.dates) ? phase.dates.map(String) : [];
+    if(!name || !listed.length) return;
+    const list = days.filter(d=>listed.indexOf(d)>=0 && !used[d]);
+    list.forEach(d=>{ used[d] = 1; });
+    if(list.length) groups.push([name, list]);
+  });
+  const rest = days.filter(d=>!used[d]);
+  if(rest.length) groups.push(["This week", rest]);
+  return groups.length ? groups : [["This week", days]];
 }
 function paintProgram(){
   const box = $("woProgList");
   if(!box) return;
   const t = todayStr();
   const days = weekDates();
+  if($("woProgName")) $("woProgName").textContent = programTitle();
   if($("woProgSub")){
     $("woProgSub").textContent = days.length ? fmtDate(days[0],{month:"short",day:"numeric"})+" – "+fmtDate(days[days.length-1],{month:"short",day:"numeric"}) : "";
   }
-  const groups = ["Strength","Cardio","Rest"].map(label=>[label, days.filter(d=>programBucket(planFor(d))===label)]).filter(g=>g[1].length);
+  const groups = programPhaseGroups(days);
   box.innerHTML = groups.map(([label, list])=>{
     const rows = list.map(d=>{
       const p = planFor(d);
