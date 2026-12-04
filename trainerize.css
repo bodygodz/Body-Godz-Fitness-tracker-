@@ -379,8 +379,10 @@ body.app-on #calActivity{margin:0 0 8px}
 body.app-on #calActivity .tz-act{width:100%}
 
 /* Workouts: program, detail, set log, finish. Purple, not gold. */
-.tz-prog-title{margin:4px 0 2px;font:800 28px/34px var(--font);color:#0B0B39}
-.tz-prog-sub{margin:0 0 12px;color:rgba(11,11,57,.55);font:600 14px/20px var(--font)}
+.tz-prog-title{margin:8px 0 2px;font:800 28px/34px var(--font);color:#0B0B39}
+.tz-prog-kicker{margin:10px 0 0;font:700 13px/18px var(--font);color:rgba(11,11,57,.45);letter-spacing:.04em;text-transform:uppercase}
+.tz-prog-sub{margin:2px 0 4px;color:rgba(11,11,57,.55);font:600 14px/20px var(--font)}
+.tz-pgroup{margin:18px 0 8px;font:800 18px/24px var(--font);color:#0B0B39}
 .tz-prow{
   width:100%;display:flex;align-items:center;gap:12px;text-align:left;
   background:#fff !important;border:0 !important;border-radius:16px !important;
@@ -390,6 +392,8 @@ body.app-on #calActivity .tz-act{width:100%}
 .tz-prow b{display:block;font:700 16px/20px var(--font)}
 .tz-prow small{display:block;color:rgba(11,11,57,.55);font:500 13px/18px var(--font);margin-top:2px}
 .tz-wophoto{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none;background:#E6E2F0}
+.tz-nophoto{display:grid;place-items:center;color:#6E5F96}
+.tz-nophoto svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tz-move .tz-wophoto{width:64px;height:64px}
 .tz-wotop{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 0 8px}
 .tz-wotop b,.tz-wotitle{flex:1;text-align:center;margin:0;font:800 20px/26px var(--font);color:#0B0B39}
@@ -399,7 +403,7 @@ body.app-on:not(.trainer-bar) #woLegacyHead,
 body.trainer-bar .tz-wotop,
 body.app-on:not(.trainer-bar) #woBanner{display:none !important}
 body.app-on:not(.trainer-bar) #planCard{display:flex;flex-direction:column;background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important}
-body.app-on:not(.trainer-bar) #woMeta{order:1;margin:0 0 8px;font:600 14px/20px var(--font);color:rgba(11,11,57,.62)}
+body.app-on:not(.trainer-bar) #woMeta{order:1;margin:0;color:#0B0B39}
 body.app-on:not(.trainer-bar) #woEquip{order:2}
 body.app-on:not(.trainer-bar) #woList{order:3}
 body.app-on:not(.trainer-bar) #woStartBtn{order:4;margin-top:16px}
@@ -407,13 +411,16 @@ body.app-on:not(.trainer-bar) #planCard .toolbar{order:5}
 body.app-on:not(.trainer-bar) #woNotesWrap{order:6}
 body.app-on:not(.trainer-bar) #woDoneBtn{order:7}
 body.app-on:not(.trainer-bar) #woRestBtn{order:8}
-.tz-equiplabel{margin:8px 0 6px;font:700 13px/18px var(--font);color:rgba(11,11,57,.55)}
-.tz-equips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tz-wostats{display:flex;flex-direction:column;gap:8px;margin:2px 0 16px;color:#0B0B39;font:600 15px/20px var(--font)}
+.tz-wostats div{display:flex;align-items:center;gap:10px;background:transparent;padding:0}
+.tz-wostats svg{width:18px;height:18px;stroke:#8A7BB0;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tz-equiplabel{margin:0 0 8px;font:700 13px/18px var(--font);color:rgba(11,11,57,.55)}
+.tz-equips{display:flex;gap:10px;overflow:auto;margin:0 0 16px;padding-bottom:2px}
 .tz-equip{
-  min-width:72px;min-height:64px;padding:8px;border-radius:14px;background:#F6F7F9;color:#0B0B39;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  min-width:78px;height:74px;padding:8px;border-radius:16px;background:#F4F5F7;color:#0B0B39;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;flex:none;
 }
-.tz-equip svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tz-equip svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tz-equip small{font:600 11px/14px var(--font)}
 .tz-move{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F0F1F4}
 .tz-move b{display:block;font:700 16px/20px var(--font);color:#0B0B39}
@@ -426,18 +433,19 @@ body.app-on:not(.trainer-bar) #woRestBtn{order:8}
 .tz-setrow{min-height:44px;border-top:1px solid #F3F4F6}
 .tz-setrow input{min-height:40px !important;text-align:center}
 .tz-addset{background:transparent !important;border:0 !important;color:#6E5F96 !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
-.tz-finish{text-align:center;padding:24px 8px 12px}
-.tz-finish p{margin:0 0 18px;font:700 22px/28px var(--font);color:#0B0B39}
-.tz-gauge{width:220px;height:120px;margin:0 auto 8px;border-radius:220px 220px 0 0;background:conic-gradient(from 270deg at 50% 100%, #E6E2F0 0 40%, #8A7BB0 40% 70%, #796C9B 70% 100%);position:relative;overflow:hidden}
-.tz-gauge::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:102px;border-radius:200px 200px 0 0;background:#fff}
-.tz-gauge span{position:absolute;left:50%;bottom:8px;width:14px;height:14px;border-radius:50%;background:#6E5F96;z-index:1;transform:translateX(-50%)}
-.tz-gauge[data-feel="easy"] span{transform:translate(-78px,-8px)}
-.tz-gauge[data-feel="medium"] span{transform:translate(-7px,-70px)}
-.tz-gauge[data-feel="hard"] span{transform:translate(64px,-8px)}
-.tz-feels{display:flex;justify-content:center;gap:8px;margin:12px 0 20px}
-.tz-feels button{min-height:40px;border-radius:999px !important;background:#fff !important;border:1px solid #E6E8EC !important;color:#0B0B39 !important}
-.tz-feels button.sel{background:#E6E2F0 !important;border-color:#8A7BB0 !important;color:#6E5F96 !important}
-#woFinishDone{min-width:200px;border-radius:999px !important}
+.tz-finish{text-align:center;padding:28px 8px 12px}
+.tz-finish p{margin:0 0 8px;font:700 22px/28px var(--font);color:#0B0B39}
+.tz-dial{
+  position:relative;width:260px;height:260px;margin:0 auto 8px;padding:0 !important;
+  background:transparent !important;border:0 !important;box-shadow:none !important;color:#6E5F96;
+}
+.tz-dial svg{width:260px;height:260px;display:block}
+.tz-dial{overflow:visible}
+.tz-dial span{
+  position:absolute;transform:translate(-50%,-50%);white-space:nowrap;
+  font:800 12px/16px var(--font);letter-spacing:.08em;color:#6E5F96;pointer-events:none;
+}
+#woFinishDone{min-width:220px;border-radius:999px !important;background:#796C9B !important;color:#fff !important}
 button.tz-mealempty{
   display:block;width:100%;padding:0 !important;overflow:hidden;text-align:left;
   background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;margin:0 0 14px;

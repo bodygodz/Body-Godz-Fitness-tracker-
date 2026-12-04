@@ -2368,7 +2368,8 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
   </div>
   <div id="woHome">
     <div id="woProgram">
-      <h2 class="tz-prog-title">This week</h2>
+      <h2 class="tz-prog-title" id="woProgName">Weekly program</h2>
+      <p class="tz-prog-kicker">Main</p>
       <p class="tz-prog-sub" id="woProgSub"></p>
       <div id="woProgList"></div>
     </div>
@@ -2409,7 +2410,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <button type="button" class="full" id="woRestBtn">Rest timer 60s</button>
       <p class="note" id="woRestRead" hidden></p>
       <div id="woEquip"></div>
-      <p class="note" id="woMeta"></p>
+      <div id="woMeta"></div>
     </div>
     </div>
     <div id="woSession" hidden></div>
@@ -6932,9 +6933,40 @@ const WORK_FILES = {
   bench:"work/bench.jpg", row:"work/row.jpg", pullup:"work/pullup.jpg", press:"work/press.jpg",
   curl:"work/curl.jpg", squat:"work/squat.jpg", lunge:"work/lunge.jpg", glute:"work/glute.jpg", lower:"work/lower-body.jpg",
   plank:"work/plank.jpg", side:"work/sideplank.jpg", walk:"work/treadmill.jpg", bike:"work/bike.jpg",
-  box:"work/boxing.jpg", dumbbell:"work/dumbbell.jpg", power:"work/tire.jpg"
+  box:"work/boxing.jpg", dumbbell:"work/dumbbell.jpg", power:"work/tire.jpg", weights:"work/weights.jpg"
+};
+const MOVE_PHOTO = {
+  "bench press / push-ups":"images/work/bench.jpg",
+  "bench press":"images/work/bench.jpg",
+  "incline dumbbell press":"images/groups/chest.jpg",
+  "rows":"images/groups/back.jpg",
+  "dumbbell rows":"images/real_keyta_dumbbell_row_4x5_1080w.webp",
+  "chest-supported row":"images/groups/back.jpg",
+  "seated cable row":"images/groups/back.jpg",
+  "shoulder press":"images/work/press.jpg",
+  "overhead press":"images/work/press.jpg",
+  "lat pulldown":"images/work/pullup.jpg",
+  "pull-ups":"images/work/pullup.jpg",
+  "plank":"images/work/plank.jpg",
+  "push-ups":"images/work/plank.jpg",
+  "squats":"images/work/squat.jpg",
+  "goblet squats":"images/work/dumbbell.jpg",
+  "romanian deadlifts":"images/work/weights.jpg",
+  "deadlift":"images/work/weights.jpg",
+  "lunges":"images/work/lunge.jpg",
+  "walking lunge":"images/work/lunge.jpg",
+  "glute bridges":"images/work/glute.jpg",
+  "kettlebell swings":"images/work/tire.jpg",
+  "incline walk":"images/work/treadmill.jpg",
+  "long walk":"images/work/treadmill.jpg",
+  "running":"images/work/treadmill.jpg",
+  "cycling":"images/work/bike.jpg",
+  "side plank":"images/work/sideplank.jpg",
+  "jump rope":"images/groups/cardio.jpg"
 };
 const WORK_RULES = [
+  [/goblet/, "dumbbell"],
+  [/romanian|\bdeadlifts?\b/, "weights"],
   [/(?<!leg )\bcurls?\b|tricep|skull|pushdown/, "curl"],
   [/shoulder|overhead|lateral|front raise|rear delt|arnold|thruster/, "press"],
   [/pull-?ups?|pulldown|chin-?ups?/, "pullup"],
@@ -6943,7 +6975,7 @@ const WORK_RULES = [
   [/push-?ups?/, "plank"],
   [/glute|hip thrust|kickback|donkey|\bbridge/, "glute"],
   [/lunge|split squat|step-ups?|leg curl/, "lunge"],
-  [/deadlift|romanian|kettlebell|swings?|\bclean\b/, "power"],
+  [/kettlebell|swings?|\bclean\b/, "power"],
   [/squat|leg press|calf/, "squat"],
   [/russian|bird dog/, "side"],
   [/plank|crunch|dead bug|leg raise|bicycle/, "plank"],
@@ -6980,19 +7012,17 @@ function workKey(name, group){
   return GROUP_WORK[group] || "dumbbell";
 }
 function workFileForName(name, group){
+  const named = MOVE_PHOTO[String(name||"").trim().toLowerCase()];
+  if(named) return named;
   const hit = group ? null : findExercise(name);
   return workSrc(workKey(name, group || (hit&&hit.group) || ""));
 }
 function workFileForDay(p){
-  if(!p) return workSrc("dumbbell");
-  const title=String(p.title||"").toLowerCase();
-  if(p.rest || /walk/.test(title)) return workSrc("walk");
-  if(/cardio/.test(title)) return workSrc("walk");
-  if(/lower/.test(title)) return workSrc("lower");
-  if(/upper/.test(title)) return workSrc("bench");
-  if(/circuit|full/.test(title)) return workSrc("dumbbell");
+  if(!p || p.rest) return "";
   if(p.exercises && p.exercises[0]) return workFileForName(p.exercises[0].name);
-  return workSrc("squat");
+  const title=String(p.title||"").toLowerCase();
+  if(/walk|cardio/.test(title)) return workSrc("walk");
+  return workSrc("dumbbell");
 }
 function photoTag(src, alt, cls, eager){
   const s = String(src||"");
@@ -7109,6 +7139,7 @@ function renderWorkout(){
   paintPlanChat();
 }
 function workPhoto(src, alt){
+  if(!src) return `<span class="tz-wophoto tz-nophoto" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2.2 1.2 4.1 3 5.2V17h6v-2.8A6 6 0 0 0 12 3zM9 19h6M10 21h4"/></svg></span>`;
   return `<img class="tz-wophoto" src="${esc(src)}" alt="${esc(alt||"")}" loading="lazy">`;
 }
 function estMinutes(p){
@@ -7160,33 +7191,64 @@ function equipTiles(exercises){
   const add = (id, label) => { if(!out.some(x=>x.id===id)) out.push({id:id, label:label}); };
   if(/dumbbell|goblet/.test(blob)) add("db", "Dumbbell");
   if(/kettlebell|\bswing/.test(blob)) add("kb", "Kettlebell");
-  if(/barbell|bench press/.test(blob)) add("bar", "Barbell");
-  if(/push-?up|plank|lunge|squat|bridge/.test(blob)) add("bw", "Body weight");
+  if(/barbell|bench press|deadlift|romanian/.test(blob)) add("bar", "Barbell");
+  if(/pulldown|cable|machine/.test(blob)) add("cable", "Cable");
+  if(/push-?up|plank|lunge|\bsquat|bridge|\bwalk\b|\brun\b/.test(blob)) add("bw", "Body weight");
   if(!out.length) add("bw", "Body weight");
   return out;
 }
 function equipIcon(id){
-  if(id==="bw") return '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M8 22l1.4-6H8l2-5h4l2 5h-1.4L16 22"/></svg>';
-  return '<svg viewBox="0 0 24 24"><path d="M6 9v6M18 9v6M6 12h12M3 8v8M21 8v8"/></svg>';
+  if(id==="bw") return '<svg viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.7"/><path d="M8 21l1.5-6H8l2-5h4l2 5h-1.5L16 21"/></svg>';
+  if(id==="kb") return '<svg viewBox="0 0 24 24"><path d="M9 8.2c0-1.8 1.3-3.2 3-3.2s3 1.4 3 3.2"/><path d="M7.2 9h9.6l-.7 2.4A4.8 4.8 0 0 1 12 17.2 4.8 4.8 0 0 1 7.9 11.4L7.2 9z"/></svg>';
+  if(id==="bar") return '<svg viewBox="0 0 24 24"><path d="M2 12h20M4.5 8.5v7M8 9.5v5M16 9.5v5M19.5 8.5v7"/></svg>';
+  if(id==="cable") return '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="6" height="4" rx="1"/><path d="M7 7v8M7 15h9M16 11v8"/></svg>';
+  return '<svg viewBox="0 0 24 24"><path d="M3 9.5v5M7 7v10M17 7v10M21 9.5v5M7 12h10"/></svg>';
 }
 function moveRow(ex){
   return `<div class="tz-move">${workPhoto(workFileForName(ex.name), ex.name)}<div><b>${esc(ex.name)}</b><small>${esc(ex.target||"")}</small></div></div>`;
+}
+function programTitle(){
+  const first = greetingName();
+  if(!first || /^there$/i.test(first)) return "Weekly program";
+  return first+"'s program";
+}
+function programPhaseGroups(days){
+  const rec = readAccountRec();
+  const saved = rec && Array.isArray(rec.phases) ? rec.phases : [];
+  const used = {};
+  const groups = [];
+  saved.forEach(phase=>{
+    const name = phase && String(phase.name||"").trim();
+    const listed = phase && Array.isArray(phase.dates) ? phase.dates.map(String) : [];
+    if(!name || !listed.length) return;
+    const list = days.filter(d=>listed.indexOf(d)>=0 && !used[d]);
+    list.forEach(d=>{ used[d] = 1; });
+    if(list.length) groups.push([name, list]);
+  });
+  const rest = days.filter(d=>!used[d]);
+  if(rest.length) groups.push(["This week", rest]);
+  return groups.length ? groups : [["This week", days]];
 }
 function paintProgram(){
   const box = $("woProgList");
   if(!box) return;
   const t = todayStr();
+  const days = weekDates();
+  if($("woProgName")) $("woProgName").textContent = programTitle();
   if($("woProgSub")){
-    const days = weekDates();
     $("woProgSub").textContent = days.length ? fmtDate(days[0],{month:"short",day:"numeric"})+" – "+fmtDate(days[days.length-1],{month:"short",day:"numeric"}) : "";
   }
-  box.innerHTML = weekDates().map(d=>{
-    const p = planFor(d);
-    const mins = estMinutes(p);
-    const n = (p.exercises||[]).length;
-    const when = d===t ? "Today · " : "";
-    const meta = p.rest ? "Rest" : (mins? "est. "+mins+" min · " : "")+n+" exercise"+(n===1?"":"s");
-    return `<button type="button" class="tz-prow" data-woday="${d}">${workPhoto(workFileForDay(p), p.title)}<span><b>${esc(p.title||"Workout")}</b><small>${esc(when+fmtDate(d,{weekday:"short",month:"short",day:"numeric"}))} · ${esc(meta)}</small></span></button>`;
+  const groups = programPhaseGroups(days);
+  box.innerHTML = groups.map(([label, list])=>{
+    const rows = list.map(d=>{
+      const p = planFor(d);
+      const mins = estMinutes(p);
+      const n = (p.exercises||[]).length;
+      const when = (d===t ? "Today · " : "") + fmtDate(d,{weekday:"short",month:"short",day:"numeric"});
+      const meta = p.rest ? "Rest" : (mins? "est. "+mins+" min · " : "")+n+" exercise"+(n===1?"":"s");
+      return `<button type="button" class="tz-prow" data-woday="${d}">${workPhoto(workFileForDay(p), p.title)}<span><b>${esc(p.title||"Workout")}</b><small>${esc(when)} · ${esc(meta)}</small></span></button>`;
+    }).join("");
+    return `<h3 class="tz-pgroup">${esc(label)}</h3>${rows}`;
   }).join("");
   box.querySelectorAll("[data-woday]").forEach(b=>b.onclick=()=>{ woDate=b.dataset.woday; woPane="detail"; render(); });
 }
@@ -7195,6 +7257,15 @@ function paintEquip(p){
   if(!box) return;
   const tiles = equipTiles(p && p.exercises);
   box.innerHTML = `<p class="tz-equiplabel">Equipment</p><div class="tz-equips">${tiles.map(tile=>`<span class="tz-equip">${equipIcon(tile.id)}<small>${esc(tile.label)}</small></span>`).join("")}</div>`;
+}
+function workoutStatsHtml(p){
+  const kind = p && p.rest ? "Rest" : /circuit/i.test(p && p.title || "") ? "Circuit" : "Regular";
+  const mins = estMinutes(p);
+  const n = (p && p.exercises || []).length;
+  const clock = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>';
+  const list = '<svg viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h11"/><circle cx="4.5" cy="7" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17" r="1"/></svg>';
+  const mark = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
+  return `<div class="tz-wostats"><div>${mark}<span>${esc(kind)}</span></div><div>${clock}<span>${mins?"est. "+mins+" min":"No time set"}</span></div><div>${list}<span>${n} exercise${n===1?"":"s"}</span></div></div>`;
 }
 function sessionSets(ex){
   return setCount(ex.target) + (woExtraSets[ex.id]||0);
@@ -7253,12 +7324,39 @@ function commitSession(){
   });
   save();
 }
+function dialGeometry(feel){
+  const frac = feel==="easy" ? 0.2 : feel==="medium" ? 0.55 : 0.92;
+  const arc = 270;
+  const r = 78;
+  const c = 2 * Math.PI * r;
+  const full = c * arc / 360;
+  const a = (135 + frac * arc) * Math.PI / 180;
+  return {full:full, filled:full * frac, c:c, x:100 + r * Math.cos(a), y:100 + r * Math.sin(a)};
+}
+function feelFromDial(e, el){
+  const rect = el.getBoundingClientRect();
+  const x = e.clientX - (rect.left + rect.width/2);
+  const y = e.clientY - (rect.top + rect.height/2);
+  if(Math.hypot(x, y) < rect.width * 0.22) return woFeel;
+  let deg = Math.atan2(y, x) * 180 / Math.PI;
+  if(deg < 0) deg += 360;
+  let along = deg - 135;
+  if(along < 0) along += 360;
+  if(along > 270) along = along > 315 ? 0 : 270;
+  const t = along / 270;
+  return t < 0.34 ? "easy" : t < 0.67 ? "medium" : "hard";
+}
 function paintFinish(){
   const box = $("woFinish");
   if(!box) return;
-  const marks = [["easy","Easy"],["medium","Medium"],["hard","Hard"]];
-  box.innerHTML = `<div class="tz-finish"><p>How difficult was this workout?</p><div class="tz-gauge" data-feel="${esc(woFeel)}"><span></span></div><div class="tz-feels">${marks.map(([id,label])=>`<button type="button" class="${woFeel===id?"sel":""}" data-feel="${id}">${label}</button>`).join("")}</div><button type="button" class="primary" id="woFinishDone">DONE</button></div>`;
-  box.querySelectorAll("[data-feel]").forEach(b=>b.onclick=()=>{ woFeel=b.dataset.feel; paintFinish(); });
+  const g = dialGeometry(woFeel);
+  const word = woFeel==="easy" ? "EASY" : woFeel==="medium" ? "MEDIUM" : "HARD";
+  const vx = g.x - 100, vy = g.y - 100, len = Math.hypot(vx, vy) || 1;
+  const label = `style="left:${((g.x - vx / len * 34) / 200 * 100).toFixed(1)}%;top:${((g.y - vy / len * 28) / 200 * 100).toFixed(1)}%"`;
+  const flame = '<path fill="#796C9B" d="M100 66c3 10 12 14 11 28 6-4 14 2 12 14-3 16-12 24-23 24s-20-8-23-24c-2-12 6-18 12-14-1-14 8-18 11-28z"/><path fill="#F7F4FC" d="M100 96c2 6 8 8 7 16-1 8-6 12-7 12s-6-4-7-12c-1-8 5-10 7-16z"/>';
+  box.innerHTML = `<div class="tz-finish"><p>How difficult was this workout?</p><button type="button" class="tz-dial" id="woDial" data-feel="${esc(woFeel)}" aria-label="Difficulty ${esc(word)}"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="tzDial" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E4DFF0"/><stop offset=".55" stop-color="#8A7BB0"/><stop offset="1" stop-color="#6E5F96"/></linearGradient></defs><circle cx="100" cy="100" r="78" fill="none" stroke="#F3F1F8" stroke-width="14" stroke-linecap="round" transform="rotate(135 100 100)" stroke-dasharray="${g.full.toFixed(2)} ${g.c.toFixed(2)}"/><circle cx="100" cy="100" r="78" fill="none" stroke="url(#tzDial)" stroke-width="14" stroke-linecap="round" transform="rotate(135 100 100)" stroke-dasharray="${g.filled.toFixed(2)} ${g.c.toFixed(2)}"/><circle cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="7" fill="#6E5F96"/>${flame}</svg><span ${label}>${word}</span></button><button type="button" class="primary" id="woFinishDone">DONE</button></div>`;
+  const dial = $("woDial");
+  if(dial) dial.onclick = (e) => { woFeel = feelFromDial(e, dial); paintFinish(); };
   const done = $("woFinishDone");
   if(done) done.onclick = () => {
     const w = ensureWo(woDate);
@@ -7350,11 +7448,7 @@ function renderWorkoutHome(){
   paintCardioWeek();
   paintProgram();
   paintEquip(p);
-  if($("woMeta")){
-    const kind = /circuit/i.test(p.title||"") ? "Circuit" : p.rest ? "Rest" : "Regular";
-    const mins = estMinutes(p);
-    $("woMeta").textContent = kind+(mins?" · est. "+mins+" min":"")+" · "+(p.exercises||[]).length+" exercises";
-  }
+  if($("woMeta")) $("woMeta").innerHTML = workoutStatsHtml(p);
   syncWoPane();
 }
 function workoutListHtml(exercises, logged){
