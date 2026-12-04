@@ -1,0 +1,85 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("fs");
+const path = require("path");
+const InviteLink = require("./invite-link.js");
+
+const HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
+
+test("share message includes the app link and the code", function () {
+  const code = "P2625A";
+  const link = InviteLink.inviteJoinUrl(code, HOME);
+  assert.equal(link, HOME + "?join=P2625A");
+  const text = InviteLink.inviteShareMessage(code, HOME);
+  assert.equal(text.indexOf(code) >= 0, true);
+  assert.equal(text.indexOf(link) >= 0, true);
+  const payload = InviteLink.sharePayload("p2625a", HOME + "index.html#coach");
+  assert.equal(payload.url, link);
+  assert.equal(payload.text.indexOf(link) >= 0, true);
+  assert.equal(payload.title.indexOf("P2625A") >= 0, true);
+});
+
+test("join query keeps a real code and ignores the bare client flag", function () {
+  assert.equal(InviteLink.inviteCodeFromSearch("?join=p2625a"), "P2625A");
+  assert.equal(InviteLink.inviteCodeFromSearch("?join=ab-12"), "AB12");
+  assert.equal(InviteLink.inviteCodeFromSearch("?join"), "");
+  assert.equal(InviteLink.inviteCodeFromSearch("?join="), "");
+  assert.equal(InviteLink.inviteCodeFromSearch("?entry=client"), "");
+  assert.equal(InviteLink.normalizeInviteCode(" p26-25a "), "P2625A");
+});
+
+test("app root keeps the GitHub Pages path", function () {
+  assert.equal(
+    InviteLink.appRootUrl("https://bodygodz.github.io/Body-Godz-Fitness-tracker-/index.html?x=1#today"),
+    HOME
+  );
+  assert.equal(
+    InviteLink.appRootUrl("https://bodygodz.github.io/Body-Godz-Fitness-tracker-"),
+    HOME
+  );
+});
+
+test("new codes are 8 characters and skip codes already used", function () {
+  const fixed = new Uint8Array(8);
+  fixed[0] = 0;
+  assert.equal(InviteLink.makeInviteCode(fixed), "AAAAAAAA");
+  assert.equal(InviteLink.makeInviteCode(fixed).length, InviteLink.CODE_LENGTH);
+  const seen = new Set(["AAAAAAAA"]);
+  const next = InviteLink.freshInviteCode(seen);
+  assert.equal(seen.has(next), false);
+  assert.equal(next.length, 8);
+  const batch = new Set();
+  for (let i = 0; i < 200; i++) batch.add(InviteLink.makeInviteCode());
+  assert.equal(batch.size, 200);
+});
+
+test("pending invite survives signup and ignores a different email", function () {
+  const now = Date.now();
+  assert.equal(InviteLink.pendingFor({ code: "p2625a", at: now }, "", now), "P2625A");
+  assert.equal(InviteLink.pendingFor({ code: "p2625a", email: "a@b.co", at: now }, "a@b.co", now), "P2625A");
+  assert.equal(InviteLink.pendingFor({ code: "p2625a", email: "a@b.co", at: now }, "other@b.co", now), "");
+  assert.equal(InviteLink.pendingFor({ code: "p2625a", at: now - InviteLink.PENDING_MS - 1000 }, "", now), "");
+  assert.equal(InviteLink.pendingFor({ code: "no" }, "", now), "");
+});
+
+test("duplicate and missing-rpc errors are recognized", function () {
+  assert.equal(InviteLink.isDuplicateError({ code: "23505", message: "x" }), true);
+  assert.equal(InviteLink.isDuplicateError({ message: "duplicate key value violates unique constraint" }), true);
+  assert.equal(InviteLink.isDuplicateError({ message: "Sign in as a trainer" }), false);
+  assert.equal(InviteLink.isMissingRpc({ code: "missing" }), true);
+  assert.equal(InviteLink.isMissingRpc({ message: "Could not find the function public.cgf_create_invite" }), true);
+  assert.equal(InviteLink.isMissingRpc({ code: "23505" }), false);
+});
+
+test("the page wires share, copy, and the join landing to these helpers", function () {
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  assert.equal(html.indexOf('src="invite-link.js?v=1"') >= 0, true);
+  assert.equal(html.indexOf("InviteLink.sharePayload") >= 0, true);
+  assert.equal(html.indexOf("mintInviteCode") >= 0, true);
+  assert.equal(html.indexOf("applyPendingInvite") >= 0, true);
+  assert.equal(html.indexOf("captureInviteFromUrl") >= 0, true);
+  const sql = fs.readFileSync(path.join(__dirname, "supabase/invite-codes.sql"), "utf8");
+  assert.equal(sql.indexOf("issued_invite_codes") >= 0, true);
+  assert.equal(sql.indexOf("cgf_create_invite") >= 0, true);
+  assert.equal(sql.indexOf("cgf_join_trainer") < 0, true);
+});

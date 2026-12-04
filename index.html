@@ -1559,6 +1559,7 @@ body.login-open .headlogin{display:none !important}
 .stepper output{display:block; text-align:center; font:700 28px/34px var(--font)}
 .stepper button{width:44px; height:44px; border-radius:999px; border:1.5px solid var(--field-border); background:#fff}
 .invitecode{font:700 28px/34px ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.12em; text-align:center; margin:16px 0}
+#inviteLinkText{word-break:break-all}
 .invitesteps{margin:16px 0 0; padding-left:20px; color:var(--text-2); font:500 13px/18px var(--font)}
 .invitesteps li{margin:8px 0}
 #inviteView{padding:8px 0 24px}
@@ -2705,12 +2706,13 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div class="card">
       <h2 class="card__title">Invite</h2>
       <p class="invitecode" id="inviteCodeText"></p>
+      <p class="note" id="inviteLinkText"></p>
       <button class="btn-primary full" type="button" id="inviteCopy">Copy code</button>
       <button class="btn-secondary full" type="button" id="inviteShare">Share</button>
       <ol class="invitesteps">
-        <li>Copy this code.</li>
-        <li>Send it to your client.</li>
-        <li>They enter it under Join your trainer.</li>
+        <li>Copy or share this invite.</li>
+        <li>Send the link to your client.</li>
+        <li>They open it, or enter the code under Join your trainer.</li>
       </ol>
       <button type="button" class="btn-ghost" id="inviteDone">Done</button>
     </div>
@@ -3533,6 +3535,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
+<script src="invite-link.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -9246,10 +9249,26 @@ function makeId(){
   return Array.from(bytes, b => b.toString(16).padStart(2,"0")).join("");
 }
 function makeCode(){
+  if(window.InviteLink && InviteLink.makeInviteCode) return InviteLink.makeInviteCode();
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = new Uint8Array(6);
+  const bytes = new Uint8Array(8);
   crypto.getRandomValues(bytes);
   return Array.from(bytes, b => alphabet[b % alphabet.length]).join("");
+}
+function inviteJoinUrl(code){
+  if(window.InviteLink) return InviteLink.inviteJoinUrl(code, location.href);
+  const clean = normalizeCode(code);
+  return location.origin + location.pathname + (clean ? "?join="+encodeURIComponent(clean) : "");
+}
+function inviteShareMessage(code){
+  if(window.InviteLink) return InviteLink.inviteShareMessage(code, location.href);
+  const clean = normalizeCode(code);
+  return "Join me on Curly Gurl Fitness. Invite code: "+clean+"\n"+inviteJoinUrl(clean);
+}
+function inviteShareData(code){
+  if(window.InviteLink) return InviteLink.sharePayload(code, location.href);
+  const clean = normalizeCode(code);
+  return {title:"Curly Gurl Fitness invite "+clean, text:inviteShareMessage(clean), url:inviteJoinUrl(clean)};
 }
 function loadIdentity(){
   let session = readStore(sessionStorage, SESSION_KEY);
@@ -9625,7 +9644,9 @@ const Link = {
       } catch(e){
         last = e;
         if(e && e.code==="missing") return localPair();
-        if(String(e.code)!=="23505" && !/duplicate|unique/i.test(e.message||"")) throw e;
+        const dup = window.InviteLink ? InviteLink.isDuplicateError(e) : (String(e && e.code)==="23505" || /duplicate|unique/i.test(e && e.message || ""));
+        if(!dup) throw e;
+        if(normalizeCode(inviteCode)) return localPair();
       }
     }
     throw last || new Error("Could not create a client");
@@ -10793,17 +10814,7 @@ async function finishNewClient(name){
   const clean = String(name||"").trim().slice(0,40);
   if(!clean) throw new Error("Enter a client name");
   if(!signedInTrainer()) throw new Error("Sign in as a trainer to add a client.");
-  let code = "";
-  let last = null;
-  for(let i=0;i<5;i++){
-    try { code = await publishInvite(makeCode()); break; }
-    catch(e){
-      last = e;
-      const dup = e && (String(e.code)==="23505" || /duplicate|unique/i.test(e.message||""));
-      if(!dup) throw e;
-    }
-  }
-  if(!code) throw last || new Error("Could not save the invite");
+  const code = await mintInviteCode();
   const pair = await Link.createClient(clean, code);
   pair.inviteCode = code;
   const bus = demoLoad();
@@ -10832,6 +10843,7 @@ function paintInviteFocus(pair){
     return;
   }
   if($("inviteCodeText")) $("inviteCodeText").textContent = pair.inviteCode || "";
+  if($("inviteLinkText")) $("inviteLinkText").textContent = pair.inviteCode ? inviteJoinUrl(pair.inviteCode) : "";
   if($("clientFile")) $("clientFile").hidden = true;
   if($("clientFileTabs")) $("clientFileTabs").hidden = true;
   if($("cfPaneSummary")) $("cfPaneSummary").hidden = true;
@@ -11125,6 +11137,13 @@ function renderCoach(){
   if($("pairFile")) $("pairFile").hidden = !trainerHere();
   $("pairWeighForm").style.display = ID.role==="client" ? "" : "none";
   $("pairPhotoForm").style.display = ID.role==="client" ? "" : "none";
+  if(ID.role==="client" && !ID.activePairId && $("clCode") && !$("clCode").dataset.filled){
+    const pending = pendingInviteFor((currentAuth() && currentAuth().email) || "");
+    if(pending && !$("clCode").value.trim()){
+      $("clCode").value = pending;
+      $("clCode").dataset.filled = "1";
+    }
+  }
   if(ID.role==="client" && $("cwDate") && !$("cwDate").value) $("cwDate").value = todayStr();
   if(typeof refreshClientLogs==="function") refreshClientLogs();
 }
@@ -11301,15 +11320,27 @@ if($("inviteDone")) $("inviteDone").onclick = () => {
   if($("hdrTitle")) $("hdrTitle").textContent = ($("cfName") && $("cfName").textContent.trim()) || "Client";
   render();
 };
+function copyInviteMessage(code){
+  const clean = normalizeCode(code);
+  if(!clean){ toast("No invite code"); return; }
+  const text = inviteShareMessage(clean);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>toast("Copied"), ()=>toast(text));
+  } else toast(text);
+}
 if($("inviteCopy")) $("inviteCopy").onclick = () => {
-  const code = ($("inviteCodeText") && $("inviteCodeText").textContent) || "";
-  if(navigator.clipboard && code) navigator.clipboard.writeText(code).then(()=>toast("Copied")).catch(()=>toast(code));
-  else toast(code);
+  copyInviteMessage(($("inviteCodeText") && $("inviteCodeText").textContent) || "");
 };
 if($("inviteShare")) $("inviteShare").onclick = () => {
   const code = ($("inviteCodeText") && $("inviteCodeText").textContent) || "";
-  if(navigator.share) navigator.share({title:"Invite", text:code}).catch(()=>{});
-  else if($("inviteCopy")) $("inviteCopy").click();
+  if(!normalizeCode(code)){ toast("No invite code"); return; }
+  const payload = inviteShareData(code);
+  if(navigator.share){
+    navigator.share(payload).catch(err => {
+      if(err && err.name==="AbortError") return;
+      copyInviteMessage(code);
+    });
+  } else copyInviteMessage(code);
 };
 $("ovMenu").onclick = () => { if(signedInTrainer()) $("menuBtn").click(); };
 $("ovAdd").onclick = () => overviewAddClient();
@@ -11527,11 +11558,7 @@ $("cfNoteForm").onsubmit = (e) => {
   paintClientFile().catch(()=>{});
 };
 $("pairCopy").onclick = () => {
-  const code = ($("pairCode").textContent||"").trim();
-  if(!code) return;
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(code).then(()=>toast("Code copied"), ()=>toast("Code "+code));
-  } else toast("Code "+code);
+  copyInviteMessage(($("pairCode").textContent||"").trim());
 };
 $("cwSave").onclick = () => run(async ()=>{
   if(!ID.activePairId) throw new Error("Join your trainer first");
@@ -15132,16 +15159,13 @@ function enterAccount(account, remember){
   localStorage.removeItem(AWAY_KEY);
   sessionStorage.removeItem(RETURN_LOGIN_KEY);
   showApp();
+  const pending = account.role==="client" ? pendingInviteFor(account.email) : "";
   setRole(account.role);
-  if(account.role!=="trainer") go("today");
-  const invite = takePendingInvite(account.email);
-  if(account.role==="client" && invite){
-    run(async () => {
-      await finishJoin(invite);
-      if(currentTab==="coach") render();
-      toast("Joined your trainer");
-    });
-  }
+  if(pending){
+    if($("clCode")) $("clCode").value = pending;
+    go("coach");
+    run(() => applyPendingInvite(account));
+  } else if(account.role!=="trainer") go("today");
   pullPrivateLog().catch(()=>{});
   pullAccountPlan().catch(()=>{});
 }
@@ -15248,12 +15272,44 @@ const AUTH_PROJECT_URL = "https://igqxmqirscpurssbuacu.supabase.co";
 const AUTH_PUBLISHABLE_KEY = "sb_publishable_BF_Sqfkxz78CNzAZCHOQcw_jPp5tb5z";
 const PENDING_INVITE_KEY = "curlyGirlFitness.pendingInvite.v1";
 let authSb = null;
-function takePendingInvite(email){
+function readPendingInvite(){
   let raw = null;
-  try { raw = JSON.parse(sessionStorage.getItem(PENDING_INVITE_KEY)||"null"); } catch(e){ raw = null; }
-  sessionStorage.removeItem(PENDING_INVITE_KEY);
-  if(!raw || raw.email!==email || !raw.code) return "";
-  return String(raw.code);
+  try { raw = JSON.parse(localStorage.getItem(PENDING_INVITE_KEY) || "null"); } catch(e){ raw = null; }
+  if(!raw){
+    try { raw = JSON.parse(sessionStorage.getItem(PENDING_INVITE_KEY) || "null"); } catch(e){ raw = null; }
+  }
+  if(!raw || typeof raw!=="object") return null;
+  const code = window.InviteLink ? InviteLink.pendingFor(raw, "", Date.now()) : normalizeCode(raw.code);
+  if(!code || code.length<4){
+    if(raw.at && window.InviteLink && !InviteLink.pendingFor(raw, "", Date.now())) clearPendingInvite();
+    return null;
+  }
+  return {code:code, email:String(raw.email||"").trim().toLowerCase(), at:Number(raw.at)||0};
+}
+function writePendingInvite(code, email){
+  const clean = normalizeCode(code);
+  if(clean.length<4) return;
+  const row = {code:clean, at:Date.now()};
+  const mail = String(email||"").trim().toLowerCase();
+  if(mail) row.email = mail;
+  const json = JSON.stringify(row);
+  try { localStorage.setItem(PENDING_INVITE_KEY, json); } catch(e){}
+  try { sessionStorage.setItem(PENDING_INVITE_KEY, json); } catch(e){}
+}
+function clearPendingInvite(){
+  try { localStorage.removeItem(PENDING_INVITE_KEY); } catch(e){}
+  try { sessionStorage.removeItem(PENDING_INVITE_KEY); } catch(e){}
+}
+function pendingInviteFor(email){
+  const raw = readPendingInvite();
+  if(!raw) return "";
+  if(window.InviteLink) return InviteLink.pendingFor({code:raw.code, email:raw.email, at:raw.at}, email, Date.now());
+  const want = String(email||"").trim().toLowerCase();
+  if(raw.email && want && raw.email!==want) return "";
+  return raw.code;
+}
+function takePendingInvite(email){
+  return pendingInviteFor(email);
 }
 function emailJustConfirmed(){
   const h = new URLSearchParams(String(location.hash||"").replace(/^#/,""));
@@ -15277,7 +15333,8 @@ async function authClient(){
 }
 async function authSignUp(name, email, password, role){
   const client = await authClient();
-  const redirect = location.origin + location.pathname;
+  const pending = readPendingInvite();
+  const redirect = pending && pending.code ? inviteJoinUrl(pending.code) : (location.origin + location.pathname);
   const { data, error } = await client.auth.signUp({
     email: email,
     password: password,
@@ -15462,6 +15519,63 @@ async function publishInvite(code){
   if(stored!==clean) throw new Error(stored ? "The saved invite code did not match the one on screen." : "The invite was not saved.");
   return stored;
 }
+async function mintInviteCode(){
+  try {
+    const minted = await sbAuth("rpc/cgf_create_invite", { method: "POST", body: {} });
+    const clean = normalizeCode(typeof minted==="string" ? minted : "");
+    if(clean.length>=4) return clean;
+    throw new Error("The invite was not saved.");
+  } catch(e){
+    const missing = window.InviteLink ? InviteLink.isMissingRpc(e) : (e && (e.code==="missing" || e.code==="PGRST202"));
+    if(!missing) throw e;
+  }
+  const seen = new Set();
+  try {
+    const rows = await sbAuth("invites?select=code");
+    (Array.isArray(rows) ? rows : []).forEach(row => seen.add(normalizeCode(row && row.code)));
+  } catch(e){}
+  try {
+    demoLoad().pairs.forEach(pair => { if(pair && pair.inviteCode) seen.add(normalizeCode(pair.inviteCode)); });
+  } catch(e){}
+  let last = null;
+  for(let i=0;i<8;i++){
+    const code = window.InviteLink ? InviteLink.freshInviteCode(seen) : makeCode();
+    if(!code || seen.has(code)) continue;
+    seen.add(code);
+    try { return await publishInvite(code); }
+    catch(e){
+      last = e;
+      const dup = window.InviteLink ? InviteLink.isDuplicateError(e) : (String(e && e.code)==="23505" || /duplicate|unique/i.test(e && e.message || ""));
+      if(!dup) throw e;
+    }
+  }
+  throw last || new Error("Could not save the invite");
+}
+async function applyPendingInvite(account){
+  if(!account || account.role!=="client") return;
+  const invite = pendingInviteFor(account.email);
+  if(!invite) return;
+  if($("clCode")){
+    $("clCode").value = invite;
+    $("clCode").dataset.filled = "1";
+  }
+  go("coach");
+  try {
+    if(authKeyReady()) await finishJoin(invite);
+    else {
+      const pair = await Link.joinWithCode(invite);
+      ID.activePairId = pair.id;
+      persistIdentity();
+    }
+    clearPendingInvite();
+    render();
+    toast("Joined your trainer");
+  } catch(e){
+    if($("clCode")) $("clCode").value = invite;
+    go("coach");
+    toast(e && e.message ? e.message : "Could not use that invite code");
+  }
+}
 async function joinTrainerCloud(code){
   const clean = normalizeCode(code);
   if(clean.length<4) throw new Error("Enter the invite code");
@@ -15601,23 +15715,16 @@ async function signUpAccount(name, email, password, role, invite){
   if(password.length<6) throw new Error("Use at least 6 characters");
   if(role!=="trainer" && role!=="client") throw new Error("Choose trainer or client");
   if(loadAccounts().some(a => a.email===email && a.role===role)) throw new Error("That email already has a "+role+" account.");
+  if(role==="client"){
+    const chosen = normalizeCode(invite) || pendingInviteFor(email);
+    if(chosen) writePendingInvite(chosen, email);
+  }
   if(!authKeyReady()){
     const hash = await passHash(password);
     const account = {id:makeId(), name:name, email:email, passHash:hash, role:role, createdAt:Date.now()};
     rememberAccount(account);
     recordSignup(account);
     enterAccount(account);
-    if(role==="client" && invite){
-      try {
-        const pair = await Link.joinWithCode(invite);
-        ID.activePairId = pair.id;
-        persistIdentity();
-        if(currentTab==="coach") render();
-        toast("Joined your trainer");
-      } catch(e){
-        toast(e && e.message ? e.message : "Could not use that invite code");
-      }
-    }
     return;
   }
   const created = await authSignUp(name, email, password, role);
@@ -15626,9 +15733,6 @@ async function signUpAccount(name, email, password, role, invite){
   const account = {id:created.id||makeId(), name:name, email:email, passHash:hash, role:role, createdAt:Date.now()};
   rememberAccount(account);
   recordSignup(account);
-  if(role==="client" && invite){
-    try { sessionStorage.setItem(PENDING_INVITE_KEY, JSON.stringify({email:email, code:normalizeCode(invite)})); } catch(e){}
-  }
   enterAccount(account);
 }
 async function logInAccount(email, password, remember, side){
@@ -15741,6 +15845,10 @@ function paintSignupRole(){
     btn.setAttribute("aria-checked", on ? "true" : "false");
   });
   $("signupCodeWrap").hidden = signupRole!=="client";
+  if(signupRole==="client" && $("signupCode") && !$("signupCode").value.trim()){
+    const pending = pendingInviteFor("");
+    if(pending) $("signupCode").value = pending;
+  }
   if($("signupEmailHelp")) $("signupEmailHelp").hidden = signupRole!=="client";
 }
 function paintLoginRole(){
@@ -16082,8 +16190,23 @@ if(!clientPhone){
   persistIdentity();
 }
 const linkNote = $("clientLinkNote");
-if(linkNote) linkNote.textContent = "Add a client and copy the invite code. They sign in on their own phone, open Join your trainer, and enter that code.";
+if(linkNote) linkNote.textContent = "Add a client, then share the invite. The link opens this app and joins them after they sign up. They can also enter the code under Join your trainer.";
 applyClientLock();
+function captureInviteFromUrl(){
+  if(!window.InviteLink) return "";
+  const code = InviteLink.inviteCodeFromSearch(location.search);
+  if(!code) return "";
+  writePendingInvite(code);
+  if($("signupCode")) $("signupCode").value = code;
+  if($("clCode")){
+    $("clCode").value = code;
+    $("clCode").dataset.filled = "1";
+  }
+  signupRole = "client";
+  loginRole = "client";
+  return code;
+}
+const linkedInvite = captureInviteFromUrl();
 document.addEventListener("visibilitychange", () => {
   if(document.hidden) markAway();
   else onReturn();
@@ -16092,7 +16215,21 @@ window.addEventListener("pagehide", markAway);
 window.addEventListener("pageshow", e => { if(e.persisted) onReturn(); });
 if(sessionStorage.getItem(RETURN_LOGIN_KEY)==="1") sessionStorage.removeItem(RETURN_LOGIN_KEY);
 restoreRememberedSession().then(ok => {
-  if(!ok) showWelcome("home");
+  if(!ok){
+    if(linkedInvite){
+      signupRole = "client";
+      loginRole = "client";
+      showWelcome("signup");
+      if($("signupCode")) $("signupCode").value = linkedInvite;
+    } else showWelcome("home");
+  } else if(linkedInvite){
+    const auth = currentAuth();
+    const role = (auth && auth.role) || ID.role;
+    if(role==="client" && auth){
+      const account = accountForAuth(auth) || {email:auth.email, id:auth.id, role:"client"};
+      run(() => applyPendingInvite(account));
+    } else if(role==="trainer") clearPendingInvite();
+  }
   resumeWearableOAuth();
 });
 const PLAN_CHAT_EXAMPLE = "Friday Push\nBench press 3x8\nPlank 2x30 sec\nMeals\nBreakfast: eggs\nLunch: chicken and rice\nDinner: fish and vegetables";

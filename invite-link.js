@@ -1,0 +1,137 @@
+/* Invite links and invite codes.
+   Pure helpers for the trainer Share/Copy message and the client ?join=CODE link.
+   This file does not read meals, workouts, or the starter week. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.InviteLink = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var CODE_LENGTH = 8;
+  var PENDING_MS = 14 * 24 * 60 * 60 * 1000;
+  var APP_HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
+
+  function normalizeInviteCode(raw) {
+    return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+
+  function inviteCodeFromSearch(search) {
+    var q = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+    var raw = q.get("join");
+    if (raw == null) return "";
+    var code = normalizeInviteCode(raw);
+    return code.length >= 4 ? code : "";
+  }
+
+  function appRootUrl(pageUrl) {
+    var url = new URL(pageUrl || APP_HOME, APP_HOME);
+    url.hash = "";
+    url.search = "";
+    if (/\.html?$/i.test(url.pathname)) url.pathname = url.pathname.replace(/[^/]+$/, "");
+    if (!url.pathname.endsWith("/")) url.pathname += "/";
+    return url.toString();
+  }
+
+  function inviteJoinUrl(code, pageUrl) {
+    var clean = normalizeInviteCode(code);
+    var url = new URL(appRootUrl(pageUrl));
+    if (clean) url.searchParams.set("join", clean);
+    return url.toString();
+  }
+
+  function inviteShareMessage(code, pageUrl) {
+    var clean = normalizeInviteCode(code);
+    var link = inviteJoinUrl(clean, pageUrl);
+    return "Join me on Curly Gurl Fitness. Invite code: " + clean + "\n" + link;
+  }
+
+  function sharePayload(code, pageUrl) {
+    var clean = normalizeInviteCode(code);
+    return {
+      title: "Curly Gurl Fitness invite " + clean,
+      text: inviteShareMessage(clean, pageUrl),
+      url: inviteJoinUrl(clean, pageUrl)
+    };
+  }
+
+  function randomBytes(n) {
+    var out = new Uint8Array(n);
+    var cryptoObj = typeof crypto !== "undefined" && crypto.getRandomValues ? crypto : null;
+    if (cryptoObj) cryptoObj.getRandomValues(out);
+    else {
+      var i;
+      for (i = 0; i < n; i++) out[i] = Math.floor(Math.random() * 256);
+    }
+    return out;
+  }
+
+  function makeInviteCode(bytes) {
+    var raw = bytes && bytes.length >= CODE_LENGTH ? bytes : randomBytes(CODE_LENGTH);
+    var out = "";
+    var i;
+    for (i = 0; i < CODE_LENGTH; i++) out += ALPHABET[raw[i] % ALPHABET.length];
+    return out;
+  }
+
+  function freshInviteCode(used) {
+    var blocked = {};
+    var list = [];
+    if (used && typeof used.forEach === "function") used.forEach(function (code) { list.push(code); });
+    else if (Array.isArray(used)) list = used;
+    else if (used && typeof used === "object") list = Object.keys(used);
+    var n;
+    for (n = 0; n < list.length; n++) blocked[normalizeInviteCode(list[n])] = 1;
+    var i;
+    var code = "";
+    for (i = 0; i < 24; i++) {
+      code = makeInviteCode();
+      if (!blocked[code]) return code;
+    }
+    return code;
+  }
+
+  function isDuplicateError(err) {
+    if (!err) return false;
+    if (String(err.code) === "23505") return true;
+    return /duplicate|unique/i.test(String(err.message || ""));
+  }
+
+  function isMissingRpc(err) {
+    if (!err) return false;
+    if (err.code === "missing" || err.code === "PGRST202") return true;
+    return /could not find the function|schema cache|PGRST202/i.test(String(err.message || ""));
+  }
+
+  function pendingFor(stored, email, now) {
+    if (!stored || typeof stored !== "object") return "";
+    var code = normalizeInviteCode(stored.code);
+    if (code.length < 4) return "";
+    var at = Number(stored.at);
+    var clock = Number(now) || Date.now();
+    if (at && clock - at > PENDING_MS) return "";
+    var bound = String(stored.email || "").trim().toLowerCase();
+    var want = String(email || "").trim().toLowerCase();
+    if (bound && want && bound !== want) return "";
+    return code;
+  }
+
+  return {
+    ALPHABET: ALPHABET,
+    CODE_LENGTH: CODE_LENGTH,
+    PENDING_MS: PENDING_MS,
+    APP_HOME: APP_HOME,
+    normalizeInviteCode: normalizeInviteCode,
+    inviteCodeFromSearch: inviteCodeFromSearch,
+    appRootUrl: appRootUrl,
+    inviteJoinUrl: inviteJoinUrl,
+    inviteShareMessage: inviteShareMessage,
+    sharePayload: sharePayload,
+    makeInviteCode: makeInviteCode,
+    freshInviteCode: freshInviteCode,
+    isDuplicateError: isDuplicateError,
+    isMissingRpc: isMissingRpc,
+    pendingFor: pendingFor
+  };
+});
