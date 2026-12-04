@@ -4346,9 +4346,11 @@ function tabGroup(tab){
 }
 function signedInTrainer(){
   const auth = currentAuth();
-  if(!auth || !auth.email) return false;
+  if(!auth || !auth.email || ID.role!=="trainer") return false;
+  const picked = signInSide(auth);
+  if(picked) return picked==="trainer";
   const account = accountForAuth(auth);
-  return !!(account && account.role==="trainer" && ID.role==="trainer");
+  return !!(account && account.role==="trainer");
 }
 function clientView(){ return ID.role==="client"; }
 function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="workout" || tab==="events" || tab==="calendar" || tab==="checkin" || tab==="photos" || tab==="coach" || tab==="sessions" || tab==="videos" || tab==="you" || tab==="settings" || tab==="weight" || tab==="bmi" || tab==="library" || tab==="notifications"; }
@@ -5790,8 +5792,7 @@ function chooseMenuRole(role){
     paintLoginRole();
     return;
   }
-  const account = accountForAuth(currentAuth());
-  const locked = account && (account.role==="trainer" || account.role==="client") ? account.role : "";
+  const locked = lockedAccountSide(currentAuth());
   if(locked && locked!==role){
     toast(locked==="client"
       ? "This sign-in is a client account. Sign up as a trainer to use that side."
@@ -11120,8 +11121,7 @@ function fillConnectionSettings(){
 }
 function setRole(role){
   if(role!=="trainer" && role!=="client" && role!=="solo") return;
-  const account = accountForAuth(currentAuth());
-  const locked = account && (account.role==="trainer" || account.role==="client") ? account.role : "";
+  const locked = lockedAccountSide(currentAuth());
   if(locked && role!=="solo" && role!==locked){
     toast(locked==="client"
       ? "This sign-in is a client account. Sign up as a trainer to use that side."
@@ -14861,14 +14861,15 @@ async function restoreRememberedSession(){
   }
   localStorage.removeItem(AWAY_KEY);
   const account = accountForAuth(auth);
-  if(account && (account.role==="trainer" || account.role==="client" || account.role==="solo")){
-    ID.role = account.role;
+  const side = signInSide(auth) || (account ? signInSide(account) : "");
+  if(side){
+    ID.role = side;
     persistIdentity();
   }
   showApp();
   const tab = (location.hash||"").replace("#","");
   let next = TITLES[tab] ? tab : "today";
-  if(account && account.role==="trainer" && (!tab || tab==="today" || tab==="overview" || !TITLES[tab])) next = "overview";
+  if(side==="trainer" && (!tab || tab==="today" || tab==="overview" || !TITLES[tab])) next = "overview";
   go(next);
   pullAccountPlan().catch(()=>{});
   return true;
@@ -15090,16 +15091,33 @@ function isClientPhone(){
 function logOut(){
   endSession(false, "Logged out");
 }
+function signInSide(auth){
+  if(!auth) return "";
+  return auth.role==="trainer" || auth.role==="client" || auth.role==="solo" ? auth.role : "";
+}
+function lockedAccountSide(auth){
+  const picked = auth && (auth.role==="trainer" || auth.role==="client") ? auth.role : "";
+  if(picked) return picked;
+  const account = accountForAuth(auth);
+  return account && (account.role==="trainer" || account.role==="client") ? account.role : "";
+}
 function accountForAuth(auth){
   if(!auth || !auth.email) return null;
   const accounts = loadAccounts();
+  const side = signInSide(auth);
+  if(side){
+    if(auth.id){
+      const exact = accounts.find(a => a.id===auth.id && a.role===side);
+      if(exact) return exact;
+    }
+    const bySide = accounts.find(a => a.email===auth.email && a.role===side);
+    if(bySide) return bySide;
+    const holder = (auth.id && accounts.find(a => a.id===auth.id)) || accounts.find(a => a.email===auth.email);
+    if(holder && holder.role!==side) return Object.assign({}, holder, {role:side});
+  }
   if(auth.id){
     const byId = accounts.find(a => a.id===auth.id);
     if(byId) return byId;
-  }
-  if(auth.role==="trainer" || auth.role==="client" || auth.role==="solo"){
-    const bySide = accounts.find(a => a.email===auth.email && a.role===auth.role);
-    if(bySide) return bySide;
   }
   const same = accounts.filter(a => a.email===auth.email);
   return same.length===1 ? same[0] : null;
@@ -15149,7 +15167,11 @@ function accountsHtml(){
   return '<div class="card">'+note+'<ul class="list">'+items+'</ul></div>';
 }
 function rememberAccount(account){
-  const accounts = loadAccounts().filter(a => !(a.email===account.email && a.role===account.role));
+  const accounts = loadAccounts().filter(a => {
+    if(a.email===account.email && a.role===account.role) return false;
+    if(account.id && a.id===account.id) return false;
+    return true;
+  });
   accounts.push(account);
   saveAccounts(accounts);
 }
@@ -15551,7 +15573,6 @@ async function logInAccount(email, password, remember, side){
   if(authKeyReady()){
     try {
       const signed = await authSignIn(email, password);
-      if(signed.role && signed.role!==side) throw new Error(otherMessage(signed.role));
       try { await ensureOwnProfile(); } catch(e){}
       const account = {
         id: signed.id || makeId(),
