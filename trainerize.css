@@ -43,7 +43,8 @@ body.app-on.tz-home #tabPlus,
 body.app-on.tz-workouts #todayPick,
 body.app-on.tz-meals #todayPick,
 body.app-on.tz-meals #mealDiaryNav,
-body.app-on.tz-meals #mModeNote{display:none !important}
+body.app-on.tz-meals #mModeNote,
+body.app-on.tz-calendar #todayPick{display:none !important}
 body.app-on .toast{bottom:calc(168px + var(--safe-b)) !important;z-index:40}
 body.app-on #subbar:not([hidden]){background:#fff;border:1px solid var(--tz-line)}
 body.app-on #subbar button.sel{color:#6E5F96 !important}
@@ -76,6 +77,8 @@ body.app-on .tabpill button.sel::before{
   content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
   width:22px;height:3px;border-radius:0 0 3px 3px;background:#8A7BB0;
 }
+body.app-on #tabPlus[hidden],
+body.app-on .tabplus[hidden]{display:none !important}
 body.app-on #tabPlus,
 body.app-on .tabplus{
   position:fixed !important;
@@ -144,16 +147,16 @@ body.app-on .setupcard{
 }
 
 /* Home */
-.tz-hello{text-align:center;padding:6px 8px 0}
-.tz-lets{margin:0;color:rgba(11,11,57,.62);font:500 16px/22px var(--font)}
-.tz-hello h2{margin:0;color:#0B0B39;font:800 34px/40px var(--font);letter-spacing:-.03em}
-.tz-date{margin:18px 2px 8px;font:700 16px/22px var(--font);color:#0B0B39}
+.tz-hello{text-align:center;padding:8px 12px 0}
+.tz-lets{margin:0;color:rgba(11,11,57,.55);font:500 18px/24px var(--font)}
+.tz-hello h2{margin:0;color:#0B0B39;font:800 40px/44px var(--font);letter-spacing:-.035em}
+.tz-date{margin:8px 0 14px;text-align:center;font:500 16px/22px var(--font);color:rgba(11,11,57,.55)}
 body.app-on .tz-days{
   display:flex;gap:6px;overflow:hidden;justify-content:space-between;
-  padding:2px 0 16px;margin:0;
+  padding:2px 0 18px;margin:0;
 }
 body.app-on .tz-days button{
-  flex:1 1 0;width:auto;min-width:0;height:68px;min-height:68px;
+  flex:1 1 0;width:auto;min-width:0;height:72px;min-height:72px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   padding:8px 0 6px !important;margin:0;
   background:#fff !important;color:#0B0B39 !important;
@@ -176,22 +179,25 @@ body.app-on .tz-days button.sel .dot{background:#8A7BB0}
   box-shadow:0 1px 2px rgba(28,28,30,.04),0 8px 24px rgba(28,28,30,.04);
   padding:14px 14px;margin:0 0 12px;color:#0B0B39;
 }
-button.tz-act{
-  width:100%;display:flex;align-items:center;gap:12px;text-align:left;
-  background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;
-  box-shadow:0 1px 2px rgba(28,28,30,.04),0 8px 24px rgba(28,28,30,.04);
-  padding:14px !important;min-height:72px;margin:0 0 12px;color:#0B0B39 !important;
+button.tz-act,.tz-actlike{
+  width:100%;display:flex;align-items:center;gap:14px;text-align:left;
+  background:#fff !important;border:0 !important;border-radius:22px !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 10px 24px rgba(11,11,57,.06);
+  padding:16px 14px !important;min-height:84px;margin:0 0 12px;color:#0B0B39 !important;
 }
+.tz-actlike{align-items:flex-start}
 .tz-ico{
-  width:36px;height:36px;border-radius:12px;background:#F6F7F9;color:#0B0B39;
+  width:28px;height:28px;border-radius:0;background:transparent;color:#0B0B39;
   display:grid;place-items:center;flex:none;
 }
 .tz-ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tz-actmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.tz-actmain b,.tz-cutmain b{font:700 16px/20px var(--font);color:#0B0B39}
-.tz-actmain small{color:rgba(11,11,57,.62);font:500 13px/18px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tz-actmain{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
+.tz-actmain b,.tz-cutmain b{font:700 17px/22px var(--font);color:#0B0B39}
+.tz-actmain small{color:rgba(11,11,57,.55);font:500 13px/18px var(--font);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tz-act .chev,.tz-actlike .chev{margin-left:auto;align-self:center}
 .tz-pill{
-  flex:none;background:#E6E2F0;color:#8A7BB0;border-radius:8px;
+  display:inline-flex;margin-top:8px;flex:none;background:#E6E2F0;color:#6E5F96;border-radius:8px;
   font:700 11px/16px var(--font);padding:3px 8px;
 }
 .tz-pill-pink{background:#FDE7EE;color:#C43B62}
@@ -262,7 +268,7 @@ body.app-on .tz-daytab{
 }
 body.app-on .tz-daytab b{display:block;font:800 12px/16px var(--font);letter-spacing:.04em}
 body.app-on .tz-daytab span{display:block;font:600 11px/14px var(--font)}
-body.app-on .tz-daytab.sel{color:#0B0B39 !important;border-bottom-color:#0B0B39 !important}
+body.app-on .tz-daytab.sel{color:#6E5F96 !important;border-bottom-color:#8A7BB0 !important}
 body.app-on.tz-meals #mealPlanSection > .card{
   background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;
 }
@@ -345,3 +351,95 @@ body.app-on #page-calendar .calnav b{font:800 18px/24px var(--font)}
 body.app-on .calitem,body.app-on .checkrow{
   background:#fff;border:1px solid #F0F1F4;border-radius:14px;padding:12px;margin:0 0 8px;
 }
+
+/* Header: profile left, bell right. No menu on the client home. */
+body.app-on:not(.trainer-bar) #menuBtn{display:none !important}
+body.app-on #profileBtn{
+  width:36px !important;height:36px !important;min-height:36px !important;
+  border:1.5px solid #0B0B39 !important;border-radius:50% !important;overflow:hidden;
+  display:inline-grid !important;place-items:center;
+}
+body.app-on #profilePic{
+  width:36px !important;height:36px !important;object-fit:cover !important;object-position:center 60% !important;border-radius:50%;
+}
+body.app-on #profileFallback{width:36px;height:36px;display:grid;place-items:center;color:#0B0B39}
+body.app-on #profileFallback svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.app-on.tz-home header{border-bottom:0 !important}
+.tz-nutrition{padding:6px 4px 8px !important;border-radius:22px !important;box-shadow:0 1px 2px rgba(11,11,57,.04),0 10px 24px rgba(11,11,57,.06);margin:0 0 12px}
+.tz-act-flat{box-shadow:none !important;margin:0 !important;min-height:64px !important;background:transparent !important;width:100%}
+.tz-nutrition .tz-rings{display:flex;align-items:center;gap:4px;padding:0 8px 10px 12px}
+.tz-ringcell b{font:700 13px/16px var(--font);color:#0B0B39}
+.tz-ringplus{
+  width:46px;height:46px;border-radius:50%;border:0;flex:none;align-self:center;
+  background:#796C9B;color:#fff;font:400 30px/1 var(--font);padding:0;
+}
+body.app-on .tz-ex .ex-thumb{width:52px;height:52px;border-radius:12px}
+body.app-on #page-today .sechead{margin-top:22px}
+body.app-on #calActivity{margin:0 0 8px}
+body.app-on #calActivity .tz-act{width:100%}
+
+/* Workouts: program, detail, set log, finish. Purple, not gold. */
+.tz-prog-title{margin:4px 0 2px;font:800 28px/34px var(--font);color:#0B0B39}
+.tz-prog-sub{margin:0 0 12px;color:rgba(11,11,57,.55);font:600 14px/20px var(--font)}
+.tz-prow{
+  width:100%;display:flex;align-items:center;gap:12px;text-align:left;
+  background:#fff !important;border:0 !important;border-radius:16px !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 8px 20px rgba(11,11,57,.05);
+  padding:10px !important;margin:0 0 10px;color:#0B0B39 !important;min-height:84px;
+}
+.tz-prow b{display:block;font:700 16px/20px var(--font)}
+.tz-prow small{display:block;color:rgba(11,11,57,.55);font:500 13px/18px var(--font);margin-top:2px}
+.tz-wophoto{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none;background:#E6E2F0}
+.tz-move .tz-wophoto{width:64px;height:64px}
+.tz-wotop{display:flex;align-items:center;gap:8px;min-height:48px;margin:0 0 8px}
+.tz-wotop b,.tz-wotitle{flex:1;text-align:center;margin:0;font:800 20px/26px var(--font);color:#0B0B39}
+.tz-wospacer{width:44px;flex:none}
+.tz-textbtn{background:transparent !important;border:0 !important;color:#6E5F96 !important;font:700 15px/20px var(--font) !important;min-height:44px;padding:0 4px !important}
+body.app-on:not(.trainer-bar) #woLegacyHead,
+body.trainer-bar .tz-wotop,
+body.app-on:not(.trainer-bar) #woBanner{display:none !important}
+body.app-on:not(.trainer-bar) #planCard{display:flex;flex-direction:column;background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important}
+body.app-on:not(.trainer-bar) #woMeta{order:1;margin:0 0 8px;font:600 14px/20px var(--font);color:rgba(11,11,57,.62)}
+body.app-on:not(.trainer-bar) #woEquip{order:2}
+body.app-on:not(.trainer-bar) #woList{order:3}
+body.app-on:not(.trainer-bar) #woStartBtn{order:4;margin-top:16px}
+body.app-on:not(.trainer-bar) #planCard .toolbar{order:5}
+body.app-on:not(.trainer-bar) #woNotesWrap{order:6}
+body.app-on:not(.trainer-bar) #woDoneBtn{order:7}
+body.app-on:not(.trainer-bar) #woRestBtn{order:8}
+.tz-equiplabel{margin:8px 0 6px;font:700 13px/18px var(--font);color:rgba(11,11,57,.55)}
+.tz-equips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tz-equip{
+  min-width:72px;min-height:64px;padding:8px;border-radius:14px;background:#F6F7F9;color:#0B0B39;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.tz-equip svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tz-equip small{font:600 11px/14px var(--font)}
+.tz-move{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F0F1F4}
+.tz-move b{display:block;font:700 16px/20px var(--font);color:#0B0B39}
+.tz-move small{display:block;color:rgba(11,11,57,.55);font:500 13px/18px var(--font);margin-top:2px}
+.tz-setblock{background:#fff;border-radius:18px;padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(11,11,57,.04)}
+.tz-weight{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font:600 13px/18px var(--font);color:rgba(11,11,57,.62)}
+.tz-weight input{width:96px !important;min-height:40px !important;text-align:center}
+.tz-sethead,.tz-setrow{display:grid;grid-template-columns:48px 1fr 88px;gap:8px;align-items:center}
+.tz-sethead{color:rgba(11,11,57,.55);font:700 12px/16px var(--font);padding:4px 0}
+.tz-setrow{min-height:44px;border-top:1px solid #F3F4F6}
+.tz-setrow input{min-height:40px !important;text-align:center}
+.tz-addset{background:transparent !important;border:0 !important;color:#6E5F96 !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
+.tz-finish{text-align:center;padding:24px 8px 12px}
+.tz-finish p{margin:0 0 18px;font:700 22px/28px var(--font);color:#0B0B39}
+.tz-gauge{width:220px;height:120px;margin:0 auto 8px;border-radius:220px 220px 0 0;background:conic-gradient(from 270deg at 50% 100%, #E6E2F0 0 40%, #8A7BB0 40% 70%, #796C9B 70% 100%);position:relative;overflow:hidden}
+.tz-gauge::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:102px;border-radius:200px 200px 0 0;background:#fff}
+.tz-gauge span{position:absolute;left:50%;bottom:8px;width:14px;height:14px;border-radius:50%;background:#6E5F96;z-index:1;transform:translateX(-50%)}
+.tz-gauge[data-feel="easy"] span{transform:translate(-78px,-8px)}
+.tz-gauge[data-feel="medium"] span{transform:translate(-7px,-70px)}
+.tz-gauge[data-feel="hard"] span{transform:translate(64px,-8px)}
+.tz-feels{display:flex;justify-content:center;gap:8px;margin:12px 0 20px}
+.tz-feels button{min-height:40px;border-radius:999px !important;background:#fff !important;border:1px solid #E6E8EC !important;color:#0B0B39 !important}
+.tz-feels button.sel{background:#E6E2F0 !important;border-color:#8A7BB0 !important;color:#6E5F96 !important}
+#woFinishDone{min-width:200px;border-radius:999px !important}
+button.tz-mealempty{
+  display:block;width:100%;padding:0 !important;overflow:hidden;text-align:left;
+  background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;margin:0 0 14px;
+}
+button.tz-mealempty img{width:100%;height:180px;object-fit:cover;display:block}
