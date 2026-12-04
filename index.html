@@ -3146,6 +3146,8 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <p class="menulabel">Trainer</p>
     <button type="button" class="navitem" data-tab="overview"><span class="grow">Overview</span></button>
     <button type="button" class="navitem" data-tab="coach"><span class="grow">Messages</span></button>
+    <button type="button" class="navitem" id="menuGroups"><span class="grow">Groups</span></button>
+    <button type="button" class="navitem" id="menuChallenges"><span class="grow">Challenges</span></button>
     <button type="button" class="navitem" data-tab="clients"><span class="grow">Clients</span></button>
     <button type="button" class="navitem" data-tab="workout"><span class="grow">Training program</span></button>
     <button type="button" class="navitem" data-tab="meals"><span class="grow">Meal plan</span></button>
@@ -4353,6 +4355,7 @@ function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="work
 function sessionsVisible(){ return trainerHere() || clientView(); }
 function go(tab){
   if(!TITLES[tab]) tab="today";
+  if(signedInTrainer() && tab==="today") tab="overview";
   if((tab==="overview" || tab==="clients" || tab==="librarynote") && !signedInTrainer()) tab="today";
   if(tab==="sessions" && !sessionsVisible()) tab="today";
   if(tab==="ask" && !signedInTrainer()) tab="today";
@@ -4421,7 +4424,6 @@ function syncMenu(){
   document.querySelectorAll("#navMenu [data-tab]").forEach(b=>{
     const lib = b.dataset.lib;
     let on = b.dataset.tab===currentTab;
-    if(b.dataset.tab==="clients" && currentTab==="overview") on = true;
     if(b.dataset.tab==="workout" && signedInTrainer() && woView==="home") on = false;
     if(lib) on = currentTab==="library" && (lib==="home" ? libSection==="home" : lib===libSection);
     b.classList.toggle("active", on);
@@ -4591,6 +4593,8 @@ $("cfPaneOther").addEventListener("click", (e)=>{
   if(dest==="photos" || dest==="checkin") go(dest);
 });
 $("cgOverview").onclick = () => { if(signedInTrainer()) go("overview"); };
+if($("menuGroups")) $("menuGroups").onclick = () => { closeMenu(); go("clients"); };
+if($("menuChallenges")) $("menuChallenges").onclick = () => { closeMenu(); go("overview"); };
 $("menuWeekPlan").onclick = () => {
   editorDraft = null;
   woView = "home";
@@ -10659,9 +10663,9 @@ function clientGroupHtml(id, pairs){
       extra = '<p>Coaching clients get workouts, habits, and nutrition coaching.</p><div class="cgfilters"><b>Filters</b><button type="button" id="cgClear">Clear all</button></div><p class="cglabel">By trainer</p>'+chip+'<button type="button" class="btn-ghost" id="cgAddFilter">Add filter</button>'+more;
     }
     const list = people.length
-      ? people.map(p=>{
-          const line = clientProgramLine(p);
-          return '<div class="tz-client"><button type="button" class="cgclient" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><small>'+esc(line)+'</small></button><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
+      ? '<div class="tz-ctable"><span>Name</span><span>Program</span><span>Phase</span></div>'+people.map(p=>{
+          const parts = clientProgramParts(p);
+          return '<div class="tz-client"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
         }).join("")
       : '<p class="cgempty">No clients here yet.<button type="button" class="primary emptyact" data-cgadd>Add a client</button></p>';
     panel = '<div class="cgpanel">'+extra+list+'</div>';
@@ -10688,15 +10692,19 @@ async function paintClientGroups(){
   if(CLIENT_GROUP_ORDER.indexOf(clientGroupId)<0) clientGroupId = "coaching";
   box.innerHTML = CLIENT_GROUP_ORDER.map(id=>clientGroupHtml(id, pairs)).join("");
 }
-function clientProgramLine(pair){
+function clientProgramParts(pair){
   const log = pair && pair._log;
   const program = log && log.program && typeof log.program==="object" ? log.program : null;
   const name = program ? String(program.name||"").trim() : "";
   const phase = program && program.phase && typeof program.phase==="object" ? String(program.phase.name||"").trim() : "";
-  if(name && phase) return name+" · "+phase;
-  if(name) return name;
-  if(phase) return phase;
-  return "No program yet";
+  return {program: name || "—", phase: phase || "—"};
+}
+function clientProgramLine(pair){
+  const parts = clientProgramParts(pair);
+  if(parts.program==="—" && parts.phase==="—") return "No program yet";
+  if(parts.phase==="—") return parts.program;
+  if(parts.program==="—") return parts.phase;
+  return parts.program+" · "+parts.phase;
 }
 function openTrainerClient(id, dest){
   if(!signedInTrainer() || !id) return;
@@ -10711,20 +10719,21 @@ function openTrainerClient(id, dest){
 }
 function renderClientGroups(){
   if(!signedInTrainer()){ go("today"); return; }
-  $("hdrTitle").textContent = "Coaching";
+  $("hdrTitle").textContent = "Clients";
   if($("hdrSub")) $("hdrSub").textContent = "";
   paintClientGroups().catch(()=>{});
 }
 function trainerHomeHtml(people){
-  const tiles = CLIENT_GROUP_ORDER.map(id=>{
-    const n = people.filter(p=>clientGroup(p.pair)===id).length;
-    return '<button type="button" class="tz-trtile" data-trgroup="'+id+'"><b>'+esc(CLIENT_GROUP_LABEL[id])+'</b><small>'+n+(n===1?" client":" clients")+'</small></button>';
+  const needs = OV_GROUP_DEFS.map(def=>{
+    const list = people.filter(p=>p[def.id]);
+    const who = list.length ? list.length+" · "+list.slice(0,3).map(p=>p.name).join(", ") : "None yet";
+    return '<button type="button" class="tz-need" data-ovgroup="'+esc(def.id)+'"><b>'+esc(def.label)+'</b><small>'+esc(who)+'</small></button>';
   }).join("");
   const items = activityItems(people).slice(0, 12);
   const feed = items.length
     ? items.map(item=>'<button type="button" class="tz-tract" data-overview="'+esc(item.id)+'"><b>'+esc(item.title)+'</b><span>'+esc(item.meta)+'</span></button>').join("")
-    : '<p class="tz-trempty">No recent activity yet.</p>';
-  return '<section class="tz-tr"><div class="tz-trhead"><h2>My groups</h2><button type="button" class="tz-tradd" id="ovEmptyAdd">Add</button></div><div class="tz-trtiles">'+tiles+'</div><h2>My challenges</h2><p class="tz-trempty">No challenges yet.</p><h2>Recent activities</h2>'+feed+'<button type="button" class="tz-trlink" data-trauto="1">Set up auto messages</button></section>';
+    : '<p class="tz-dashempty">No recent activity yet.</p>';
+  return '<section class="tz-dash"><h2>We\'ve auto-tagged your clients based on their needs.</h2><div class="tz-needs">'+needs+'</div><div class="tz-dashlinks"><button type="button" data-trclients="1">View all clients</button><button type="button" data-trauto="1">Set up auto messages</button></div><h3>Recent activities</h3>'+feed+'</section>';
 }
 function renderOverview(){
   if($("hdrTitle")) $("hdrTitle").textContent = "Overview";
@@ -11127,7 +11136,8 @@ function setRole(role){
   persistIdentity();
   $("roleGate").style.display = "none";
   updateDemoBanner();
-  toast(role==="trainer"?"Trainer mode":role==="client"?"Client mode":"Personal tracker");
+  if(role==="client") toast("Client mode");
+  else if(role==="solo") toast("Personal tracker");
   applyMemberLook();
   if(role==="trainer") go("overview");
   else if(role==="client") go("today");
@@ -11366,6 +11376,10 @@ $("page-overview").addEventListener("click", (e) => {
     overviewAutoOpen = false;
     overviewTab = "overview";
     paintOverview().catch(()=>{});
+    return;
+  }
+  if(e.target.closest("[data-trclients]")){
+    go("clients");
     return;
   }
   if(e.target.closest("[data-trauto]")){

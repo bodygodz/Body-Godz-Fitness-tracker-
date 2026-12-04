@@ -556,3 +556,78 @@ body.trainer-bar #page-clients .cgrow svg{width:22px;height:22px;stroke:currentC
 }
 body.trainer-bar #trainerMenu{display:block}
 body.trainer-bar #trainerMenu[hidden]{display:none !important}
+
+/* Trainer dashboard. Not the client home shell. */
+body.app-on.trainer-bar{
+  background:#F3F4F6 !important;
+  padding-bottom:24px !important;
+}
+body.app-on.trainer-bar main{padding-bottom:24px !important;background:transparent}
+body.app-on.trainer-bar header,
+body.app-on.trainer-bar.member-look header{
+  background:#1C1C1F !important;
+  border-bottom:0 !important;
+  color:#F4F4F6 !important;
+}
+body.app-on.trainer-bar #profileBtn,
+body.app-on.trainer-bar #noteBell,
+body.app-on.trainer-bar #tabbar,
+body.app-on.trainer-bar #tabPlus{display:none !important}
+body.app-on.trainer-bar #menuBtn{
+  display:inline-grid !important;
+  color:#F4F4F6 !important;
+  order:-1;
+}
+body.app-on.trainer-bar #menuBtn svg{stroke:#F4F4F6}
+body.app-on.trainer-bar .headside{display:flex;flex:1;align-items:center;min-width:0}
+body.app-on.trainer-bar #hdrTitle,
+body.app-on.trainer-bar header .screentitle{
+  position:static !important;
+  transform:none !important;
+  width:auto !important;
+  max-width:none !important;
+  margin-left:8px;
+  text-align:left;
+  color:#F4F4F6 !important;
+  pointer-events:none;
+}
+body.trainer-bar #navMenu{
+  background:#1C1C1F !important;
+  color:#F4F4F6 !important;
+  align-items:stretch;
+}
+body.trainer-bar #navMenu .sheetbar,
+body.trainer-bar #navMenu .navscroll{background:#1C1C1F !important}
+body.trainer-bar #navMenu .navscroll{display:flex;flex-direction:column}
+body.trainer-bar #menuFind{order:-1}
+body.app-on.trainer-bar #menuBtn{position:absolute;left:8px;top:50%;transform:translateY(-50%)}
+body.app-on.trainer-bar #hdrTitle,
+body.app-on.trainer-bar header .screentitle{margin-left:44px !important}
+body.trainer-bar #navMenu .navitem,
+body.trainer-bar #navMenu .mlrow,
+body.trainer-bar #navMenu .menulabel,
+body.trainer-bar #navMenu .mltitle,
+body.trainer-bar #navMenu .mlsec,
+body.trainer-bar #navMenu .menulogout,
+body.trainer-bar #menuClose{color:#F4F4F6 !important;background:transparent}
+body.trainer-bar #navMenu .navitem.active,
+body.trainer-bar #navMenu .mlrow.sel{background:#796C9B !important;color:#fff !important}
+body.trainer-bar #navMenu .menugroup:not(#trainerMenu):not(#masterLib){display:none !important}
+body.trainer-bar #menuFind input{background:#2A2A2E;color:#F4F4F6;border-color:#3A3A3E}
+.tz-dash h2{margin:8px 0 14px;font:700 22px/28px var(--font);color:#0B0B39}
+.tz-dash h3{margin:22px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:rgba(11,11,57,.55)}
+.tz-need{
+  width:100%;display:block;text-align:left;background:#fff !important;border:0 !important;
+  border-radius:16px !important;padding:14px !important;margin:0 0 8px;color:#0B0B39 !important;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 8px 20px rgba(11,11,57,.05);
+}
+.tz-need b{display:block;font:700 16px/22px var(--font)}
+.tz-need small{display:block;margin-top:4px;color:rgba(11,11,57,.55);font:500 13px/18px var(--font)}
+.tz-dashlinks{display:flex;justify-content:space-between;gap:8px;margin:8px 0 4px}
+.tz-dashlinks button{background:transparent !important;border:0 !important;color:#6E5F96 !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
+.tz-dashempty{margin:0;color:rgba(11,11,57,.55);font:500 15px/22px var(--font)}
+.tz-ctable,.tz-crow{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:8px;align-items:center}
+.tz-ctable{padding:0 4px 6px;color:rgba(11,11,57,.55);font:700 11px/14px var(--font);text-transform:uppercase;letter-spacing:.03em}
+.tz-crow{width:100%;text-align:left;background:transparent !important;border:0 !important;padding:0 !important;color:#0B0B39 !important}
+.tz-crow b{font:700 15px/20px var(--font)}
+.tz-crow span{color:rgba(11,11,57,.62);font:500 13px/18px var(--font)}
