@@ -451,3 +451,58 @@ button.tz-mealempty{
   background:#fff !important;border:1px solid #F0F1F4 !important;border-radius:18px !important;margin:0 0 14px;
 }
 button.tz-mealempty img{width:100%;height:180px;object-fit:cover;display:block}
+
+/* Logged-out screen uses the client shell: profile, bell, greeting, card, tab bar.
+   Kita's portrait and the handwriting stay in .front-creator at the bottom. */
+body.welcome-on{background:#FFFFFF !important;color:#0B0B39}
+body.welcome-on header{background:#FFFFFF !important;border-bottom:0 !important;box-shadow:none !important}
+body.welcome-on .topbar{display:flex;align-items:center;width:100%}
+body.welcome-on .headside{display:flex;flex:1;align-items:center;min-width:0}
+body.welcome-on .loginlogo,
+body.welcome-on .headlogin,
+body.welcome-on #menuBtn,
+body.welcome-on #frontNav{display:none !important}
+body.welcome-on #profileBtn{
+  display:inline-grid !important;order:-1;width:36px;height:36px;min-height:36px;
+  border:1px solid #E6E8EC !important;border-radius:50%;color:#0B0B39;background:#fff !important;
+}
+body.welcome-on #profileFallback,
+body.welcome-on #profileFallback[hidden]{display:grid !important;width:36px;height:36px;place-items:center}
+body.welcome-on #profileFallback svg{width:20px;height:20px;stroke:#0B0B39;fill:none;stroke-width:1.7}
+body.welcome-on #profilePic{display:none !important}
+body.welcome-on #noteBell,
+body.welcome-on #noteBell[hidden]{display:inline-grid !important;margin-left:auto;color:#0B0B39}
+body.welcome-on:not(.front-on) .screentitle{
+  display:block !important;position:absolute;left:50%;transform:translateX(-50%);
+  width:max-content;max-width:48%;text-align:center;font:700 17px/22px var(--font) !important;color:#0B0B39 !important;
+}
+body.welcome-on #welcomeFront .front-hero,
+body.welcome-on #welcomeFront .front-trust,
+body.welcome-on #welcomeFront .front-block,
+body.welcome-on #welcomeFront .front-meals,
+body.welcome-on #welcomeFront .front-dark,
+body.welcome-on #welcomeFront .front-close{display:none !important}
+body.welcome-on .welcome{padding-bottom:128px}
+body.welcome-on #welcomeHello{padding-top:18px}
+body.welcome-on #welcomeHello h2{font:800 40px/44px var(--font) !important;letter-spacing:-.035em;margin:0 !important;color:#0B0B39 !important}
+body.welcome-on.front-on #loginHeading,
+body.welcome-on.front-on #loginBack{display:none !important}
+body.welcome-on #welcomeLogin .card,
+body.welcome-on #welcomeSignup .card{
+  border:0 !important;border-radius:22px !important;margin-top:8px;
+  box-shadow:0 1px 2px rgba(11,11,57,.04),0 10px 24px rgba(11,11,57,.06);background:#FFFFFF;
+}
+body.welcome-on #welcomeLogin button.primary,
+body.welcome-on #welcomeSignup button.primary{border-radius:999px !important;background:#796C9B !important;color:#FFFFFF !important}
+body.welcome-on #welcomeLogin button.primary:active,
+body.welcome-on #welcomeSignup button.primary:active{background:#6E5F96 !important}
+body.welcome-on #welcomeLogin .chip.sel,
+body.welcome-on #welcomeSignup .chip.sel{background:#E6E2F0 !important;color:#6E5F96 !important;border-color:#8A7BB0 !important}
+body.welcome-on .welcome-tabs .tabpill button{position:relative;color:#0B0B39 !important}
+body.welcome-on .welcome-tabs .tabpill button.sel{color:#6E5F96 !important}
+body.welcome-on .welcome-tabs .tabpill button.sel svg{background:none !important;padding:0 !important}
+body.welcome-on .welcome-tabs .tabpill button.sel::before{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:22px;height:3px;border-radius:0 0 3px 3px;background:#8A7BB0;
+}
+body.welcome-on .welcome-plus{z-index:31}
