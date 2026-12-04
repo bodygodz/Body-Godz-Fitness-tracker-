@@ -421,12 +421,12 @@ body.welcome-on #menuRoles,body.welcome-on .welcome-dock,body.welcome-on .welcom
 .front-start input{flex:1;min-width:0;border:none;background:#fff;padding:14px 12px;color:#0B0B39;font:inherit;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .front-start input:focus{outline:none}
 .front-start button{flex:none;border:none;border-radius:0;background:#796C9B;color:#fff;font-weight:800;padding:14px 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-#welcomeFront .front-creator{display:flex;align-items:center;gap:10px;margin:12px 0 36px;padding:0}
-#welcomeFront .front-creator .creator-frame{width:112px;height:112px;border-radius:22px;overflow:hidden;flex:none;background:#FFFFFF;border:1px solid #E6E2F0}
-#welcomeFront .front-creator .creator-frame img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
-#welcomeFront .front-creator .welcome-quote{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#welcomeFront .front-creator img.script{width:auto;height:84px;max-width:100%;object-fit:contain;object-position:left center;background:transparent;border-radius:0;filter:brightness(0) saturate(100%) invert(14%) sepia(8%) saturate(420%) hue-rotate(8deg)}
-#welcomeFront .front-creator .welcome-sign{display:block;height:22px;width:auto;max-width:70%;margin:0;background:transparent;filter:brightness(0) saturate(100%) invert(14%) sepia(8%) saturate(420%) hue-rotate(8deg)}
+.welcome > .front-creator{display:flex;align-items:center;gap:10px;margin:12px 0 36px;padding:0}
+.welcome > .front-creator .creator-frame{width:112px;height:112px;border-radius:22px;overflow:hidden;flex:none;background:#FFFFFF;border:1px solid #E6E2F0}
+.welcome > .front-creator .creator-frame img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
+.welcome > .front-creator .welcome-quote{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.welcome > .front-creator img.script{width:auto;height:84px;max-width:100%;object-fit:contain;object-position:left center;background:transparent;border-radius:0;filter:brightness(0) saturate(100%) invert(14%) sepia(8%) saturate(420%) hue-rotate(8deg)}
+.welcome > .front-creator .welcome-sign{display:block;height:22px;width:auto;max-width:70%;margin:0;background:transparent;filter:brightness(0) saturate(100%) invert(14%) sepia(8%) saturate(420%) hue-rotate(8deg)}
 .front-view{display:inline-flex;align-items:center;justify-content:center;margin:0 0 16px;background:#fff;color:#8A7BB0;border:1.5px solid #8A7BB0;border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .front-list{margin:0 0 8px;padding-left:18px}
 .front-list li{margin:0 0 8px;color:#0B0B39;font-size:15px;line-height:1.45}
@@ -1266,8 +1266,8 @@ button svg, .navitem svg, .mlrow svg, .yourow svg, .toolicon svg, .menubtn svg, 
 .front-split{display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
 .front-split img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;border-radius:var(--r-lg);background:var(--lav)}
 #welcomeFront .front-dark .btn-secondary{margin:0 0 24px}
-#welcomeFront .front-creator .creator-frame{border-radius:var(--r-lg)}
-#welcomeFront .front-creator .creator-frame img{object-position:50% 20%}
+.welcome > .front-creator .creator-frame{border-radius:var(--r-lg)}
+.welcome > .front-creator .creator-frame img{object-position:50% 20%}
 .welcome .card{border-radius:var(--r-lg);padding:32px 24px;box-shadow:var(--e-2);border:1px solid rgba(11,11,57,.12)}
 .welcome .card .field{margin-bottom:16px}
 .welcome .card button.primary{margin-top:8px}
@@ -1748,6 +1748,11 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 <div class="scrim" id="toolScrim" hidden></div>
 <div id="welcome" class="welcome">
   <div id="welcomeFront">
+    <div class="tz-hello" id="welcomeHello">
+      <p class="tz-lets">Let's Go,</p>
+      <h2>Log in</h2>
+    </div>
+    <p class="tz-date">Sign in to your account</p>
     <section class="front-hero">
       <div class="phonehero">
         <div class="phonehero-copy">
@@ -1838,15 +1843,6 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
         <input id="frontEmailEnd" type="email" inputmode="email" autocomplete="email" placeholder="Email">
         <button type="submit" class="btn-primary">Get started</button>
       </form>
-    </section>
-    <section class="front-creator" aria-label="Coach Keyta (Marquita Foster)">
-      <div class="creator-frame">
-        <img src="images/real_keyta_gym_portrait_4x5_1080w.webp" alt="Coach Keyta (Marquita Foster)" width="1080" height="1350">
-      </div>
-      <div class="welcome-quote">
-        <img class="script" src="images/welcome-script.png" alt="Curly Gurl Fitness isn't just a brand, it's a family. Trainers, clients, and anyone walking in for the first time, you have a place here. Welcome home. That is Curly Gurl Fitness.">
-        <img class="welcome-sign" src="images/marquita-foster.png" alt="Coach Keyta (Marquita Foster)">
-      </div>
     </section>
   </div>
   <div class="bubbles" id="welcomeBubbles" aria-hidden="true" hidden>
@@ -2019,7 +2015,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <button type="button" class="full" id="signupToLogin" style="margin-top:8px">Already have an account? Log in</button>
     </form>
   </div>
-  <div id="welcomeLogin" hidden>
+  <div id="welcomeLogin">
     <button type="button" class="iconback" id="loginBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     <div class="card" id="loginCard">
       <h2 id="loginHeading">Log in</h2>
@@ -2051,6 +2047,15 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       </form>
     </div>
   </div>
+  <section class="front-creator" aria-label="Coach Keyta (Marquita Foster)">
+    <div class="creator-frame">
+      <img src="images/real_keyta_gym_portrait_4x5_1080w.webp" alt="Coach Keyta (Marquita Foster)" width="1080" height="1350">
+    </div>
+    <div class="welcome-quote">
+      <img class="script" src="images/welcome-script.png" alt="Curly Gurl Fitness isn't just a brand, it's a family. Trainers, clients, and anyone walking in for the first time, you have a place here. Welcome home. That is Curly Gurl Fitness.">
+      <img class="welcome-sign" src="images/marquita-foster.png" alt="Coach Keyta (Marquita Foster)">
+    </div>
+  </section>
   <div class="welcome-close">
     <div class="creator-frame">
       <img class="creator" src="images/real_keyta_gym_portrait_4x5_1080w.webp" alt="Coach Keyta (Marquita Foster)">
@@ -2060,6 +2065,16 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <img class="welcome-sign" src="images/marquita-foster.png" alt="Coach Keyta (Marquita Foster)">
     </div>
   </div>
+  <nav class="tabbar welcome-tabs" id="welcomeTabs" aria-label="Primary">
+    <div class="tabpill">
+      <button type="button" class="sel" data-gate="home" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10.5V20h12v-9.5"/></svg><span>Home</span></button>
+      <button type="button" data-gate="calendar" aria-label="My calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>My calendar</span></button>
+      <button type="button" data-gate="workouts" aria-label="Workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5a3 3 0 0 1 6 0"/><path d="M8 9.5h8l.8 2.2a5 5 0 0 1-9.6 0L8 9.5z"/><path d="M10 13.2h4"/></svg><span>Workouts</span></button>
+      <button type="button" data-gate="goals" aria-label="Goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8.2l1 2.2 2.4.3-1.8 1.6.5 2.3L12 13.4l-2.1 1.2.5-2.3-1.8-1.6 2.4-.3z"/></svg><span>Goals</span></button>
+      <button type="button" data-gate="meals" aria-label="Meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7M4.5 3v4.5a1.5 1.5 0 0 0 3 0V3M6 10v11"/><path d="M17 3v18M14.5 3v5c0 1.5 1.2 2.5 2.5 2.5"/></svg><span>Meals</span></button>
+    </div>
+  </nav>
+  <button type="button" class="tabplus welcome-plus" id="welcomePlus" aria-label="Sign up">+</button>
   <div class="welcome-dock" id="welcomeDock" hidden>
     <button type="button" id="welcomeLoginBtn">Log in</button>
     <button type="button" class="primary" id="welcomeSignupBtn">Sign up</button>
@@ -14645,7 +14660,12 @@ function renderNotifications(){
   $("hdrTitle").textContent = "Notifications";
   if($("hdrSub")) $("hdrSub").textContent = "";
 }
-if($("noteBell")) $("noteBell").onclick = () => { if(typeof closeMenu==="function") closeMenu(); if(typeof closeTools==="function") closeTools(); go("notifications"); };
+if($("noteBell")) $("noteBell").onclick = () => {
+  if(typeof closeMenu==="function") closeMenu();
+  if(typeof closeTools==="function") closeTools();
+  if(document.body.classList.contains("welcome-on")){ showWelcome("login"); return; }
+  go("notifications");
+};
 if($("noteList")) $("noteList").addEventListener("click", e=>{
   const btn = e.target.closest("[data-note]");
   if(!btn) return;
@@ -14911,16 +14931,18 @@ function showWelcome(view){
   applyClientLock();
   document.body.classList.add("welcome-on");
   document.body.classList.remove("app-on","tz-home","tz-meals");
-  if($("noteBell")) $("noteBell").hidden = true;
-  document.body.classList.toggle("front-on", view==="home");
+  if($("noteBell")) $("noteBell").hidden = false;
+  if($("profileFallback")) $("profileFallback").hidden = false;
+  if($("hdrTitle")) $("hdrTitle").textContent = view==="signup" ? "Sign up" : "";
+  document.body.classList.toggle("front-on", view==="home" || view==="login");
   paintChrome(true);
   document.documentElement.style.backgroundColor = view==="home" ? "#ffffff" : "#FFFFFF";
   $("welcome").hidden = false;
   $("welcomeHome").hidden = true;
-  if($("welcomeFront")) $("welcomeFront").hidden = view!=="home";
+  if($("welcomeFront")) $("welcomeFront").hidden = view==="signup";
   $("welcomeSignup").hidden = view!=="signup";
-  $("welcomeLogin").hidden = view!=="login";
-  document.body.classList.toggle("login-open", view==="login");
+  $("welcomeLogin").hidden = view==="signup";
+  document.body.classList.toggle("login-open", view!=="signup");
   $("welcomeDock").hidden = true;
   $("roleGate").style.display = "none";
   $("signupForm").hidden = false;
@@ -15628,6 +15650,13 @@ $("welcomeWork").onclick = () => { showWelcome("login"); toast("Log in to open w
 $("welcomeWeek").onclick = () => { showWelcome("login"); toast("Log in to open the calendar"); };
 $("welcomeTrainer").onclick = () => showWelcome("signup");
 $("welcomeStudio").onclick = () => showWelcome("signup");
+document.querySelectorAll("#welcomeTabs [data-gate]").forEach(btn=>{
+  btn.onclick = () => {
+    showWelcome("login");
+    if(btn.dataset.gate!=="home") toast("Log in to open "+btn.querySelector("span").textContent);
+  };
+});
+if($("welcomePlus")) $("welcomePlus").onclick = () => showWelcome("signup");
 document.querySelectorAll("#signupRoles [data-role]").forEach(btn=>{
   btn.onclick = () => {
     signupRole = btn.dataset.role;
@@ -15794,7 +15823,7 @@ $("bubbleClear").onclick = () => {
   toast("Photo removed");
 };
 $("profileBtn").onclick = () => {
-  if(document.body.classList.contains("welcome-on")) return;
+  if(document.body.classList.contains("welcome-on")){ showWelcome("login"); return; }
   if(!(currentAuth() && currentAuth().email)){ openAvatarSheet(); return; }
   youView = "home";
   const body = $("youBody");
