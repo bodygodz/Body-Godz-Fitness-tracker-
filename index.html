@@ -1721,6 +1721,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <div class="topgap"></div>
     <div class="streak" id="streak" aria-label="Streak"><span id="streakCount">0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
     <div class="headside">
+      <span id="roleChip" class="rolechip" hidden>Trainer</span>
       <button type="button" class="bellbtn" id="noteBell" aria-label="Notifications" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
         <span class="bellbadge" id="noteBadge" hidden>0</span>
@@ -2172,6 +2173,20 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 <section class="page" id="page-clients">
   <div id="cgList"></div>
   <button type="button" class="cglink" id="cgOverview">Client overview</button>
+</section>
+
+<section class="page" id="page-mytrainer">
+  <div class="card">
+    <p class="note" id="myTrainerRole">You are signed in as a client.</p>
+    <h2>My Trainer</h2>
+    <p id="myTrainerName">Looking up your trainer…</p>
+    <p class="note" id="myTrainerNote"></p>
+    <div id="myTrainerJoin">
+      <div class="field"><label class="f" for="myTrainerCode">Invite code</label><input id="myTrainerCode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="From your trainer"></div>
+      <button class="primary full" id="myTrainerJoinBtn" type="button">Join</button>
+    </div>
+    <button type="button" class="full" id="myTrainerChat" hidden>Open messages</button>
+  </div>
 </section>
 
 <!-- ============ TODAY ============ -->
@@ -3406,8 +3421,9 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
     <button type="button" data-audience="client" data-tabgo="workouts" aria-label="Workouts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8.5a3 3 0 0 1 6 0"/><path d="M8 9.5h8l.8 2.2a5 5 0 0 1-9.6 0L8 9.5z"/><path d="M10 13.2h4"/></svg><span>Workouts</span></button>
     <button type="button" data-audience="client" data-tabgo="goals" aria-label="Goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8.2l1 2.2 2.4.3-1.8 1.6.5 2.3L12 13.4l-2.1 1.2.5-2.3-1.8-1.6 2.4-.3z"/></svg><span>Goals</span></button>
     <button type="button" data-audience="client" data-tabgo="meals" aria-label="Meals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v7M4.5 3v4.5a1.5 1.5 0 0 0 3 0V3M6 10v11"/><path d="M17 3v18M14.5 3v5c0 1.5 1.2 2.5 2.5 2.5"/></svg><span>Meals</span></button>
+    <button type="button" data-audience="client" data-tabgo="mytrainer" hidden aria-label="My Trainer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M6 19c1.2-3 3.2-4.5 6-4.5s4.8 1.5 6 4.5"/></svg><span>My Trainer</span></button>
     <button type="button" data-audience="trainer" data-tabgo="overview" hidden aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10.5V20h12v-9.5"/></svg><span>Overview</span></button>
-    <button type="button" data-audience="trainer" data-tabgo="clients" hidden aria-label="Coaching"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="2.2"/><circle cx="16" cy="9" r="1.8"/><path d="M4.5 18c.6-2.2 2.2-3.3 4.5-3.3s3.9 1.1 4.5 3.3"/></svg><span>Coaching</span></button>
+    <button type="button" data-audience="trainer" data-tabgo="clients" hidden aria-label="Clients"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="2.2"/><circle cx="16" cy="9" r="1.8"/><path d="M4.5 18c.6-2.2 2.2-3.3 4.5-3.3s3.9 1.1 4.5 3.3"/></svg><span>Clients</span></button>
     <button type="button" data-audience="trainer" data-tabgo="calendar" hidden aria-label="Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg><span>Calendar</span></button>
     <button type="button" data-audience="trainer" data-tabgo="coach" hidden aria-label="Chats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg><span>Chats</span></button>
   </div>
@@ -3561,6 +3577,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
 <script src="invite-link.js?v=5"></script>
+<script src="role-nav.js"></script>
 <script>
 (function(){
 "use strict";
@@ -4373,12 +4390,11 @@ function customProgress(date, c){
 }
 
 /* ---------- Navigation ---------- */
-const TITLES = {overview:"Clients", clients:"Clients", today:"Home", meals:"Meals", workout:"Workouts", library:"Library", weight:"Weight", photos:"Photos", checkin:"Goals", bmi:"BMI", coach:"Coach", settings:"Settings", plans:"Subscriptions", checklist:"Checklist", notifications:"Notifications", events:"Events", calendar:"My calendar", videos:"Videos", sessions:"Sessions", ask:"Ask AI", you:"Profile", librarynote:"Habits"};
+const TITLES = {overview:"Clients", clients:"Clients", mytrainer:"My Trainer", today:"Home", meals:"Meals", workout:"Workouts", library:"Library", weight:"Weight", photos:"Photos", checkin:"Goals", bmi:"BMI", coach:"Coach", settings:"Settings", plans:"Subscriptions", checklist:"Checklist", notifications:"Notifications", events:"Events", calendar:"My calendar", videos:"Videos", sessions:"Sessions", ask:"Ask AI", you:"Profile", librarynote:"Habits"};
 let currentTab = "today";
 let libraryNote = "habits";
 let diaryDate = todayStr();
 function tabGroup(tab){
-  if(tab==="overview" || tab==="clients") return "overview";
   if(signedInTrainer()){
     if(tab==="overview") return "overview";
     if(tab==="clients") return "clients";
@@ -4386,6 +4402,7 @@ function tabGroup(tab){
     if(tab==="coach"||tab==="sessions") return "coach";
     return "";
   }
+  if(tab==="mytrainer") return "mytrainer";
   if(tab==="today") return "today";
   if(tab==="calendar"||tab==="events") return "calendar";
   if(tab==="workout"||tab==="library") return "workouts";
@@ -4402,12 +4419,13 @@ function signedInTrainer(){
   return !!(account && account.role==="trainer");
 }
 function clientView(){ return ID.role==="client"; }
-function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="workout" || tab==="events" || tab==="calendar" || tab==="checkin" || tab==="photos" || tab==="coach" || tab==="sessions" || tab==="videos" || tab==="you" || tab==="settings" || tab==="plans" || tab==="weight" || tab==="bmi" || tab==="library" || tab==="notifications"; }
+function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="workout" || tab==="events" || tab==="calendar" || tab==="checkin" || tab==="photos" || tab==="coach" || tab==="sessions" || tab==="videos" || tab==="you" || tab==="settings" || tab==="plans" || tab==="weight" || tab==="bmi" || tab==="library" || tab==="notifications" || tab==="mytrainer"; }
 function sessionsVisible(){ return trainerHere() || clientView(); }
 function go(tab){
   if(!TITLES[tab]) tab="today";
   if(signedInTrainer() && tab==="today") tab="overview";
   if((tab==="overview" || tab==="clients" || tab==="librarynote") && !signedInTrainer()) tab="today";
+  if(tab==="mytrainer" && !clientView()) tab = signedInTrainer() ? "clients" : "today";
   if(tab==="sessions" && !sessionsVisible()) tab="today";
   if(tab==="ask" && !signedInTrainer()) tab="today";
   if(tab==="checklist" && !signedInTrainer()) tab="today";
@@ -4542,10 +4560,24 @@ function syncMenu(){
   const trainerMenuBlock = $("trainerMenu");
   if(trainerMenuBlock) trainerMenuBlock.hidden = !signedInTrainer();
   const trainerAsk = signedInTrainer();
+  const navRole = trainerAsk ? "trainer" : (clientView() ? "client" : (ID.role==="solo" ? "solo" : ""));
   document.querySelectorAll("#tabbar [data-audience]").forEach(b=>{
-    b.hidden = (b.dataset.audience==="trainer") !== trainerAsk;
+    const id = b.dataset.tabgo;
+    const audienceOk = trainerAsk ? b.dataset.audience==="trainer" : b.dataset.audience!=="trainer";
+    if(!audienceOk){ b.hidden = true; return; }
+    if(window.RoleNav) b.hidden = !RoleNav.tabShown(navRole, id);
+    else b.hidden = id==="mytrainer" && !clientView();
   });
+  paintRoleChip();
   document.body.classList.toggle("trainer-bar", trainerAsk);
+  function paintRoleChip(){
+    const chip = $("roleChip");
+    if(!chip) return;
+    const onApp = document.body.classList.contains("app-on") && !document.body.classList.contains("welcome-on");
+    const label = window.RoleNav ? RoleNav.roleLabel(ID.role) : (ID.role==="trainer" ? "Trainer" : ID.role==="client" ? "Client" : ID.role==="solo" ? "Personal" : "");
+    chip.hidden = !onApp || !label;
+    chip.textContent = label || "";
+  }
   const onWelcome = document.body.classList.contains("welcome-on");
   if($("menuRoles")) $("menuRoles").hidden = onWelcome || !(currentAuth() && currentAuth().email);
   if($("menuRoleLabel")) $("menuRoleLabel").hidden = onWelcome || !(currentAuth() && currentAuth().email);
@@ -5830,6 +5862,7 @@ document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>b.onclick=()=>{
     go("checkin");
   }
   else if(g==="coach") go("coach");
+  else if(g==="mytrainer") go("mytrainer");
   else if(g==="ask") go("ask");
 });
 document.querySelectorAll("#menuRoles [data-menurole]").forEach(b=>{
@@ -10875,6 +10908,73 @@ function renderClientGroups(){
   if($("hdrSub")) $("hdrSub").textContent = "";
   paintClientGroups().catch(()=>{});
 }
+async function loadMyTrainer(){
+  if(!clientView()) return null;
+  let name = "";
+  let connected = false;
+  const local = demoLoad().pairs.find(p => p && p.clientDevice && p.clientDevice===ID.deviceId);
+  if(local){
+    connected = true;
+    name = String(local.trainerName || "").trim();
+  }
+  if(authKeyReady()){
+    try {
+      const session = await authSession();
+      if(session && session.user){
+        const links = await sbAuth("trainer_clients?client_id=eq."+encodeURIComponent(session.user.id)+"&select=trainer_id");
+        const tid = links && links[0] && links[0].trainer_id;
+        if(tid){
+          connected = true;
+          const rows = await sbAuth("profiles?id=eq."+encodeURIComponent(tid)+"&select=name");
+          const profileName = rows && rows[0] && rows[0].name ? String(rows[0].name).trim() : "";
+          if(profileName) name = profileName;
+        }
+      }
+    } catch(e){}
+  }
+  if(!connected && ID.activePairId){
+    try {
+      const pair = await Link.loadPair(ID.activePairId);
+      if(pair && (pair.clientDevice===ID.deviceId || pair.trainerName)){
+        connected = true;
+        if(!name) name = String(pair.trainerName || "").trim();
+      }
+    } catch(e){}
+  }
+  if(!connected) return null;
+  return {name: name || "Your trainer"};
+}
+async function paintMyTrainer(){
+  const nameEl = $("myTrainerName");
+  const noteEl = $("myTrainerNote");
+  const join = $("myTrainerJoin");
+  const chat = $("myTrainerChat");
+  if(!nameEl || !clientView()) return;
+  const info = await loadMyTrainer();
+  if(currentTab!=="mytrainer" || !clientView()) return;
+  if(info){
+    nameEl.textContent = info.name;
+    if(noteEl) noteEl.textContent = "This is the trainer connected to your account.";
+    if(join) join.hidden = true;
+    if(chat) chat.hidden = false;
+    return;
+  }
+  nameEl.textContent = "No trainer yet";
+  if(noteEl) noteEl.textContent = "Enter the invite code your trainer sent. Joining connects only your account.";
+  if(join) join.hidden = false;
+  if(chat) chat.hidden = true;
+  const code = $("myTrainerCode");
+  if(code && !code.value.trim()){
+    const pending = pendingInviteFor((currentAuth() && currentAuth().email) || "");
+    if(pending) code.value = pending;
+  }
+}
+function renderMyTrainer(){
+  if(!clientView()) return;
+  if($("hdrTitle")) $("hdrTitle").textContent = "My Trainer";
+  if($("hdrSub")) $("hdrSub").textContent = "";
+  paintMyTrainer().catch(()=>{});
+}
 function trainerHomeHtml(people){
   const needs = OV_GROUP_DEFS.map(def=>{
     const list = people.filter(p=>p[def.id]);
@@ -11220,6 +11320,7 @@ function scheduleRefresh(){
     const callOpen = $("callLayer") && !$("callLayer").hidden;
     if(currentTab==="videos") refreshVideos().catch(()=>{});
     if(currentTab==="checkin") renderCheckin();
+    if(currentTab==="mytrainer" && typeof paintMyTrainer==="function") paintMyTrainer().catch(()=>{});
     if(currentTab==="coach" || callOpen) refreshCoachData().catch(()=>{});
     if(typeof refreshNoteBadge==="function") refreshNoteBadge();
   }, 150);
@@ -11410,6 +11511,15 @@ $("clJoinBtn").onclick = () => run(async ()=>{
   renderCoach();
   await refreshCoachData();
 });
+if($("myTrainerJoinBtn")) $("myTrainerJoinBtn").onclick = () => run(async ()=>{
+  const pair = await finishJoin($("myTrainerCode").value);
+  if($("myTrainerCode")) $("myTrainerCode").value = "";
+  const who = pair && pair.trainerName ? pair.trainerName : "your trainer";
+  toast("Joined "+who);
+  if(currentTab!=="mytrainer") go("mytrainer");
+  else await paintMyTrainer();
+});
+if($("myTrainerChat")) $("myTrainerChat").onclick = () => go("coach");
 function closeClientPage(){
   clientFileMode = false;
   cfEditing = false;
@@ -14930,7 +15040,7 @@ function render(){
   paintHeader();
   paintSubbar();
   applyMemberLook();
-  ({overview:renderOverview, clients:renderClientGroups, today:renderToday, meals:renderMeals, workout:renderWorkout, library:renderLibraryPage, weight:renderWeight, photos:renderPhotos, checkin:renderCheckin, bmi:renderBmi, coach:renderCoach, settings:renderSettings, plans:renderPlans, checklist:renderChecklist, notifications:renderNotifications, events:renderEvents, calendar:renderCalendar, videos:renderVideos, sessions:renderSessions, ask:renderAsk, you:renderYou, librarynote:renderLibraryNote})[currentTab]();
+  ({overview:renderOverview, clients:renderClientGroups, mytrainer:renderMyTrainer, today:renderToday, meals:renderMeals, workout:renderWorkout, library:renderLibraryPage, weight:renderWeight, photos:renderPhotos, checkin:renderCheckin, bmi:renderBmi, coach:renderCoach, settings:renderSettings, plans:renderPlans, checklist:renderChecklist, notifications:renderNotifications, events:renderEvents, calendar:renderCalendar, videos:renderVideos, sessions:renderSessions, ask:renderAsk, you:renderYou, librarynote:renderLibraryNote})[currentTab]();
   if(typeof refreshNoteBadge==="function") refreshNoteBadge();
   if(typeof updateDemoBanner==="function") updateDemoBanner();
   paintTools();
