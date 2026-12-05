@@ -42,7 +42,7 @@ body.welcome-on .mkt-nav{
 }
 .mkt-brand span{white-space:nowrap}
 .mkt-nav,.mkt-bar,.mkt-brand{overflow:visible}
-.mkt-bar{min-height:76px;padding:8px 16px}
+.mkt-bar{min-height:80px;padding:10px 16px}
 .mkt-nav .brand-wordmark{color:#fff;font-size:clamp(18px,4.8vw,24px)}
 
 .mkt-ham{

@@ -802,7 +802,7 @@ body:not(.welcome-on) .topbar{
 }
 body:not(.welcome-on) .topbar{
   flex-wrap:nowrap;
-  min-height:56px;
+  min-height:64px;
   height:auto !important;
 }
 body:not(.welcome-on) .brandline{
@@ -849,28 +849,31 @@ body:not(.welcome-on) header .screentitle{
   display:inline-block;
   position:relative;
   overflow:visible;
-  padding-right:1.15em;
+  padding-right:0;
   -webkit-font-smoothing:antialiased;
 }
 .brand-s{
   position:relative;
   display:inline-block;
+  /* Reserve room for the figure standing just to the right of the s. */
+  margin-right:1.2em;
 }
 .brand-s .brand-flex{
   position:absolute;
   display:block;
-  height:1.85em;
+  height:1.7em;
   width:auto;
-  top:-0.15em;
-  left:0;
-  transform:translateX(-48%);
+  left:100%;
+  /* Feet near the typographic baseline; forearm just kissing the top-right of the s. */
+  bottom:0.22em;
+  transform:translate(-0.08em, 0);
   pointer-events:none;
   user-select:none;
   z-index:2;
 }
 .brand-s .brand-flex img{
   display:block;
-  height:1.85em;
+  height:1.7em;
   width:auto;
   max-width:none;
 }
@@ -879,16 +882,25 @@ body:not(.welcome-on) header .screentitle{
   body:not(.welcome-on) .topbar{
     flex-wrap:wrap !important;
     height:auto !important;
-    min-height:56px;
+    min-height:64px;
     overflow:visible !important;
     row-gap:2px;
+    padding-top:6px;
+    padding-bottom:6px;
   }
-  body:not(.welcome-on) .brandline{max-width:calc(100% - 210px)}
+  body:not(.welcome-on) .brandline{max-width:calc(100% - 200px)}
   body:not(.welcome-on) #hdrTitle,
-  body:not(.welcome-on) header .screentitle{
+  body:not(.welcome-on) header .screentitle,
+  body.app-on #hdrTitle,
+  body.app-on header .screentitle{
+    position:static !important;
+    left:auto;
+    transform:none !important;
+    width:auto !important;
+    max-width:none !important;
     order:5;
     flex:1 0 100% !important;
-    max-width:none;
+    text-align:left;
     font-size:18px;
     margin:2px 0 0 !important;
     overflow:hidden;
