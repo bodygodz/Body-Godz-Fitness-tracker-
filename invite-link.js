@@ -11,7 +11,7 @@
   var ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var CODE_LENGTH = 8;
   var PENDING_MS = 14 * 24 * 60 * 60 * 1000;
-  var APP_HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
+  var APP_HOME = "https://curlygurlfitness.app/";
   var LINK_VERSION = "5";
 
   function normalizeInviteCode(raw) {
