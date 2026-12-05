@@ -10,8 +10,8 @@ body.theme-dark.app-on:not(.welcome-on){
   background-color:transparent !important;
 }
 body.app-on.trainer-bar:not(.welcome-on){
-  background:rgba(243,244,246,.74) !important;
-  background-color:rgba(243,244,246,.74) !important;
+  background:transparent !important;
+  background-color:transparent !important;
 }
 body.app-on:not(.welcome-on) main{
   position:relative;
@@ -23,29 +23,29 @@ body.app-on:not(.welcome-on) main{
 }
 body.app-on:not(.welcome-on):not(.trainer-bar) header,
 body.app-on.member-look:not(.welcome-on):not(.trainer-bar) header{
-  background:#fff !important;
-  background-color:#fff !important;
+  background:var(--surface) !important;
+  background-color:var(--surface) !important;
   box-shadow:0 1px 0 rgba(138,123,176,.22);
 }
 
 /* Greeting */
 body.app-on:not(.welcome-on) .tz-hello{
-  background:rgba(255,255,255,.94);
+  background:var(--surface);
   border:1px solid rgba(138,123,176,.22);
   border-radius:22px;
   padding:18px 14px 14px;
   margin:2px 0 14px;
-  box-shadow:0 1px 2px rgba(11,11,57,.04),0 12px 28px rgba(11,11,57,.06);
+  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 12px 28px rgba(0,0,0,0.58);
 }
 body.app-on:not(.welcome-on) .tz-lets{
-  color:#6E5F96;
+  color:var(--accent-ink);
   font:700 12px/16px var(--font);
   letter-spacing:.14em;
   text-transform:uppercase;
 }
 body.app-on:not(.welcome-on) .tz-hello h2{
   margin-top:2px;
-  background-image:linear-gradient(#8A7BB0,#8A7BB0);
+  background-image:linear-gradient(var(--accent),var(--accent));
   background-repeat:no-repeat;
   background-size:36px 3px;
   background-position:center bottom;
@@ -56,9 +56,9 @@ body.app-on:not(.welcome-on) .tz-date{
   margin:8px auto 12px;
   padding:4px 12px;
   border-radius:999px;
-  background:#E6E2F0;
+  background:var(--wash);
   border:1px solid rgba(138,123,176,.45);
-  color:#0B0B39;
+  color:var(--text);
   font:700 13px/18px var(--font);
 }
 
@@ -68,20 +68,20 @@ body.app-on:not(.welcome-on) .tz-days{
   padding:2px 0 16px;
 }
 body.app-on:not(.welcome-on) .tz-days button{
-  background:#fff !important;
+  background:var(--surface) !important;
   border:1px solid rgba(138,123,176,.32) !important;
-  box-shadow:0 1px 2px rgba(11,11,57,.04),0 8px 16px rgba(11,11,57,.05) !important;
+  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 8px 16px rgba(0,0,0,0.53) !important;
 }
 body.app-on:not(.welcome-on) .tz-days button.sel{
-  background:#E6E2F0 !important;
-  border-color:#8A7BB0 !important;
+  background:var(--wash) !important;
+  border-color:var(--accent) !important;
   box-shadow:0 8px 18px rgba(138,123,176,.28) !important;
 }
 body.app-on:not(.welcome-on) .tz-daytabs{
   gap:2px;
   margin:2px 0 12px;
   padding:4px;
-  background:rgba(255,255,255,.94);
+  background:var(--surface);
   border:1px solid rgba(138,123,176,.2);
   border-radius:16px;
   border-bottom:1px solid rgba(138,123,176,.2);
@@ -94,8 +94,8 @@ body.app-on:not(.welcome-on) .tz-daytab{
   padding:8px 2px !important;
 }
 body.app-on:not(.welcome-on) .tz-daytab.sel{
-  background:#E6E2F0 !important;
-  color:#6E5F96 !important;
+  background:var(--wash) !important;
+  color:var(--accent-ink) !important;
   box-shadow:inset 0 -2px 0 #8A7BB0;
 }
 
@@ -123,19 +123,19 @@ body.app-on:not(.welcome-on) button.tz-act:not(.tz-act-flat),
 body.app-on:not(.welcome-on) .tz-actlike,
 body.app-on:not(.welcome-on) button.tz-mealempty,
 body.app-on:not(.welcome-on) .tz-prow{
-  background:#fff !important;
+  background:var(--surface) !important;
   border:1px solid rgba(138,123,176,.24) !important;
   border-radius:20px !important;
-  box-shadow:0 1px 2px rgba(11,11,57,.04),0 12px 28px rgba(11,11,57,.07) !important;
+  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 12px 28px rgba(0,0,0,0.63) !important;
 }
 body.app-on:not(.welcome-on) #nutritionCard{
   margin-bottom:14px !important;
   border-radius:20px !important;
 }
 body.app-on:not(.welcome-on) .tz-stats div{
-  background:#fff;
+  background:var(--surface);
   border:1px solid rgba(138,123,176,.24);
-  box-shadow:0 8px 18px rgba(11,11,57,.05);
+  box-shadow:0 8px 18px rgba(0,0,0,0.53);
 }
 body.app-on:not(.welcome-on) .stat{
   position:relative;
@@ -146,14 +146,14 @@ body.app-on:not(.welcome-on) .stat::before{
   position:absolute;
   top:0;left:0;right:0;
   height:3px;
-  background:linear-gradient(90deg,#8A7BB0,#C4B6E8);
+  background:linear-gradient(90deg,var(--accent),#C4B6E8);
 }
 body.app-on:not(.welcome-on) .bubble{
   border:1px solid rgba(138,123,176,.22);
-  box-shadow:0 4px 12px rgba(11,11,57,.05);
+  box-shadow:0 4px 12px rgba(0,0,0,0.53);
 }
 body.app-on:not(.welcome-on) .bubble.me{
-  background:#E6E2F0;
+  background:var(--wash);
   border-color:transparent;
 }
 
@@ -172,7 +172,7 @@ body.app-on:not(.welcome-on) .card > h2::before{
   width:3px;
   height:14px;
   border-radius:99px;
-  background:#8A7BB0;
+  background:var(--accent);
   flex:none;
 }
 body.app-on:not(.welcome-on) .card > h2 > span{
@@ -190,7 +190,7 @@ body.app-on:not(.welcome-on) .tz-prog-title{
 }
 body.app-on:not(.welcome-on) .tz-kicker,
 body.app-on:not(.welcome-on) .tz-prog-kicker{
-  color:#6E5F96;
+  color:var(--accent-ink);
 }
 body.app-on:not(.welcome-on) h2.sec,
 body.app-on:not(.welcome-on) .sechead h2,
@@ -200,25 +200,25 @@ body.app-on:not(.welcome-on) .tz-prog-kicker,
 body.app-on:not(.welcome-on) .tz-prog-sub,
 body.app-on:not(.welcome-on) .asktitle,
 body.app-on:not(.welcome-on) .tz-kicker{
-  text-shadow:0 0 10px rgba(255,255,255,.96),0 1px 0 #fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.75);
 }
 
 /* Fields, chips, calendar days */
 body.app-on:not(.welcome-on) input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
 body.app-on:not(.welcome-on) select,
 body.app-on:not(.welcome-on) textarea{
-  background:#F7F6FB;
+  background:var(--field);
   border:1px solid rgba(138,123,176,.38);
 }
 body.app-on:not(.welcome-on) input:not([type=checkbox]):not([type=radio]):focus,
 body.app-on:not(.welcome-on) select:focus,
 body.app-on:not(.welcome-on) textarea:focus{
-  background:#fff;
-  border-color:#8A7BB0;
+  background:var(--surface);
+  border-color:var(--accent);
   box-shadow:0 0 0 3px rgba(138,123,176,.2);
 }
 body.app-on:not(.welcome-on) .chip{
-  background:#fff;
+  background:var(--surface);
   border-color:rgba(138,123,176,.4);
 }
 body.app-on:not(.welcome-on) button.primary,
@@ -226,16 +226,16 @@ body.app-on:not(.welcome-on) #woStartBtn{
   box-shadow:0 8px 18px rgba(121,108,155,.28);
 }
 body.app-on:not(.welcome-on) .calgrid button:not(.sel):not(.today):not(.out){
-  background:#fff !important;
+  background:var(--surface) !important;
   border-radius:12px !important;
-  box-shadow:0 1px 2px rgba(11,11,57,.05);
+  box-shadow:0 1px 2px rgba(0,0,0,0.53);
 }
 body.app-on:not(.welcome-on) .week div{
-  background:#fff;
+  background:var(--surface);
   border-color:rgba(138,123,176,.28);
 }
 body.app-on:not(.welcome-on) #mTypeStrip button{
-  box-shadow:0 1px 2px rgba(11,11,57,.04),0 6px 14px rgba(11,11,57,.05);
+  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 6px 14px rgba(0,0,0,0.53);
 }
 body.app-on:not(.welcome-on) .empty{
   padding:22px 8px;

@@ -1,0 +1,77 @@
+/* Dark theme layer. Tokens live on :root in index.html.
+   This file only sets the pieces that have to win the cascade:
+   black page, charcoal chrome, purple glow on the accent controls.
+   Layout and motion are unchanged. */
+
+html{
+  color-scheme:dark;
+  background:var(--bg) !important;
+  background-color:var(--bg) !important;
+}
+
+body.app-on:not(.welcome-on):not(.trainer-bar) header,
+body.app-on.member-look:not(.welcome-on):not(.trainer-bar) header,
+body.app-on.trainer-bar header,
+body.app-on.trainer-bar.member-look header{
+  background:var(--chrome) !important;
+  background-color:var(--chrome) !important;
+  color:var(--text) !important;
+  border-bottom-color:var(--line) !important;
+  box-shadow:0 1px 0 rgba(138,123,176,.35);
+}
+
+body.app-on .tabbar{
+  background:var(--chrome) !important;
+  background-color:var(--chrome) !important;
+  border-top:1px solid rgba(196,182,232,.35) !important;
+}
+body.app-on .tabbar .tabpill{
+  background:transparent !important;
+  box-shadow:none !important;
+}
+body.app-on .tabpill button.sel{
+  color:var(--accent-ink) !important;
+  text-shadow:0 0 10px rgba(196,182,232,.75);
+}
+body.app-on .tabpill button.sel::before{
+  box-shadow:0 0 10px #C4B6E8;
+}
+
+body.app-on #tabPlus,
+body.app-on .tabplus,
+button.primary,
+.btn-primary,
+body.welcome-on .tzlogin button.primary{
+  box-shadow:0 0 0 1px rgba(196,182,232,.35),0 8px 22px rgba(138,123,176,.45) !important;
+}
+button.primary:focus-visible,
+.btn-primary:focus-visible,
+body.app-on #tabPlus:focus-visible,
+body.welcome-on .tzlogin button.primary:focus-visible{
+  box-shadow:var(--focus),0 8px 22px rgba(138,123,176,.45) !important;
+}
+
+.bar>div,
+.tz-bar>div{
+  box-shadow:0 0 10px rgba(196,182,232,.55);
+}
+
+.picbubble{
+  box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 2px rgba(196,182,232,.55);
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:var(--text-3);
+  opacity:1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill{
+  -webkit-text-fill-color:var(--text);
+  caret-color:var(--text);
+  box-shadow:0 0 0 1000px var(--field) inset;
+  transition:background-color 9999s ease-out;
+}
