@@ -1687,8 +1687,26 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 .pickhit.gtile .meta{color:rgba(255,255,255,.88) !important;white-space:normal}
 </style>
 <link rel="stylesheet" href="trainerize.css">
+<link rel="stylesheet" href="live-backdrop.css">
 </head>
 <body class="welcome-on front-on">
+<div class="live-backdrop" id="liveBackdrop" aria-hidden="true">
+  <div class="live-glow live-glow-a"></div>
+  <div class="live-glow live-glow-b"></div>
+  <div class="live-glow live-glow-c"></div>
+  <div class="live-ticker live-ticker-a">
+    <div class="live-ticker-track">
+      <div class="live-ticker-group"><span>Workouts</span><span>Meals</span><span>Check-ins</span><span>Streaks</span><span>Classes</span><span>Protein</span><span>Water</span><span>Progress</span></div>
+      <div class="live-ticker-group"><span>Workouts</span><span>Meals</span><span>Check-ins</span><span>Streaks</span><span>Classes</span><span>Protein</span><span>Water</span><span>Progress</span></div>
+    </div>
+  </div>
+  <div class="live-ticker live-ticker-b">
+    <div class="live-ticker-track">
+      <div class="live-ticker-group"><span>Macros</span><span>Photos</span><span>Habits</span><span>Calendar</span><span>Coach</span><span>Weight</span><span>Video</span><span>Today</span></div>
+      <div class="live-ticker-group"><span>Macros</span><span>Photos</span><span>Habits</span><span>Calendar</span><span>Coach</span><span>Weight</span><span>Video</span><span>Today</span></div>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
   /* Welcome stays up until someone logs in or signs up. */
