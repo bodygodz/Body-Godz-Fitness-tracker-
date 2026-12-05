@@ -6,18 +6,19 @@ const InviteLink = require("./invite-link.js");
 
 const HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
 
-test("share message names Curly Gurl Fitness and keeps the link for copy", function () {
+test("share and copy carry exactly one invite link", function () {
   const code = "TBMQ2XA8";
   const link = InviteLink.inviteJoinUrl(code, HOME);
-  assert.equal(link, HOME + "?join=TBMQ2XA8&v=2");
-  const sentence = "Join me on Curly Gurl Fitness. Your invite code is TBMQ2XA8.";
-  assert.equal(InviteLink.inviteShareText(code), sentence);
-  assert.equal(InviteLink.inviteShareMessage(code, HOME), sentence + "\n" + link);
-  const payload = InviteLink.sharePayload("tbmq2xa8", HOME + "index.html#coach");
+  assert.equal(link, HOME + "?join=TBMQ2XA8&v=3");
+  const message = "Join your trainer on Curly Gurl Fitness\n" + link;
+  assert.equal(InviteLink.inviteShareText(), "Join your trainer on Curly Gurl Fitness");
+  assert.equal(InviteLink.inviteShareMessage(code, HOME), message);
+  const payload = InviteLink.sharePayload(code, HOME);
   assert.equal(payload.title, "Curly Gurl Fitness");
-  assert.equal(payload.text, sentence);
-  assert.equal(payload.text.indexOf("http") < 0, true);
-  assert.equal(payload.url, link);
+  assert.equal(payload.text, message);
+  assert.equal(payload.url, undefined);
+  const links = payload.text.match(/https?:\/\/\S+/g) || [];
+  assert.deepEqual(links, [link]);
 });
 
 test("join query keeps a real code and ignores the bare client flag", function () {
@@ -75,7 +76,7 @@ test("duplicate and missing-rpc errors are recognized", function () {
 
 test("the page wires share, copy, and the join landing to these helpers", function () {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-  assert.equal(html.indexOf('src="invite-link.js?v=2"') >= 0, true);
+  assert.equal(html.indexOf('src="invite-link.js?v=3"') >= 0, true);
   assert.equal(html.indexOf("InviteLink.sharePayload") >= 0, true);
   assert.equal(html.indexOf("mintInviteCode") >= 0, true);
   assert.equal(html.indexOf("applyPendingInvite") >= 0, true);
@@ -108,5 +109,5 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
   assert.equal(home.indexOf("<title>Curly Gurl Fitness</title>") >= 0, true);
   assert.equal(home.indexOf('property="og:title" content="Curly Gurl Fitness"') >= 0, true);
   assert.equal(home.indexOf('property="og:description" content="Train with your coach. Workouts, meals, and check-ins in one place."') >= 0, true);
-  assert.equal(home.indexOf('property="og:url" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/"') >= 0, true);
+  assert.equal(home.indexOf('property="og:url"') < 0, true);
 });

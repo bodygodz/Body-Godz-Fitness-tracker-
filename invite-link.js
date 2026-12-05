@@ -12,7 +12,7 @@
   var CODE_LENGTH = 8;
   var PENDING_MS = 14 * 24 * 60 * 60 * 1000;
   var APP_HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
-  var LINK_VERSION = "2";
+  var LINK_VERSION = "3";
 
   function normalizeInviteCode(raw) {
     return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -43,20 +43,20 @@
     return url.toString();
   }
 
-  function inviteShareText(code) {
-    var clean = normalizeInviteCode(code);
-    return "Join me on Curly Gurl Fitness. Your invite code is " + clean + ".";
+  function inviteShareText() {
+    return "Join your trainer on Curly Gurl Fitness";
   }
 
   function inviteShareMessage(code, pageUrl) {
-    return inviteShareText(code) + "\n" + inviteJoinUrl(code, pageUrl);
+    return inviteShareText() + "\n" + inviteJoinUrl(code, pageUrl);
   }
 
   function sharePayload(code, pageUrl) {
+    // One link, inside text only. Share targets append a separate `url`
+    // field onto the message, which produced a second link.
     return {
       title: "Curly Gurl Fitness",
-      text: inviteShareText(code),
-      url: inviteJoinUrl(code, pageUrl)
+      text: inviteShareMessage(code, pageUrl)
     };
   }
 
