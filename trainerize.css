@@ -619,7 +619,6 @@ body.app-on.trainer-bar.member-look header{
   border-bottom:0 !important;
   color:var(--text) !important;
 }
-body.app-on.trainer-bar #noteBell,
 body.app-on.trainer-bar #tabPlus{display:none !important}
 body.app-on.trainer-bar #profileBtn{
   display:inline-grid !important;
@@ -772,7 +771,7 @@ body.welcome-on .front-creator{
    profile bubble. Keep all four items in the row: role chip, bell, profile bubble, menu button. */
 body.app-on.trainer-bar .headside{justify-content:flex-end;gap:6px}
 body.app-on.trainer-bar #roleChip:not([hidden]){order:0;margin-left:0}
-body.app-on.trainer-bar #noteBell{order:1;margin-left:0}
+body.app-on.trainer-bar #noteBell{display:inline-grid !important;order:1;margin-left:0;color:var(--text)}
 body.app-on.trainer-bar #profileBtn{order:2;margin-left:0}
 body.app-on.trainer-bar #menuBtn{position:static;left:auto;top:auto;transform:none;order:3;margin:0}
 
@@ -888,7 +887,11 @@ body:not(.welcome-on) header .screentitle{
     padding-top:6px;
     padding-bottom:6px;
   }
-  body:not(.welcome-on) .brandline{max-width:calc(100% - 200px)}
+  body:not(.welcome-on) .brandline{max-width:calc(100% - 168px);padding-right:8px}
+  body:not(.welcome-on) .headside{flex:none;gap:4px;max-width:none}
+  body:not(.welcome-on) #noteBell,
+  body:not(.welcome-on) #profileBtn,
+  body:not(.welcome-on) #menuBtn{flex:none}
   body:not(.welcome-on) #hdrTitle,
   body:not(.welcome-on) header .screentitle,
   body.app-on #hdrTitle,
