@@ -62,17 +62,39 @@
     return { ok: true, error: "", body: body };
   }
 
+  function fileExt(fileName) {
+    return String(fileName || "").split(".").pop().toLowerCase();
+  }
+
   function videoProblem(file) {
     if (!file) return COPY.videoType;
     if (Number(file.size) > 50 * 1024 * 1024) return COPY.videoTooBig;
-    var type = String(file.type || "");
-    if (type && type.indexOf("video/") !== 0 && type !== "application/octet-stream") return COPY.videoType;
-    if (!type) {
-      var name = String(file.name || "");
-      var ext = name.split(".").pop().toLowerCase();
-      if (!VIDEO_EXT[ext]) return COPY.videoType;
+    var type = String(file.type || "").toLowerCase();
+    if (type.indexOf("video/") === 0) return "";
+    /* Phones often label an mp4 as empty or application/octet-stream.
+       That label is not enough on its own: the name has to be a video too. */
+    if (!type || type === "application/octet-stream") {
+      if (!VIDEO_EXT[fileExt(file.name)]) return COPY.videoType;
+      return "";
     }
-    return "";
+    return COPY.videoType;
+  }
+
+  function uploadContentType(file) {
+    var type = String(file && file.type || "").toLowerCase();
+    if (type.indexOf("video/") === 0) return type;
+    var map = {
+      mp4: "video/mp4",
+      mov: "video/quicktime",
+      m4v: "video/x-m4v",
+      webm: "video/webm",
+      ogg: "video/ogg",
+      mpeg: "video/mpeg",
+      mpg: "video/mpeg",
+      "3gp": "video/3gpp",
+      "3gpp": "video/3gpp"
+    };
+    return map[fileExt(file && file.name)] || "video/mp4";
   }
 
   function storagePath(conversationId, fileId, fileName) {
@@ -139,6 +161,7 @@
     chatState: chatState,
     cleanMessage: cleanMessage,
     videoProblem: videoProblem,
+    uploadContentType: uploadContentType,
     storagePath: storagePath,
     cleanWorkouts: cleanWorkouts,
     workoutsToAdd: workoutsToAdd,

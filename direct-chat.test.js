@@ -45,6 +45,11 @@ test("video files keep the 50 MB and video type limits", function () {
   assert.match(DirectChat.videoProblem({ size: 51 * 1024 * 1024, type: "video/mp4", name: "a.mp4" }), /50 MB/);
   assert.match(DirectChat.videoProblem({ size: 10, type: "image/jpeg", name: "a.jpg" }), /video file/);
   assert.equal(DirectChat.videoProblem({ size: 10, type: "", name: "clip.mov" }), "");
+  assert.equal(DirectChat.videoProblem({ size: 10, type: "application/octet-stream", name: "clip.mp4" }), "");
+  assert.match(DirectChat.videoProblem({ size: 10, type: "application/octet-stream", name: "page.html" }), /video file/);
+  assert.equal(DirectChat.uploadContentType({ type: "application/octet-stream", name: "clip.MOV" }), "video/quicktime");
+  assert.equal(DirectChat.uploadContentType({ type: "", name: "clip.webm" }), "video/webm");
+  assert.equal(DirectChat.uploadContentType({ type: "video/mp4", name: "clip.mp4" }), "video/mp4");
   assert.equal(
     DirectChat.storagePath("11111111-1111-1111-1111-111111111111", "abc", "clip.MOV"),
     "11111111-1111-1111-1111-111111111111/abc.mov"

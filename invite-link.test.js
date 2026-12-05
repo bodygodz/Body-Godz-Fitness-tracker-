@@ -124,6 +124,30 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
   assert.equal(/delete\s+from\s+public\.private_logs/i.test(removeSql), false);
   assert.equal(/delete\s+from\s+auth\.users/i.test(removeSql), false);
   assert.equal(removeSql.indexOf("set trainer_id = null") >= 0, true);
+  assert.equal(removeSql.indexOf("delete from public.client_assignments") >= 0, true);
+});
+
+test("invite join refuses self, a second trainer, a used code, and a trainer account", function () {
+  const me = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+  const trainer = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+  const other = "cccccccc-cccc-cccc-cccc-cccccccccccc";
+  assert.equal(InviteLink.joinDecision({ role: "trainer", code: "ABCD2345", callerId: me }).code, "trainer");
+  assert.equal(InviteLink.joinDecision({ role: "client", code: "ab" }).code, "invalid");
+  assert.equal(InviteLink.joinDecision({
+    role: "client", code: "ABCD2345", callerId: me, trainerId: me, trainerRole: "trainer"
+  }).code, "self");
+  assert.equal(InviteLink.joinDecision({
+    role: "client", code: "ABCD2345", callerId: me, trainerId: trainer, trainerRole: "client"
+  }).code, "invalid");
+  assert.equal(InviteLink.joinDecision({
+    role: "client", code: "ABCD2345", callerId: me, trainerId: trainer, trainerRole: "trainer", linkedTrainerId: other
+  }).code, "already");
+  assert.equal(InviteLink.joinDecision({
+    role: "client", code: "ABCD2345", callerId: me, trainerId: trainer, trainerRole: "trainer", claimedBy: other
+  }).code, "used");
+  assert.equal(InviteLink.joinDecision({
+    role: "client", code: "ABCD2345", callerId: me, trainerId: trainer, trainerRole: "trainer", linkedTrainerId: trainer, claimedBy: me
+  }).ok, true);
 });
 
 test("text invite uses a US number and the cross-platform sms body", function () {
