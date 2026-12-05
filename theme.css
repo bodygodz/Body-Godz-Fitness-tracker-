@@ -84,16 +84,16 @@ textarea::placeholder{
   gap:12px;
   margin:0 -16px 8px;
   padding:10px 16px;
-  background:#322A46;
-  color:#F4F1FA;
-  border-bottom:1px solid #C4B6E8;
+  background:var(--chrome);
+  color:var(--text);
+  border-bottom:1px solid var(--coral);
 }
-.viewas p{margin:0;font-weight:700;color:#C4B6E8}
-.viewas .viewas-sub{margin-top:2px;font-weight:500;font-size:12px;line-height:1.35;color:#F4F1FA}
+.viewas p{margin:0;font-weight:700;color:var(--accent-ink)}
+.viewas .viewas-sub{margin-top:2px;font-weight:500;font-size:12px;line-height:1.35;color:var(--text)}
 .viewas button{
   flex:none;
-  background:#796C9B;
-  color:#F4F1FA;
+  background:var(--btn);
+  color:#FFFFFF;
   border:0;
   border-radius:8px;
   font-weight:700;
