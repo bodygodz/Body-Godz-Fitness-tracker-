@@ -13,14 +13,14 @@
   "use strict";
 
   // Public STUN servers (no account). They let two browsers find a direct
-  // path. Strict NATs and some cellular networks also need a TURN relay;
-  // add one here (urls, username, credential) when an account exists.
+  // path. The page asks get-turn-credentials for short-lived TURN servers
+  // (Cloudflare) and falls back to this list if that key is not set yet.
   var ICE_SERVERS = [
     { urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] },
     { urls: "stun:stun.cloudflare.com:3478" }
   ];
 
-  var RING_MS = 45000;
+  var RING_MS = 30000;
   var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DONE = ["declined", "cancelled", "missed", "ended"];
 

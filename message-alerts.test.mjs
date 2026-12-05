@@ -93,3 +93,22 @@ test("call email escapes names and links to the call", () => {
   assert.ok(mail.html.includes(L.PURPLE));
   assert.ok(mail.text.includes("Join the call"));
 });
+
+test("the phone re-rings every 5 seconds for 30 seconds, then a missed-call alert", () => {
+  assert.strictEqual(L.nextRingAction(0), "wait");
+  assert.strictEqual(L.nextRingAction(4999), "wait");
+  [5, 10, 15, 20, 25].forEach((s) => assert.strictEqual(L.nextRingAction(s * 1000), "push", String(s)));
+  assert.strictEqual(L.nextRingAction(L.RING_FOR_MS), "miss");
+  assert.strictEqual(L.nextRingAction(L.RING_FOR_MS + 1), "miss");
+});
+
+test("the missed-call push replaces the ringing one and is a one-shot", () => {
+  const id = "4d5c2a8e-1111-4222-8333-444455556666";
+  const p = L.missedPushPayload({ callerName: "Kita", callerRole: "trainer", callId: id, conversationId: "c1" });
+  const ring = L.callPushPayload({ callerName: "Kita", callerRole: "trainer", callId: id, conversationId: "c1" });
+  assert.strictEqual(p.title, "Missed video call");
+  assert.strictEqual(p.body, "Kita tried to video call you.");
+  assert.strictEqual(p.tag, ring.tag, "same tag, so it replaces the ringing alert");
+  assert.strictEqual(p.kind, "missed");
+  assert.strictEqual(p.requireInteraction, false);
+});

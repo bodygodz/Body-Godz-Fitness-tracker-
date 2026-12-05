@@ -34,12 +34,13 @@ test("status changes mirror cgf_set_call_status", () => {
   });
 });
 
-test("a call rings only for the callee and only for 45 seconds", () => {
+test("a call rings only for the callee and only for 30 seconds", () => {
   const now = Date.parse("2026-12-05T20:00:00Z");
   const call = { caller_id: "a", callee_id: "b", status: "ringing", created_at: "2026-12-05T19:59:40Z" };
   assert.ok(V.isLiveRing(call, "b", now));
   assert.ok(!V.isLiveRing(call, "a", now), "the caller does not ring");
   assert.ok(!V.isLiveRing(Object.assign({}, call, { status: "active" }), "b", now));
+  assert.ok(!V.isLiveRing(Object.assign({}, call, { created_at: "2026-12-05T19:59:20Z" }), "b", now), "older than 30s");
   assert.ok(!V.isLiveRing(Object.assign({}, call, { created_at: "2026-12-05T19:59:00Z" }), "b", now));
   assert.ok(!V.isLiveRing(Object.assign({}, call, { created_at: "nope" }), "b", now));
 });
@@ -130,6 +131,8 @@ test("page wiring: button in chat, banner, call screen, service worker v12", () 
   assert.ok(html.includes('id="chatCall"'));
   assert.ok(html.includes('id="callRing"') && html.includes('id="callRingYes"') && html.includes('id="callRingNo"'));
   assert.ok(html.includes('id="rtcLayer"') && html.includes('id="rtcEnd"'));
+  assert.ok(html.includes('id="callRingTone"') && html.includes("sounds/call-ring.wav"));
+  assert.ok(html.includes("get-turn-credentials") && html.includes("loadIceServers"));
   assert.ok(html.includes('<script src="video-call.js?v=1"></script>'));
   assert.ok(html.includes("config:{private:true"), "signaling uses a private Realtime channel");
   assert.ok(!html.includes('sw.js?v=11"'));

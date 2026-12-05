@@ -22,6 +22,10 @@ import {
   callChannelsFor,
   callPushPayload,
   channelsFor,
+  missedPushPayload,
+  nextRingAction,
+  RING_FOR_MS,
+  RING_INTERVAL_MS,
   DEFAULT_FROM,
   EMAIL_WINDOW_SECONDS,
   emailOk,
@@ -219,7 +223,71 @@ async function handleCall(record: Json) {
       out.email = sent.sent ? "sent" : sent;
     }
   }
+
+  // One ring loop per call. A retried hook does not start a second one.
+  const claimed = await rpc("cgf_claim_call_ring", { p_call: callId });
+  if (claimed) {
+    out.ring = {
+      callId, calleeId, convoId,
+      callerName: caller.name, callerRole: who.senderRole,
+      push: want.push,
+    };
+  } else {
+    out.ring = "already";
+  }
   return out;
+}
+
+async function callStillRinging(callId: string) {
+  const calls = await rest("video_calls?select=id,status&id=eq." + callId) as Json[];
+  const call = calls && calls[0];
+  return !!(call && call.status === "ringing");
+}
+
+async function runRingLoop(job: Json, cfg: Json) {
+  const callId = String(job.callId || "");
+  const calleeId = String(job.calleeId || "");
+  const convoId = String(job.convoId || "");
+  if (!callId || !calleeId) return { skipped: "bad-ring" };
+  const tick = { pushes: 0, missed: false, stopped: "" as string };
+  let subs: Sub[] = [];
+  if (job.push) {
+    try { subs = await rest("push_subscriptions?select=id,endpoint,keys&user_id=eq." + calleeId) as Sub[]; }
+    catch (_e) { subs = []; }
+  }
+  const ringPayload = callPushPayload({ callerName: job.callerName, callerRole: job.callerRole, callId, conversationId: convoId });
+  for (let elapsed = RING_INTERVAL_MS; elapsed <= RING_FOR_MS; elapsed += RING_INTERVAL_MS) {
+    await new Promise((resolve) => setTimeout(resolve, RING_INTERVAL_MS));
+    if (!(await callStillRinging(callId))) {
+      tick.stopped = "ended";
+      return tick;
+    }
+    const action = nextRingAction(elapsed);
+    if (action === "push") {
+      if (subs && subs.length) {
+        await sendPushes(cfg, subs, ringPayload, pushTopic(convoId));
+        tick.pushes += 1;
+      }
+    } else if (action === "miss") {
+      let status = "";
+      try { status = String(await rpc("cgf_expire_ringing_call", { p_call: callId }) || ""); }
+      catch (_e) { status = ""; }
+      if (status === "missed" && subs && subs.length) {
+        const payload = missedPushPayload({ callerName: job.callerName, callerRole: job.callerRole, callId, conversationId: convoId });
+        await sendPushes(cfg, subs, payload, pushTopic(convoId));
+        tick.missed = true;
+      } else if (status && status !== "missed") {
+        tick.stopped = status;
+      }
+    }
+  }
+  return tick;
+}
+
+function waitUntil(promise: Promise<unknown>) {
+  const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") rt.waitUntil(promise);
+  else void promise;
 }
 
 // Secret-gated test hook: email only to TEST_EMAILS, push only to a
@@ -256,7 +324,13 @@ Deno.serve(async (req) => {
     if (payload.type && payload.type !== "INSERT") return json(200, { skipped: "not-insert" });
     if (payload.table === "video_calls") {
       const rec = (payload.record && typeof payload.record === "object" ? payload.record : {}) as Json;
-      return json(200, { ok: true, call: await handleCall(rec) });
+      const call = await handleCall(rec) as Json;
+      if (call && call.ring && typeof call.ring === "object") {
+        waitUntil(runRingLoop(call.ring as Json, cfg).catch((err) => {
+          console.error("ring loop failed", String((err as Error).message || err));
+        }));
+      }
+      return json(200, { ok: true, call });
     }
     if (payload.table && payload.table !== "direct_messages") return json(200, { skipped: "other-table" });
     const record = (payload.record && typeof payload.record === "object" ? payload.record : payload) as Json;

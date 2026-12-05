@@ -199,3 +199,35 @@ export function buildCallEmail(input) {
     + "\n\nIf you missed it, call back from your chat. Turn call alerts off in the app under Notifications.";
   return { subject: subject, html: html, text: plain };
 }
+
+
+// Phone "ring": re-send the same call push every 5 seconds for 30 seconds,
+// then a final missed-call alert. Email is never part of the repeats.
+export const RING_INTERVAL_MS = 5000;
+export const RING_FOR_MS = 30000;
+
+// elapsed is time since the first (t=0) alert.
+//   5,10,15,20,25 -> another ring push
+//   30            -> mark missed + missed-call push
+//   past 30       -> stop (should not be called)
+export function nextRingAction(elapsedMs) {
+  const t = Number(elapsedMs) || 0;
+  if (t < RING_INTERVAL_MS) return "wait";
+  if (t < RING_FOR_MS) return "push";
+  return "miss";
+}
+
+export function missedPushPayload(input) {
+  const convo = String(input.conversationId || "");
+  const who = senderLabel(input.callerName, input.callerRole);
+  return {
+    title: "Missed video call",
+    body: who + " tried to video call you.",
+    tag: "cgf-call-" + convo,
+    url: callLink(input.callId),
+    conversationId: convo,
+    callId: String(input.callId || ""),
+    kind: "missed",
+    requireInteraction: false
+  };
+}

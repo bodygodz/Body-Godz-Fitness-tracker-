@@ -3833,6 +3833,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <button class="full" id="pickSolo" type="button">Just me — personal tracker</button>
   </div>
 </div>
+<audio id="callRingTone" src="sounds/call-ring.wav" loop preload="auto" playsinline></audio>
 <div class="callring" id="callRing" hidden role="alertdialog" aria-live="assertive" aria-labelledby="callRingName">
   <div class="callringface" id="callRingFace"></div>
   <div class="callringtext"><b id="callRingName">Video call</b><span>is video calling you</span></div>
@@ -17086,10 +17087,27 @@ function openCallScreen(opts){
   $("rtcLayer").hidden = false;
   try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => { rtc.wake = l; }).catch(()=>{}); } catch(e){}
 }
-function makeCallEngine(){
+async function loadIceServers(callId){
+  try {
+    const session = await authSession();
+    if(!session || !VideoCall.isUuid(callId)) return VideoCall.ICE_SERVERS;
+    const res = await fetch(AUTH_PROJECT_URL.replace(/\/$/,"")+"/functions/v1/get-turn-credentials", {
+      method:"POST",
+      headers:{apikey:AUTH_PUBLISHABLE_KEY, Authorization:"Bearer "+session.access_token, "Content-Type":"application/json"},
+      body: JSON.stringify({call_id:callId}),
+      signal: AbortSignal.timeout(8000)
+    });
+    if(!res.ok) return VideoCall.ICE_SERVERS;
+    const data = await res.json();
+    if(data && Array.isArray(data.iceServers) && data.iceServers.length) return data.iceServers;
+  } catch(e){}
+  return VideoCall.ICE_SERVERS;
+}
+function makeCallEngine(iceServers){
   rtc.engine = new VideoCall.Engine({
     role: rtc.role,
     localStream: rtc.local,
+    iceServers: iceServers || VideoCall.ICE_SERVERS,
     send: m => rtc.transport && rtc.transport.send(m),
     onRemote: stream => {
       const remote = $("rtcRemote");
@@ -17170,7 +17188,9 @@ async function startVideoCall(pair){
   try { rtc.transport = await CallBackend.transport(call.id, me, onCallSignal); }
   catch(e){ await finishCall("ended", e.message); return; }
   if(!rtc.call || rtc.call.id!==call.id) return;
-  makeCallEngine();
+  const ice = await loadIceServers(call.id);
+  if(!rtc.call || rtc.call.id!==call.id) return;
+  makeCallEngine(ice);
   callLater(() => { if(rtc.call && rtc.call.id===call.id && rtc.status==="ringing") finishCall("missed"); }, VideoCall.RING_MS);
   callLater(checkCallRow, 3000, true);
 }
@@ -17191,7 +17211,9 @@ async function answerVideoCall(call, name){
   try { rtc.transport = await CallBackend.transport(call.id, me, onCallSignal); }
   catch(e){ await finishCall("ended", e.message); return; }
   if(!rtc.call || rtc.call.id!==call.id) return;
-  makeCallEngine();
+  const ice = await loadIceServers(call.id);
+  if(!rtc.call || rtc.call.id!==call.id) return;
+  makeCallEngine(ice);
   // Say "ready" until the caller's offer lands (covers a slow join).
   let tries = 0;
   const ready = () => {
@@ -17242,6 +17264,7 @@ async function showCallRing(call){
   $("callRingName").textContent = name;
   $("callRingFace").innerHTML = faceHtml(name, avatarUrlFor(call.caller_id), 48);
   $("callRing").hidden = false;
+  startRingTone();
   try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch(e){}
   if(ringTimer) clearTimeout(ringTimer);
   const left = Math.max(1000, VideoCall.RING_MS - (Date.now() - (Date.parse(call.created_at) || Date.now())));
@@ -17249,11 +17272,27 @@ async function showCallRing(call){
     if(ringing && ringing.call.id===call.id){ hideCallRing(); toast("Missed video call from "+name); }
   }, left);
 }
+function startRingTone(){
+  const el = $("callRingTone");
+  if(!el) return;
+  try {
+    el.loop = true;
+    el.currentTime = 0;
+    const play = el.play();
+    if(play && play.catch) play.catch(()=>{});
+  } catch(e){}
+}
+function stopRingTone(){
+  const el = $("callRingTone");
+  if(!el) return;
+  try { el.pause(); el.currentTime = 0; } catch(e){}
+}
 function hideCallRing(){
   const was = !!ringing;
   ringing = null;
   if(ringTimer){ clearTimeout(ringTimer); ringTimer = null; }
   if($("callRing")) $("callRing").hidden = true;
+  stopRingTone();
   if(was){ try { navigator.vibrate && navigator.vibrate(0); } catch(e){} }
 }
 async function ensureCallWatch(){
