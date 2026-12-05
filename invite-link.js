@@ -12,7 +12,7 @@
   var CODE_LENGTH = 8;
   var PENDING_MS = 14 * 24 * 60 * 60 * 1000;
   var APP_HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
-  var LINK_VERSION = "3";
+  var LINK_VERSION = "4";
 
   function normalizeInviteCode(raw) {
     return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");

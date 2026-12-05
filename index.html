@@ -2740,7 +2740,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
           <div class="cfwho">
             <div class="cfphoto" id="cfPhoto"><span class="cfinitials" id="cfInitials">C</span></div>
             <div class="grow">
-              <div class="cfname"><span id="cfName">Client</span> <button type="button" class="sm" id="cfEdit">Edit</button></div>
+              <div class="cfname"><span id="cfName">Client</span> <button type="button" class="sm" id="cfEdit">Edit</button> <button type="button" class="sm danger" id="cfRemove">Remove</button></div>
               <form id="cfNameForm" hidden>
                 <div class="field"><label class="f" for="cfNameInput">Name</label><input id="cfNameInput" maxlength="40" autocomplete="name"></div>
                 <div class="row">
@@ -3540,7 +3540,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
-<script src="invite-link.js?v=3"></script>
+<script src="invite-link.js?v=4"></script>
 <script>
 (function(){
 "use strict";
@@ -4579,6 +4579,11 @@ $("page-clients").addEventListener("click", (e)=>{
   if(group && group.closest("#cgList")){
     clientGroupId = group.dataset.cg || "coaching";
     paintClientGroups().catch(()=>{});
+    return;
+  }
+  const remove = e.target.closest("[data-cgremove]");
+  if(remove){
+    run(() => removeClientFromRoster(remove.dataset.cgremove, remove.dataset.cgname));
     return;
   }
   const act = e.target.closest("[data-cgact]");
@@ -9265,7 +9270,7 @@ function inviteJoinUrl(code){
   const clean = normalizeCode(code);
   const q = [];
   if(clean) q.push("join="+encodeURIComponent(clean));
-  q.push("v=3");
+  q.push("v=4");
   return location.origin + location.pathname + "?" + q.join("&");
 }
 function inviteShareMessage(code){
@@ -9309,6 +9314,40 @@ function removeClientOnThisPhone(id){
   const ids = removedClientIds();
   if(ids.indexOf(id)<0) ids.push(String(id));
   localStorage.setItem(REMOVED_CLIENTS_KEY, JSON.stringify(ids));
+}
+function clientAccountId(id){
+  const raw = String(id||"");
+  if(raw.indexOf("acct:")===0) return raw.slice(5);
+  return "";
+}
+async function removeClientFromRoster(id, name){
+  if(!trainerHere() || !id) return;
+  const who = String(name||"").trim() || "this client";
+  if(!confirm("Remove "+who+" from your clients?")) return;
+  const accountId = clientAccountId(id);
+  if(accountId){
+    try {
+      await sbAuth("rpc/cgf_remove_client", { method: "POST", body: { target_client: accountId } });
+    } catch(e){
+      const missing = window.InviteLink ? InviteLink.isMissingRpc(e) : (e && (e.code==="missing" || e.code==="PGRST202"));
+      if(missing){
+        toast("Could not remove that client yet. The remove step has not been added to the database.");
+        return;
+      }
+      throw e;
+    }
+  } else {
+    removeClientOnThisPhone(id);
+  }
+  if(ID.activePairId===id){
+    ID.activePairId = "";
+    pairOpen = false;
+    clientFileMode = false;
+    persistIdentity();
+  }
+  toast("Removed");
+  if(currentTab==="coach" || currentTab==="clients" || currentTab==="overview") render();
+  else if(signedInTrainer()) go("clients");
 }
 const MENU_ROLE_KEY = "curlyGirlFitness.menuRole.v1";
 function menuRole(){
@@ -10758,7 +10797,7 @@ function clientGroupHtml(id, pairs){
     const list = people.length
       ? '<div class="tz-ctable"><span>Name</span><span>Program</span><span>Phase</span></div>'+people.map(p=>{
           const parts = clientProgramParts(p);
-          return '<div class="tz-client"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
+          return '<div class="tz-client"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><div class="tz-cacts"><button type="button" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'">Remove</button><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
         }).join("")
       : '<p class="cgempty">No clients here yet.<button type="button" class="primary emptyact" data-cgadd>Add a client</button></p>';
     panel = '<div class="cgpanel">'+extra+list+'</div>';
@@ -11116,7 +11155,7 @@ async function paintTrainerList(){
     $("trList").innerHTML = '<div class="empty">No clients yet.</div>';
     return;
   }
-  $("trList").innerHTML = '<ul class="list">'+pairs.map(p=>'<li><div class="grow"><div class="name">'+esc(p.clientName)+'</div><div class="meta">'+esc(p.inviteCode)+(p.clientDevice?' · joined':' · waiting to join')+'</div></div><button class="sm" type="button" data-open="'+esc(p.id)+'">Open</button><button class="sm danger" type="button" data-del="'+esc(p.id)+'" data-name="'+esc(p.clientName||"this client")+'">Delete</button></li>').join("")+'</ul>';
+  $("trList").innerHTML = '<ul class="list">'+pairs.map(p=>'<li><div class="grow"><div class="name">'+esc(p.clientName)+'</div><div class="meta">'+esc(p.inviteCode)+(p.clientDevice?' · joined':' · waiting to join')+'</div></div><button class="sm" type="button" data-open="'+esc(p.id)+'">Open</button><button class="sm danger" type="button" data-del="'+esc(p.id)+'" data-name="'+esc(p.clientName||"this client")+'">Remove</button></li>').join("")+'</ul>';
 }
 async function paintPair(){
   const pair = await Link.loadPair(ID.activePairId);
@@ -11512,6 +11551,11 @@ $("cfMealPlan").onclick = () => {
   trainerMealKind = "";
   go("meals");
 };
+if($("cfRemove")) $("cfRemove").onclick = () => {
+  if(!trainerHere() || !ID.activePairId) return;
+  const name = ($("cfName") && $("cfName").textContent) || "this client";
+  run(() => removeClientFromRoster(ID.activePairId, name));
+};
 $("cfEdit").onclick = () => {
   cfEditing = true;
   $("cfNameInput").value = $("cfName").textContent || "";
@@ -11641,12 +11685,7 @@ $("page-coach").addEventListener("click", (e)=>{
     if(!trainerHere()) return;
     const id = del.dataset.del;
     const name = del.dataset.name || "this client";
-    if(!confirm("Remove "+name+" from your client list?")) return;
-    removeClientOnThisPhone(id);
-    if(ID.activePairId===id){ ID.activePairId = ""; pairOpen = false; persistIdentity(); }
-    toast("Removed from this phone");
-    renderCoach();
-    refreshCoachData().catch(()=>{});
+    run(() => removeClientFromRoster(id, name));
     return;
   }
   const open = e.target.closest("[data-open]");

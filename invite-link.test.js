@@ -9,7 +9,7 @@ const HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
 test("share and copy carry exactly one invite link", function () {
   const code = "TBMQ2XA8";
   const link = InviteLink.inviteJoinUrl(code, HOME);
-  assert.equal(link, HOME + "?join=TBMQ2XA8&v=3");
+  assert.equal(link, HOME + "?join=TBMQ2XA8&v=4");
   const message = "Join your trainer on Curly Gurl Fitness\n" + link;
   assert.equal(InviteLink.inviteShareText(), "Join your trainer on Curly Gurl Fitness");
   assert.equal(InviteLink.inviteShareMessage(code, HOME), message);
@@ -76,7 +76,7 @@ test("duplicate and missing-rpc errors are recognized", function () {
 
 test("the page wires share, copy, and the join landing to these helpers", function () {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-  assert.equal(html.indexOf('src="invite-link.js?v=3"') >= 0, true);
+  assert.equal(html.indexOf('src="invite-link.js?v=4"') >= 0, true);
   assert.equal(html.indexOf("InviteLink.sharePayload") >= 0, true);
   assert.equal(html.indexOf("mintInviteCode") >= 0, true);
   assert.equal(html.indexOf("applyPendingInvite") >= 0, true);
@@ -110,4 +110,14 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
   assert.equal(home.indexOf('property="og:title" content="Curly Gurl Fitness"') >= 0, true);
   assert.equal(home.indexOf('property="og:description" content="Train with your coach. Workouts, meals, and check-ins in one place."') >= 0, true);
   assert.equal(home.indexOf('property="og:url"') < 0, true);
+  const page = pages[0];
+  assert.equal(page.indexOf('Remove "+who+" from your clients?') >= 0, true);
+  assert.equal(page.indexOf('id="cfRemove"') >= 0, true);
+  assert.equal(page.indexOf("data-cgremove=") >= 0, true);
+  const removeSql = fs.readFileSync(path.join(__dirname, "supabase/remove-client.sql"), "utf8");
+  assert.equal(removeSql.indexOf("cgf_remove_client") >= 0, true);
+  assert.equal(removeSql.indexOf("auth.uid()") >= 0, true);
+  assert.equal(/delete\s+from\s+public\.private_logs/i.test(removeSql), false);
+  assert.equal(/delete\s+from\s+auth\.users/i.test(removeSql), false);
+  assert.equal(removeSql.indexOf("set trainer_id = null") >= 0, true);
 });
