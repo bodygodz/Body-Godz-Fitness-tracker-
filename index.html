@@ -1595,6 +1595,20 @@ body.login-open .headlogin{display:none !important}
 .inviteqr{margin:16px 0 4px; padding:0; display:flex; flex-direction:column; align-items:center; gap:8px}
 .inviteqr canvas{display:block; width:180px; height:180px; border-radius:12px; background:#F4F1FA; border:1.5px solid var(--field-border); box-shadow:0 0 0 1px rgba(196,182,232,.35),0 8px 22px rgba(138,123,176,.35); image-rendering:pixelated}
 .inviteqr figcaption{margin:0; font:600 13px/18px var(--font); color:var(--accent-ink)}
+body:not(.trainer-bar) #menuQuickInvite{display:none !important}
+#quickInvite{
+  position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center;
+  padding:24px 20px calc(24px + var(--safe-b)); background:var(--bg); color:var(--text); overflow:auto;
+}
+#quickInvite[hidden]{display:none !important}
+.qinvite-card{width:min(440px,100%); display:flex; flex-direction:column; align-items:center; text-align:center; gap:12px}
+#quickInviteName{margin:0; font:800 28px/34px var(--font); color:var(--text); letter-spacing:-.02em; text-transform:none}
+#quickInviteLine{margin:0; font:600 16px/22px var(--font); color:var(--accent-ink)}
+#quickInviteQr canvas{
+  display:block; max-width:min(78vw,420px); height:auto; background:#fff; border-radius:16px;
+  box-shadow:0 0 0 1px rgba(196,182,232,.55), 0 0 28px rgba(138,123,176,.45);
+}
+#quickInvite .btn-primary,#quickInvite .btn-ghost{width:100%}
 .cfinitials{width:72px; height:72px; border-radius:50%; background:var(--accent-16); color:var(--accent-ink); display:grid; place-items:center; font:700 20px/1 var(--font)}
 #cfNoteInput{min-height:120px; resize:none}
 .weekdots .dot{width:6px; height:6px; border-radius:50%; background:transparent; display:block; margin:4px auto 0; border:0}
@@ -3246,6 +3260,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   </div>
   <section class="menugroup trainer-only" id="trainerMenu" hidden>
     <p class="menulabel">Trainer</p>
+    <button type="button" class="navitem" id="menuQuickInvite"><span class="grow">Quick invite</span></button>
     <button type="button" class="navitem" data-tab="overview"><span class="grow">Overview</span></button>
     <button type="button" class="navitem" data-tab="coach"><span class="grow">Messages</span></button>
     <button type="button" class="navitem" id="menuGroups"><span class="grow">Groups</span></button>
@@ -3391,6 +3406,16 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   </div>
   <button type="button" class="menulogout" id="menuLogout">Log out</button>
 </nav>
+<div id="quickInvite" hidden role="dialog" aria-modal="true" aria-labelledby="quickInviteName">
+  <div class="qinvite-card">
+    <h2 id="quickInviteName"></h2>
+    <p id="quickInviteLine">Scan to join my training on Curly Gurl Fitness</p>
+    <div id="quickInviteQr"></div>
+    <p class="fielderr" id="quickInviteErr" hidden></p>
+    <button type="button" class="btn-primary full" id="quickInviteCopy" disabled>Copy link</button>
+    <button type="button" class="btn-ghost full" id="quickInviteClose">Close</button>
+  </div>
+</div>
 <div class="foodlog" id="foodLog" hidden>
   <div class="foodlog-top">
     <button type="button" class="foodlog-back" id="foodLogBack" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -3622,7 +3647,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
 <script src="qrcode.js?v=1"></script>
-<script src="invite-qr.js?v=1"></script>
+<script src="invite-qr.js?v=2"></script>
 <script src="invite-link.js?v=6"></script>
 <script src="role-nav.js"></script>
 <script src="direct-chat.js"></script>
@@ -12053,6 +12078,124 @@ if($("inviteText")) $("inviteText").onclick = () => {
   if(input) input.removeAttribute("aria-invalid");
   openSmsHref(href);
 };
+let quickInviteCode = "";
+function quickInviteDisplayName(){
+  const named = signedInTrainerName();
+  if(named) return named;
+  const greet = greetingName();
+  if(greet && greet!=="there") return greet;
+  return "Trainer";
+}
+function trainerInitials(name){
+  const parts = String(name||"").trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return "T";
+  if(parts.length===1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0)+parts[parts.length-1].charAt(0)).toUpperCase();
+}
+function loadQuickInvitePhoto(){
+  const src = currentAvatar();
+  if(!src || src.indexOf("default-avatar.png")>=0) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    if(/^https?:\/\//.test(src)) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img.width ? img : null);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+async function paintQuickInviteQr(url, name){
+  const host = $("quickInviteQr");
+  if(!host || !window.InviteQr || !InviteQr.draw) return;
+  host.replaceChildren();
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Join your trainer " + name);
+  host.appendChild(canvas);
+  InviteQr.draw(canvas, url, { scale: 8, quiet: 4, light: "#FFFFFF", dark: "#000000", level: "H" });
+  const photo = await loadQuickInvitePhoto();
+  if(InviteQr.drawCenterMark){
+    InviteQr.drawCenterMark(canvas, {
+      image: photo,
+      initials: trainerInitials(name),
+      ratio: 0.15,
+      color: "#8A7BB0",
+      text: "#FFFFFF",
+      pad: "#FFFFFF"
+    });
+  }
+}
+async function ensureQuickInviteCode(){
+  if(!signedInTrainer()) throw new Error("Sign in as a trainer to share an invite.");
+  if(quickInviteCode) return quickInviteCode;
+  const auth = currentAuth();
+  const storeKey = "curlyGirlFitness.quickInvite." + String(auth && auth.email || "").toLowerCase();
+  let remembered = "";
+  try { remembered = normalizeCode(localStorage.getItem(storeKey) || ""); } catch(e){}
+  let codes = null;
+  try {
+    const rows = await sbAuth("invites?select=code,created_at&order=created_at.asc");
+    codes = (Array.isArray(rows) ? rows : []).map(row => normalizeCode(row && row.code)).filter(code => code.length >= 4);
+  } catch(e){}
+  let code = "";
+  if(codes){
+    if(remembered && codes.indexOf(remembered)>=0) code = remembered;
+    else if(codes.length) code = codes[0];
+    else code = await mintInviteCode();
+  } else if(remembered) code = remembered;
+  else code = await mintInviteCode();
+  quickInviteCode = normalizeCode(code);
+  try { localStorage.setItem(storeKey, quickInviteCode); } catch(e){}
+  return quickInviteCode;
+}
+async function openQuickInvite(){
+  if(!signedInTrainer()) return;
+  closeMenu();
+  const sheet = $("quickInvite");
+  if(!sheet) return;
+  const name = quickInviteDisplayName();
+  if($("quickInviteName")) $("quickInviteName").textContent = "Join your trainer " + name;
+  sheet.hidden = false;
+  document.body.style.overflow = "hidden";
+  const err = $("quickInviteErr");
+  if(err){ err.hidden = true; err.textContent = ""; }
+  const copy = $("quickInviteCopy");
+  if(copy) copy.disabled = true;
+  sheet.dataset.url = "";
+  try {
+    const code = await ensureQuickInviteCode();
+    const url = inviteJoinUrl(code);
+    sheet.dataset.url = url;
+    await paintQuickInviteQr(url, name);
+    if(copy) copy.disabled = false;
+  } catch(e){
+    if(err){
+      err.hidden = false;
+      err.textContent = (e && e.message) || "Could not create the invite.";
+    }
+  }
+  const closeBtn = $("quickInviteClose");
+  if(closeBtn) closeBtn.focus();
+}
+function closeQuickInvite(){
+  const sheet = $("quickInvite");
+  if(sheet) sheet.hidden = true;
+  if(!$("navMenu") || $("navMenu").hidden) document.body.style.overflow = "";
+}
+if($("menuQuickInvite")) $("menuQuickInvite").onclick = () => { openQuickInvite(); };
+if($("quickInviteClose")) $("quickInviteClose").onclick = () => closeQuickInvite();
+if($("quickInviteCopy")) $("quickInviteCopy").onclick = () => {
+  const url = ($("quickInvite") && $("quickInvite").dataset.url) || "";
+  if(!/^https?:\/\//.test(url)){ toast("No invite link"); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>toast("Copied"), ()=>toast(url));
+  } else toast(url);
+};
+document.addEventListener("keydown", (e) => {
+  if(e.key!=="Escape") return;
+  const sheet = $("quickInvite");
+  if(!sheet || sheet.hidden) return;
+  closeQuickInvite();
+});
 $("ovMenu").onclick = () => { if(signedInTrainer()) $("menuBtn").click(); };
 $("ovAdd").onclick = () => overviewAddClient();
 $("ovFilter").onclick = () => {
