@@ -10,7 +10,7 @@
   overflow:hidden;
   pointer-events:none;
   user-select:none;
-  background:transparent;
+  background:var(--bg, #07070A);
 }
 
 /* Page content sits above the layer. Chrome (header, tab bar, sheets) already has a higher z-index. */
@@ -43,7 +43,7 @@ body.welcome-on #welcomeFront{
   height:min(78vw,520px);
   left:-18vw;
   top:-12vh;
-  background:radial-gradient(circle, rgba(196,182,232,.72) 0%, rgba(230,226,240,.34) 42%, transparent 70%);
+  background:radial-gradient(circle, rgba(196,182,232,.72) 0%, rgba(138,123,176,.34) 42%, transparent 70%);
   animation:live-drift-a 32s ease-in-out infinite;
 }
 
@@ -52,7 +52,7 @@ body.welcome-on #welcomeFront{
   height:min(70vw,480px);
   right:-20vw;
   bottom:-8vh;
-  background:radial-gradient(circle, rgba(138,123,176,.38) 0%, rgba(230,226,240,.28) 46%, transparent 72%);
+  background:radial-gradient(circle, rgba(138,123,176,.38) 0%, rgba(138,123,176,.28) 46%, transparent 72%);
   animation:live-drift-b 44s ease-in-out infinite;
 }
 
@@ -61,7 +61,7 @@ body.welcome-on #welcomeFront{
   height:min(46vw,320px);
   left:46%;
   top:38%;
-  background:radial-gradient(circle, rgba(121,108,155,.22) 0%, rgba(230,226,240,.16) 50%, transparent 72%);
+  background:radial-gradient(circle, rgba(121,108,155,.22) 0%, rgba(138,123,176,.16) 50%, transparent 72%);
   animation:live-drift-c 36s ease-in-out infinite;
 }
 
@@ -70,7 +70,7 @@ body.welcome-on #welcomeFront{
   left:0;
   right:0;
   overflow:hidden;
-  color:#6E5F96;
+  color:var(--accent-ink);
   opacity:.4;
   -webkit-mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
   mask-image:linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
@@ -122,15 +122,17 @@ body.welcome-on #welcomeFront{
 
 /* Login: a soft banner above the card, still quiet enough to leave the form in front. */
 body.welcome-on .live-ticker-a{
-  opacity:.5;
-  background:linear-gradient(90deg, transparent, rgba(230,226,240,.72) 10%, rgba(230,226,240,.72) 90%, transparent);
+  opacity:.8;
+  color:#E4D9FB;
+  text-shadow:0 0 14px rgba(196,182,232,.85);
+  background:linear-gradient(90deg, transparent, rgba(138,123,176,.28) 12%, rgba(138,123,176,.28) 88%, transparent);
 }
 
-body.welcome-on .live-ticker-b{opacity:.32}
+body.welcome-on .live-ticker-b{opacity:.45;color:#C4B6E8;text-shadow:0 0 12px rgba(196,182,232,.7)}
 
 /* Signed-in pages are denser. Same layer, calmer and slower, so cards and type stay easy to read. */
 body.app-on .live-glow{opacity:.42}
-body.app-on .live-ticker{opacity:.14;background:none}
+body.app-on .live-ticker{opacity:.26;background:none;color:#C4B6E8;text-shadow:0 0 12px rgba(196,182,232,.55)}
 body.app-on .live-ticker-a{
   top:34%;
   bottom:auto;
