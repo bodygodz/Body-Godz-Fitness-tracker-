@@ -41,3 +41,5 @@ Open `index.html` in a browser, or serve this folder and open two tabs to try de
 ## Deploy
 
 Served by GitHub Pages from the `main` branch root.
+
+Each deploy must bump `version.json`, `CGF_VERSION` in `index.html`, the `sw.js?v=` query, and `CGF_SHELL` in `sw.js` together. That is what lets people already using the app see a "New version available, tap to refresh" prompt instead of needing a new link.
