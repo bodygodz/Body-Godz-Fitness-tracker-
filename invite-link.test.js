@@ -6,21 +6,23 @@ const InviteLink = require("./invite-link.js");
 
 const HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
 
-test("share message includes the app link and the code", function () {
-  const code = "P2625A";
+test("share message names Curly Gurl Fitness and keeps the link for copy", function () {
+  const code = "TBMQ2XA8";
   const link = InviteLink.inviteJoinUrl(code, HOME);
-  assert.equal(link, HOME + "?join=P2625A");
-  const text = InviteLink.inviteShareMessage(code, HOME);
-  assert.equal(text.indexOf(code) >= 0, true);
-  assert.equal(text.indexOf(link) >= 0, true);
-  const payload = InviteLink.sharePayload("p2625a", HOME + "index.html#coach");
+  assert.equal(link, HOME + "?join=TBMQ2XA8&v=2");
+  const sentence = "Join me on Curly Gurl Fitness. Your invite code is TBMQ2XA8.";
+  assert.equal(InviteLink.inviteShareText(code), sentence);
+  assert.equal(InviteLink.inviteShareMessage(code, HOME), sentence + "\n" + link);
+  const payload = InviteLink.sharePayload("tbmq2xa8", HOME + "index.html#coach");
+  assert.equal(payload.title, "Curly Gurl Fitness");
+  assert.equal(payload.text, sentence);
+  assert.equal(payload.text.indexOf("http") < 0, true);
   assert.equal(payload.url, link);
-  assert.equal(payload.text.indexOf(link) >= 0, true);
-  assert.equal(payload.title.indexOf("P2625A") >= 0, true);
 });
 
 test("join query keeps a real code and ignores the bare client flag", function () {
   assert.equal(InviteLink.inviteCodeFromSearch("?join=p2625a"), "P2625A");
+  assert.equal(InviteLink.inviteCodeFromSearch("?join=TBMQ2XA8&v=2"), "TBMQ2XA8");
   assert.equal(InviteLink.inviteCodeFromSearch("?join=ab-12"), "AB12");
   assert.equal(InviteLink.inviteCodeFromSearch("?join"), "");
   assert.equal(InviteLink.inviteCodeFromSearch("?join="), "");
@@ -73,7 +75,7 @@ test("duplicate and missing-rpc errors are recognized", function () {
 
 test("the page wires share, copy, and the join landing to these helpers", function () {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-  assert.equal(html.indexOf('src="invite-link.js?v=1"') >= 0, true);
+  assert.equal(html.indexOf('src="invite-link.js?v=2"') >= 0, true);
   assert.equal(html.indexOf("InviteLink.sharePayload") >= 0, true);
   assert.equal(html.indexOf("mintInviteCode") >= 0, true);
   assert.equal(html.indexOf("applyPendingInvite") >= 0, true);
@@ -82,4 +84,29 @@ test("the page wires share, copy, and the join landing to these helpers", functi
   assert.equal(sql.indexOf("issued_invite_codes") >= 0, true);
   assert.equal(sql.indexOf("cgf_create_invite") >= 0, true);
   assert.equal(sql.indexOf("cgf_join_trainer") < 0, true);
+});
+
+test("static preview tags name Curly Gurl Fitness and point at the wide card", function () {
+  const png = fs.readFileSync(path.join(__dirname, "images/og-card.png"));
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  const image = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-card.png?v=2";
+  const pages = ["index.html", "beta/index.html"].map(function (name) {
+    return fs.readFileSync(path.join(__dirname, name), "utf8");
+  });
+  pages.forEach(function (src) {
+    const head = src.slice(0, src.indexOf("<body"));
+    assert.equal(head.indexOf('property="og:site_name" content="Curly Gurl Fitness"') >= 0, true);
+    assert.equal(head.indexOf('property="og:image" content="' + image + '"') >= 0, true);
+    assert.equal(head.indexOf('property="og:image:width" content="1200"') >= 0, true);
+    assert.equal(head.indexOf('property="og:image:height" content="630"') >= 0, true);
+    assert.equal(head.indexOf('property="og:type" content="website"') >= 0, true);
+    assert.equal(head.indexOf('name="twitter:card" content="summary_large_image"') >= 0, true);
+    assert.equal(head.indexOf("<title>") >= 0, true);
+  });
+  const home = pages[0].slice(0, pages[0].indexOf("<body"));
+  assert.equal(home.indexOf("<title>Curly Gurl Fitness</title>") >= 0, true);
+  assert.equal(home.indexOf('property="og:title" content="Curly Gurl Fitness"') >= 0, true);
+  assert.equal(home.indexOf('property="og:description" content="Train with your coach. Workouts, meals, and check-ins in one place."') >= 0, true);
+  assert.equal(home.indexOf('property="og:url" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/"') >= 0, true);
 });

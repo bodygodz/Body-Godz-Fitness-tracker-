@@ -20,16 +20,22 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <title>Curly Gurl Fitness</title>
+<meta name="description" content="Train with your coach. Workouts, meals, and check-ins in one place.">
 <meta property="og:title" content="Curly Gurl Fitness">
+<meta property="og:description" content="Train with your coach. Workouts, meals, and check-ins in one place.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/">
-<meta property="og:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-logo.png">
+<meta property="og:site_name" content="Curly Gurl Fitness">
+<meta property="og:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-card.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="1200">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Curly Gurl Fitness">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Curly Gurl Fitness">
-<meta name="twitter:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-logo.png">
+<meta name="twitter:description" content="Train with your coach. Workouts, meals, and check-ins in one place.">
+<meta name="twitter:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-card.png?v=2">
+<meta name="twitter:image:alt" content="Curly Gurl Fitness">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <style>
 :root{
@@ -3535,7 +3541,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
-<script src="invite-link.js?v=1"></script>
+<script src="invite-link.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -9258,17 +9264,20 @@ function makeCode(){
 function inviteJoinUrl(code){
   if(window.InviteLink) return InviteLink.inviteJoinUrl(code, location.href);
   const clean = normalizeCode(code);
-  return location.origin + location.pathname + (clean ? "?join="+encodeURIComponent(clean) : "");
+  const q = [];
+  if(clean) q.push("join="+encodeURIComponent(clean));
+  q.push("v=2");
+  return location.origin + location.pathname + "?" + q.join("&");
 }
 function inviteShareMessage(code){
   if(window.InviteLink) return InviteLink.inviteShareMessage(code, location.href);
   const clean = normalizeCode(code);
-  return "Join me on Curly Gurl Fitness. Invite code: "+clean+"\n"+inviteJoinUrl(clean);
+  return "Join me on Curly Gurl Fitness. Your invite code is "+clean+".\n"+inviteJoinUrl(clean);
 }
 function inviteShareData(code){
   if(window.InviteLink) return InviteLink.sharePayload(code, location.href);
   const clean = normalizeCode(code);
-  return {title:"Curly Gurl Fitness invite "+clean, text:inviteShareMessage(clean), url:inviteJoinUrl(clean)};
+  return {title:"Curly Gurl Fitness", text:"Join me on Curly Gurl Fitness. Your invite code is "+clean+".", url:inviteJoinUrl(clean)};
 }
 function loadIdentity(){
   let session = readStore(sessionStorage, SESSION_KEY);
