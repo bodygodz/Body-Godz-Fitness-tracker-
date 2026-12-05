@@ -31,7 +31,7 @@ test("the logged-out nav uses the reference labels in order", function () {
   assert.equal(nav.indexOf("As seen in"), -1);
   assert.equal(html.indexOf('id="mktSignIn"') >= 0, true);
   assert.equal(html.indexOf('id="mktStart"') >= 0, true);
-  assert.equal(html.indexOf('href="marketing-chrome.css?v=1"') >= 0, true);
+  assert.equal(html.indexOf('href="marketing-chrome.css?v=3"') >= 0, true);
   assert.equal(html.indexOf('src="marketing-chrome.js?v=1"') >= 0, true);
 });
 
@@ -44,7 +44,9 @@ test("the logged-out footer keeps the five columns and the signature", function 
   assert.equal(foot.indexOf("Trainerize"), -1);
   assert.equal(foot.indexOf("As seen in"), -1);
   assert.equal(html.indexOf('id="frontCreator"') >= 0, true);
-  assert.equal(html.indexOf("images/welcome-script.png") >= 0, true);
+  assert.equal(html.indexOf("class=\"welcome-script\"") >= 0, true);
+  assert.equal(html.indexOf("images/welcome-script.png") >= 0, false);
+  assert.equal(html.indexOf("Welcome home. That is Curly Gurl Fitness.") >= 0, true);
   assert.equal(html.indexOf("images/marquita-foster.png") >= 0, true);
   const css = read("marketing-chrome.css");
   assert.equal(css.indexOf("#8A7BB0") >= 0, true);
@@ -56,8 +58,15 @@ test("the logged-out footer keeps the five columns and the signature", function 
 test("the service worker version is bumped and still stays on the network", function () {
   const html = read("index.html");
   const sw = read("sw.js");
-  assert.equal(html.indexOf('register("sw.js?v=7")') >= 0, true);
-  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v7"') >= 0, true);
+  assert.equal(html.indexOf('register("sw.js?v=9")') >= 0, true);
+  assert.equal(html.indexOf('href="trainerize.css?v=7"') >= 0, true);
+  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v9"') >= 0, true);
+  const tz = read("trainerize.css");
+  assert.equal(tz.indexOf('font-family:"Alex Brush"') >= 0, true);
+  assert.equal(tz.indexOf("fonts/AlexBrush-Regular.woff2") >= 0, true);
+  assert.equal(html.indexOf('class="brand-s"') >= 0, true);
+  assert.equal(html.indexOf("images/brand-flex-woman.webp") >= 0, true);
+  assert.equal(html.indexOf("images/brand-flex-woman.png") >= 0, true);
   assert.equal(sw.indexOf("skipWaiting") >= 0, true);
   assert.equal(sw.indexOf("clients.claim") >= 0, true);
   assert.equal(sw.indexOf('addEventListener("fetch"') >= 0, true);
