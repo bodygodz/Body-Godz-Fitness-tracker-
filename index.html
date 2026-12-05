@@ -3540,7 +3540,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
-<script src="invite-link.js?v=4"></script>
+<script src="invite-link.js?v=5"></script>
 <script>
 (function(){
 "use strict";
@@ -9270,7 +9270,7 @@ function inviteJoinUrl(code){
   const clean = normalizeCode(code);
   const q = [];
   if(clean) q.push("join="+encodeURIComponent(clean));
-  q.push("v=4");
+  q.push("v=5");
   return location.origin + location.pathname + "?" + q.join("&");
 }
 function inviteShareMessage(code){
@@ -10797,7 +10797,7 @@ function clientGroupHtml(id, pairs){
     const list = people.length
       ? '<div class="tz-ctable"><span>Name</span><span>Program</span><span>Phase</span></div>'+people.map(p=>{
           const parts = clientProgramParts(p);
-          return '<div class="tz-client"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><div class="tz-cacts"><button type="button" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'">Remove</button><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
+          return '<div class="tz-client"><div class="tz-crowline"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><button type="button" class="tz-cremove" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'" aria-label="Remove '+esc(p.clientName||"this client")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>Remove</button></div><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
         }).join("")
       : '<p class="cgempty">No clients here yet.<button type="button" class="primary emptyact" data-cgadd>Add a client</button></p>';
     panel = '<div class="cgpanel">'+extra+list+'</div>';
