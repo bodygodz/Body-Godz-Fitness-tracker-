@@ -1,0 +1,319 @@
+/* Logged-out marketing bar and footer. Signed-in screens hide .welcome-only. */
+
+.mkt-nav,
+.mkt-foot{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  color:#fff;
+}
+body.welcome-on .mkt-nav{
+  display:block;
+  position:sticky;
+  top:0;
+  z-index:40;
+  background:#160A22;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.mkt-bar{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  min-height:68px;
+  padding:0 16px;
+}
+.mkt-brand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  color:#fff;
+  text-decoration:none;
+  font-weight:700;
+  font-size:16px;
+  letter-spacing:-.01em;
+  line-height:1.2;
+}
+.mkt-brand img{
+  width:36px;
+  height:36px;
+  border-radius:50%;
+  object-fit:cover;
+  flex:none;
+  background:#fff;
+}
+.mkt-brand span{white-space:nowrap}
+.mkt-ham{
+  margin-left:auto;
+  width:44px;
+  height:44px;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:8px !important;
+  background:transparent !important;
+  color:#fff !important;
+  box-shadow:none !important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.mkt-ham svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round}
+.mkt-ham-x{display:none}
+.mkt-nav.is-open .mkt-ham-bars{display:none}
+.mkt-nav.is-open .mkt-ham-x{display:block}
+.mkt-menu{display:none}
+.mkt-nav.is-open .mkt-menu{
+  display:block;
+  position:absolute;
+  left:0;
+  right:0;
+  top:100%;
+  max-height:calc(100dvh - 68px);
+  overflow:auto;
+  background:#160A22;
+  border-top:1px solid rgba(255,255,255,.08);
+  box-shadow:0 18px 40px rgba(0,0,0,.45);
+  padding:6px 16px 20px;
+}
+.mkt-links{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  flex-direction:column;
+}
+.mkt-drop{position:relative}
+.mkt-dropbtn,
+.mkt-link,
+.mkt-signin{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  width:100%;
+  min-height:48px;
+  padding:8px 0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#fff !important;
+  font:700 13px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif !important;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-decoration:none;
+  text-align:left;
+  cursor:pointer;
+}
+.mkt-signin{
+  color:#8A7BB0 !important;
+  justify-content:flex-start;
+}
+.mkt-chev{
+  width:12px;
+  height:12px;
+  flex:none;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.6;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .15s ease;
+}
+.mkt-drop.is-open .mkt-chev{transform:rotate(180deg)}
+.mkt-panel{display:none}
+.mkt-drop.is-open > .mkt-panel{display:block}
+.mkt-panel-card{
+  background:#241433;
+  border:1px solid rgba(138,123,176,.35);
+  border-radius:12px;
+  padding:18px 18px 14px;
+  box-shadow:0 16px 36px rgba(0,0,0,.4);
+  max-width:calc(100vw - 32px);
+}
+.mkt-mega{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:16px 28px;
+}
+.mkt-col{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.mkt-kicker{
+  margin:0 0 8px;
+  white-space:nowrap;
+  color:#A39AAD;
+  font:700 11px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.mkt-col a,
+.mkt-see{
+  color:#fff;
+  text-decoration:none;
+  font:500 14px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding:6px 0;
+  white-space:nowrap;
+}
+.mkt-col a:hover,
+.mkt-see:hover,
+.mkt-foot a:hover{color:#8A7BB0}
+.mkt-see{
+  display:inline-flex;
+  margin-top:8px;
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:#8A7BB0;
+}
+.mkt-start{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:44px;
+  margin-top:8px;
+  padding:10px 18px !important;
+  border:0 !important;
+  border-radius:8px !important;
+  background:#796C9B !important;
+  color:#fff !important;
+  box-shadow:none !important;
+  font:700 15px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif !important;
+  letter-spacing:0;
+  text-transform:none;
+  cursor:pointer;
+}
+.mkt-start:hover{background:#796C9B !important}
+.mkt-start:active{background:#6E5F96 !important}
+.mkt-nav :focus-visible,
+.mkt-foot :focus-visible{
+  outline:2px solid #8A7BB0;
+  outline-offset:2px;
+  box-shadow:none;
+}
+
+.mkt-foot{
+  position:relative;
+  z-index:2;
+  background:#160A22;
+  color:#fff;
+  margin-top:8px;
+}
+body.welcome-on .mkt-foot{display:block}
+.mkt-foot-inner{
+  max-width:1120px;
+  margin:0 auto;
+  padding:48px 20px 56px;
+}
+.mkt-foot-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:32px 40px;
+}
+.mkt-foot h2{
+  margin:0 0 14px;
+  color:#A39AAD;
+  font:700 11px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.mkt-foot ul{list-style:none;margin:0;padding:0}
+.mkt-foot li a{
+  display:inline-block;
+  padding:5px 0;
+  color:#fff;
+  text-decoration:none;
+  font:500 14px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+.mkt-social{display:flex;flex-wrap:wrap;gap:10px}
+.mkt-social a{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#3C3348;
+  color:#E6E1EE;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:0;
+}
+.mkt-social a:hover{color:#fff;background:#4A4158}
+.mkt-social svg{width:18px;height:18px;display:block}
+.mkt-find{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  margin-top:18px;
+  color:#fff !important;
+  font-weight:600 !important;
+  text-decoration:none;
+}
+.mkt-find:hover{color:#8A7BB0 !important}
+.mkt-find-ico{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:#8A7BB0;
+  color:#fff;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+}
+.mkt-find-ico svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+@media (min-width:640px){
+  .mkt-foot-grid{grid-template-columns:1fr 1fr}
+  .mkt-foot-find{grid-column:1 / -1}
+}
+@media (max-width:639px){
+  .mkt-foot-grid{grid-template-columns:1fr}
+}
+@media (min-width:1100px){
+  .mkt-bar{padding:0 28px;gap:24px}
+  .mkt-ham{display:none !important}
+  .mkt-menu{
+    display:flex !important;
+    position:static;
+    max-height:none;
+    overflow:visible;
+    background:transparent;
+    border:0;
+    box-shadow:none;
+    padding:0;
+    margin-left:auto;
+    align-items:center;
+    gap:6px;
+  }
+  .mkt-links{flex-direction:row;align-items:center;gap:2px}
+  .mkt-drop{position:relative}
+  .mkt-dropbtn,
+  .mkt-link,
+  .mkt-signin{
+    width:auto;
+    min-height:44px;
+    padding:8px 10px !important;
+    justify-content:flex-start;
+    font-size:12px !important;
+    white-space:nowrap;
+  }
+  .mkt-signin{padding-left:14px !important;padding-right:14px !important}
+  .mkt-panel{
+    position:absolute;
+    top:100%;
+    left:0;
+    z-index:5;
+    padding-top:10px;
+  }
+  .mkt-drop-feat .mkt-panel,
+  .mkt-drop-res .mkt-panel,
+  .mkt-drop-acad .mkt-panel{left:auto;right:0}
+  .mkt-mega-2{grid-template-columns:repeat(2,max-content)}
+  .mkt-mega-3{grid-template-columns:repeat(3,max-content)}
+  .mkt-mega-4{grid-template-columns:repeat(4,max-content)}
+  .mkt-panel-card{padding:22px 26px 16px}
+  .mkt-start{width:auto;margin:0 0 0 8px;min-height:40px;padding:10px 18px !important}
+  .mkt-foot-inner{padding:64px 32px 72px}
+  .mkt-foot-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 36px}
+  .mkt-foot-find{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .mkt-chev{transition:none}
+}
