@@ -154,3 +154,17 @@ test("turning a type off drops it from the list and the combined unread count", 
   assert.equal(hidden.some(function (item) { return item.type === "stale_chat"; }), false);
   assert.ok(NotifyFeed.combinedUnread([], all) > NotifyFeed.combinedUnread([], hidden));
 });
+
+test("the header bell stays visible for trainers and opens the notifications tab", function () {
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "trainerize.css"), "utf8");
+  assert.equal(/body\.app-on\.trainer-bar #noteBell\s*,\s*body\.app-on\.trainer-bar #tabPlus\s*\{[^}]*display:\s*none/.test(css), false);
+  assert.match(css, /body\.app-on\.trainer-bar #noteBell\{[^}]*display:\s*inline-grid\s*!important/);
+  const start = html.indexOf('if($("noteBell")) $("noteBell").onclick');
+  assert.ok(start >= 0);
+  const chunk = html.slice(start, start + 500);
+  assert.match(chunk, /go\("notifications"\)/);
+  assert.equal(chunk.indexOf("drop.hidden") >= 0, false);
+  assert.equal(html.indexOf('id="noteBell"') >= 0, true);
+  assert.equal(html.indexOf('id="noteBadge"') >= 0, true);
+});
