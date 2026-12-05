@@ -15,7 +15,7 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=7");
+    navigator.serviceWorker.register("sw.js?v=9");
   });
 }
 </script>
@@ -437,7 +437,6 @@ body.welcome-on #menuRoles,body.welcome-on .welcome-dock,body.welcome-on .welcom
 .welcome > .front-creator .creator-frame{width:112px;height:112px;border-radius:22px;overflow:hidden;flex:none;background:var(--surface);border:1px solid var(--line)}
 .welcome > .front-creator .creator-frame img{width:100%;height:100%;object-fit:cover;object-position:center 22%;display:block}
 .welcome > .front-creator .welcome-quote{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.welcome > .front-creator img.script{width:auto;height:84px;max-width:100%;object-fit:contain;object-position:left center;background:transparent;border-radius:0;filter:brightness(0) invert(29%) sepia(20%) saturate(900%) hue-rotate(222deg) brightness(90%) contrast(95%)}
 .welcome > .front-creator .welcome-sign{display:block;height:22px;width:auto;max-width:70%;margin:0;background:transparent;filter:brightness(0) invert(29%) sepia(20%) saturate(900%) hue-rotate(222deg) brightness(90%) contrast(95%)}
 .front-view{display:inline-flex;align-items:center;justify-content:center;margin:0 0 16px;background:var(--surface);color:var(--accent-ink);border:1.5px solid var(--accent);border-radius:10px;padding:12px 18px;font-size:16px;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .front-list{margin:0 0 8px;padding-left:18px}
@@ -564,7 +563,6 @@ button.morelink{background:transparent;border:none;color:var(--accent-ink);font-
 .creator-frame{width:112px;height:112px;border-radius:50%;overflow:hidden;flex:none;position:relative;background:var(--surface)}
 .welcome-close img.creator{position:absolute;width:132px;height:180px;max-width:none;left:-34px;top:10px;object-fit:fill;border-radius:0}
 .welcome-quote{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.welcome-close img.script{width:auto;height:84px;max-width:100%;object-fit:contain;object-position:left center;background:transparent;border-radius:0;filter:brightness(0) invert(29%) sepia(20%) saturate(900%) hue-rotate(222deg) brightness(90%) contrast(95%)}
 .welcome-sign{display:block;height:15px;width:auto;margin:0;background:transparent;filter:brightness(0) invert(29%) sepia(20%) saturate(900%) hue-rotate(222deg) brightness(90%) contrast(95%)}
 .hl{color:var(--accent)}
 details summary{cursor:pointer;color:var(--muted);font-size:12px;padding:4px 0}
@@ -1728,7 +1726,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 .pickhit.gtile .name{color:var(--on-accent) !important}
 .pickhit.gtile .meta{color:rgba(255,255,255,.88) !important;white-space:normal}
 </style>
-<link rel="stylesheet" href="trainerize.css?v=5">
+<link rel="stylesheet" href="trainerize.css?v=7">
 <link rel="stylesheet" href="live-backdrop.css?v=7">
 <link rel="stylesheet" href="app-refresh.css?v=7">
 <link rel="stylesheet" href="theme.css?v=7">
@@ -1756,7 +1754,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 .tz-avatar-btn{padding:0;border:0;background:transparent;border-radius:50%}
 .tz-avatar-btn .pbubble{width:104px;height:104px;font-size:32px;border-width:4px}
 </style>
-<link rel="stylesheet" href="marketing-chrome.css?v=1">
+<link rel="stylesheet" href="marketing-chrome.css?v=3">
 </head>
 <body class="welcome-on front-on">
 <div class="live-backdrop" id="liveBackdrop" aria-hidden="true">
@@ -1785,7 +1783,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   <div class="mkt-bar">
     <a class="mkt-brand" href="#welcome">
       <img src="icons/icon-192.png" alt="" width="36" height="36">
-      <span>Curly Gurl Fitness</span>
+      <span class="brand-wordmark">Curly Gurl Fitnes<span class="brand-s">s<picture class="brand-flex"><source srcset="images/brand-flex-woman.webp" type="image/webp"><img src="images/brand-flex-woman.png" alt="" aria-hidden="true" width="120" height="240"></picture></span></span>
     </a>
     <button type="button" class="mkt-ham" id="mktHam" aria-label="Open menu" aria-expanded="false" aria-controls="mktMenu">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="mkt-ham-bars" d="M4 7h16M4 12h16M4 17h16"/><path class="mkt-ham-x" d="M6 6l12 12M18 6L6 18"/></svg>
@@ -1912,7 +1910,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <button type="button" id="viewAsExit">Exit</button>
   </div>
   <div class="topbar">
-    <h1 class="brandline"><span class="drop">C</span>urly Gurl Fitness</h1>
+    <h1 class="brandline"><span class="brand-wordmark">Curly Gurl Fitnes<span class="brand-s">s<picture class="brand-flex"><source srcset="images/brand-flex-woman.webp" type="image/webp"><img src="images/brand-flex-woman.png" alt="" aria-hidden="true" width="120" height="240"></picture></span></span></h1>
     <img class="loginlogo" src="images/cgfitness_logo_400w.webp" srcset="images/cgfitness_logo_400w.webp 1x, images/cgfitness_logo.webp 2x" alt="Curly Gurl Fitness" width="164" height="28">
     <div class="screentitle" id="hdrTitle">Today</div>
     <div class="topgap"></div>
@@ -2292,7 +2290,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       <img src="images/real_keyta_gym_portrait_4x5_1080w.webp" alt="Coach Keyta (Marquita Foster)" width="1080" height="1350">
     </div>
     <div class="welcome-quote">
-      <img class="script" src="images/welcome-script.png" alt="Curly Gurl Fitness isn't just a brand, it's a family. Trainers, clients, and anyone walking in for the first time, you have a place here. Welcome home. That is Curly Gurl Fitness.">
+      <p class="welcome-script">Curly Gurl Fitness isn’t just a brand, it’s a family. Trainers, clients, and anyone walking in for the first time, you have a place here. Welcome home. That is Curly Gurl Fitness.</p>
       <img class="welcome-sign" src="images/marquita-foster.png" alt="Coach Keyta (Marquita Foster)">
     </div>
   </section>
@@ -2301,7 +2299,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       <img class="creator" src="images/real_keyta_gym_portrait_4x5_1080w.webp" alt="Coach Keyta (Marquita Foster)">
     </div>
     <div class="welcome-quote">
-      <img class="script" src="images/welcome-script.png" alt="Curly Gurl Fitness isn't just a brand, it's a family. Trainers, clients, and anyone walking in for the first time, you have a place here. Welcome home. That is Curly Gurl Fitness.">
+      <p class="welcome-script">Curly Gurl Fitness isn’t just a brand, it’s a family. Trainers, clients, and anyone walking in for the first time, you have a place here. Welcome home. That is Curly Gurl Fitness.</p>
       <img class="welcome-sign" src="images/marquita-foster.png" alt="Coach Keyta (Marquita Foster)">
     </div>
   </div>

@@ -27,12 +27,12 @@ body.welcome-on .mkt-nav{
   min-width:0;
   color:#fff;
   text-decoration:none;
-  font-weight:700;
+  font-weight:400;
   font-size:16px;
   letter-spacing:-.01em;
   line-height:1.2;
 }
-.mkt-brand img{
+.mkt-brand > img{
   width:36px;
   height:36px;
   border-radius:50%;
@@ -41,6 +41,10 @@ body.welcome-on .mkt-nav{
   background:#fff;
 }
 .mkt-brand span{white-space:nowrap}
+.mkt-nav,.mkt-bar,.mkt-brand{overflow:visible}
+.mkt-bar{min-height:80px;padding:10px 16px}
+.mkt-nav .brand-wordmark{color:#fff;font-size:clamp(18px,4.8vw,24px)}
+
 .mkt-ham{
   margin-left:auto;
   width:44px;
