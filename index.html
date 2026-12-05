@@ -617,6 +617,9 @@ textarea:focus{border-color:var(--accent)}
 .pairhead{font-size:16px;font-weight:800}
 .codebig{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:26px;letter-spacing:.18em;font-weight:800;color:var(--accent-ink)}
 .thread{max-height:240px;overflow:auto;margin-bottom:8px}
+.chatcompose{position:relative;z-index:3;display:flex;gap:10px;align-items:center;pointer-events:auto}
+.chatcompose input{flex:1;min-width:0;position:relative;z-index:3;pointer-events:auto}
+.chatcompose button,.chatcompose label{position:relative;z-index:3;pointer-events:auto}
 .bubble{max-width:86%;padding:8px 10px;border-radius:14px;margin:6px 0;background:var(--surface);color:var(--text)}
 .bubble.me{margin-left:auto;background:var(--wash)}
 .bubble .who{font-size:11px;color:var(--muted);margin-bottom:2px}
@@ -2737,7 +2740,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       </div>
       <div class="card">
         <h2>Clients</h2>
-        <p class="note" style="margin-bottom:8px">Open a client to see their page.</p>
+        <p class="note" style="margin-bottom:8px">Message a client who joined your invite. Another trainer account cannot join this chat.</p>
         <div id="trList"></div>
       </div>
       <div class="card" id="clientLogCard" hidden>
@@ -2861,8 +2864,8 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   <div id="coachClient" style="display:none">
     <div id="clJoin">
       <div class="card">
-        <h2>Join your trainer</h2>
-        <p class="note" style="margin-bottom:8px">Enter the invite code your trainer copied.</p>
+        <h2>Connect with your trainer first</h2>
+        <p class="note" style="margin-bottom:8px">Enter the invite code they sent you. Messages, videos, and assigned workouts stay closed until you join.</p>
         <div class="field"><label class="f">Invite code</label><input id="clCode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="e.g. K7MQ2P"></div>
         <button class="primary full" id="clJoinBtn" type="button">Join</button>
       </div>
@@ -2909,10 +2912,13 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <div class="card">
       <h2>Messages</h2>
       <div class="thread" id="pairThread"></div>
-      <div class="row">
+      <div class="row chatcompose">
         <input id="pairMsg" maxlength="2000" placeholder="Write a message" autocomplete="off">
         <button class="primary" id="pairSend" type="button">Send</button>
       </div>
+      <label class="sm" id="chatVideoLabel" for="chatVideo" hidden>Send a video</label>
+      <input id="chatVideo" type="file" accept="video/*" hidden>
+      <p class="note" id="chatBlock" hidden></p>
     </div>
     <div class="card">
       <h2>Video call</h2>
@@ -3124,7 +3130,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
         <label class="f" for="videoClient">Client</label>
         <select id="videoClient"></select>
       </div>
-      <p class="note" id="videoClientNote" hidden>Add a client first. <button type="button" class="btn-ghost" id="videoAddClient">Add a client</button></p>
+      <p class="note" id="videoClientNote" hidden>Add a client first. A video goes to one connected client, not to another trainer. <button type="button" class="btn-ghost" id="videoAddClient">Add a client</button></p>
       <div class="field">
         <label class="f" for="videoUrl">Video link</label>
         <input id="videoUrl" type="url" inputmode="url" placeholder="Paste a video link" autocomplete="off">
@@ -3139,7 +3145,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   </div>
   <div class="card" id="videoClientWait" hidden>
     <h2>Videos</h2>
-    <p class="note">Enter the invite code in Coach.</p>
+    <p class="note">Connect with your trainer first. Videos from your trainer show here after you join.</p>
     <button class="full" id="videoJoinCoach" type="button">Open Coach to join</button>
   </div>
   <div class="card" id="videoListCard" hidden>
@@ -3583,6 +3589,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="person-tools.js"></script>
 <script src="invite-link.js?v=5"></script>
 <script src="role-nav.js"></script>
+<script src="direct-chat.js"></script>
 <script>
 (function(){
 "use strict";
@@ -4290,13 +4297,21 @@ function accountMealsOn(date){
   if(meals.mode==="daily" && Array.isArray(meals.daily)) return meals.daily;
   return null;
 }
+function assignedMealDays(){
+  if(signedInTrainer() || ID.role!=="client" || !ID.activePairId) return null;
+  const days = clientPlanBucket()[ID.activePairId];
+  if(!days || typeof days!=="object" || Array.isArray(days)) return null;
+  return days;
+}
 function plansOn(date){
   if(trainerPlanning()){
     const days = clientPlanBucket()[trainerMealPairId()] || {};
     return Array.isArray(days[date]) ? days[date] : [];
   }
   const owned = accountMealsOn(date);
-  if(owned) return owned;
+  if(owned && owned.length) return owned;
+  const assigned = assignedMealDays();
+  if(assigned && Array.isArray(assigned[date]) && assigned[date].length) return assigned[date];
   ensureMealPlans();
   return Array.isArray(S.mealPlans[date]) ? S.mealPlans[date] : [];
 }
@@ -4321,6 +4336,7 @@ function setPlans(date, items){
     all[id+"#at"] = Date.now();
     localStorage.setItem(CLIENT_PLANS_KEY, JSON.stringify(all));
     if(typeof bustNotes==="function") bustNotes();
+    saveClientAssignment(id, {meals: days}).catch(()=>{});
     return;
   }
   const owned = accountMealsOn(date);
@@ -7259,6 +7275,12 @@ function renderWorkout(){
   if(!signedInTrainer() && $("woClients")){ $("woClients").hidden = true; $("woClients").innerHTML = ""; woClientId = ""; woClientName = ""; }
   showWoViews();
   pullAssignedWorkouts();
+  if(ID.role==="client"){
+    ensureClientLink().then(()=>pullRemoteAssignments()).then(changed=>{
+      pullAssignedWorkouts();
+      if(changed && currentTab==="workout" && woView==="home") renderWorkoutHome();
+    }).catch(()=>{});
+  }
   if(woView==="editor") renderEditor();
   else if(signedInTrainer() && woView==="build") renderWoBuild();
   else renderWorkoutHome();
@@ -7365,7 +7387,11 @@ function paintProgram(){
     $("woProgSub").textContent = days.length ? fmtDate(days[0],{month:"short",day:"numeric"})+" – "+fmtDate(days[days.length-1],{month:"short",day:"numeric"}) : "";
   }
   const groups = programPhaseGroups(days);
-  box.innerHTML = groups.map(([label, list])=>{
+  const assigned = (!signedInTrainer() && ID.activePairId && clientWorkoutBucket()[ID.activePairId]) || [];
+  const fromTrainer = (Array.isArray(assigned) ? assigned : []).filter(row=>row && String(row.name||"").trim()).map(row=>{
+    return '<button type="button" class="tz-prow" data-woassigned="'+esc(row.id||row.name)+'"><span><b>'+esc(row.name)+'</b><small>'+esc(window.DirectChat ? DirectChat.copy.assignedTitle : "From your trainer")+'</small></span></button>';
+  }).join("");
+  box.innerHTML = (fromTrainer ? '<h3 class="tz-pgroup">From your trainer</h3>'+fromTrainer : "") + groups.map(([label, list])=>{
     const rows = list.map(d=>{
       const p = planFor(d);
       const mins = estMinutes(p);
@@ -7377,6 +7403,11 @@ function paintProgram(){
     return `<h3 class="tz-pgroup">${esc(label)}</h3>${rows}`;
   }).join("");
   box.querySelectorAll("[data-woday]").forEach(b=>b.onclick=()=>{ woDate=b.dataset.woday; woPane="detail"; render(); });
+  box.querySelectorAll("[data-woassigned]").forEach(b=>b.onclick=()=>{
+    const want = b.dataset.woassigned;
+    const card = Array.from(document.querySelectorAll("[data-cwcard]")).find(el=>el.dataset.cwcard===want);
+    if(card) card.scrollIntoView({block:"center"});
+  });
 }
 function paintEquip(p){
   const box = $("woEquip");
@@ -8097,17 +8128,23 @@ function clientWorkoutBucket(){
 }
 function pullAssignedWorkouts(){
   if(!ID.activePairId || signedInTrainer()) return;
-  const list = clientWorkoutBucket()[ID.activePairId];
-  if(!Array.isArray(list) || !list.length) return;
+  const list = window.DirectChat ? DirectChat.cleanWorkouts(clientWorkoutBucket()[ID.activePairId]) : (clientWorkoutBucket()[ID.activePairId] || []);
+  if(!list.length) return;
   let changed = false;
   list.forEach(row=>{
-    if(!row || !String(row.name||"").trim()) return;
-    const id = String(row.id||"");
-    if(S.customWorkouts.some(w=>w.id===id || String(w.name).toLowerCase()===String(row.name).toLowerCase())) return;
-    const exercises = Array.isArray(row.exercises) ? row.exercises.map(e=>({
-      id:String(e.id||uid()), name:String(e.name||"").trim(), target:String(e.target||""), kind:e.kind==="time"?"time":"reps"
-    })).filter(e=>e.name) : [];
-    S.customWorkouts.push({id:id||uid(), name:String(row.name).trim(), days:[], exercises:exercises});
+    const exercises = (row.exercises||[]).map(e=>({
+      id:String(e.id||uid()), name:e.name, target:e.target||"", kind:e.kind==="time"?"time":"reps"
+    }));
+    const at = S.customWorkouts.findIndex(w=>w && (w.id===row.id || String(w.name||"").toLowerCase()===row.name.toLowerCase()));
+    if(at>=0){
+      const prev = S.customWorkouts[at];
+      const same = prev.name===row.name && JSON.stringify(prev.exercises||[])===JSON.stringify(exercises);
+      if(same) return;
+      S.customWorkouts[at] = Object.assign({}, prev, {name:row.name, exercises:exercises, fromTrainer:true});
+      changed = true;
+      return;
+    }
+    S.customWorkouts.push({id:row.id||uid(), name:row.name, days:[], exercises:exercises, fromTrainer:true});
     changed = true;
   });
   if(changed) save();
@@ -8169,6 +8206,9 @@ function assignDraftWorkout(){
   all[woClientId] = list;
   localStorage.setItem(CLIENT_WORKOUTS_KEY, JSON.stringify(all));
   if(typeof bustNotes==="function") bustNotes();
+  saveClientAssignment(woClientId, {workouts: window.DirectChat ? DirectChat.cleanWorkouts(list) : list}).catch(e=>{
+    toast(e && e.message ? e.message : "Saved on this phone only");
+  });
   toast("Assigned to "+(woClientName||"client"));
   renderWoBuild();
 }
@@ -9712,6 +9752,10 @@ async function blobUrlForVideo(id){
 }
 async function ensureLiveChannel(pairId){
   if(!dataReady() || !pairId) return;
+  if(String(pairId).indexOf("acct:")===0){
+    if(openPair && openPair.conversationId) ensureAccountChannel(openPair.conversationId);
+    return;
+  }
   if(liveChannel && livePairId===pairId) return;
   try {
     const client = await getSb();
@@ -9743,6 +9787,283 @@ async function dailyCreateOrGet(name){
   }
   if(!data.url) throw new Error("Daily did not return a room URL");
   return data;
+}
+
+function chatCopy(key, fallback){
+  return window.DirectChat && DirectChat.copy && DirectChat.copy[key] ? DirectChat.copy[key] : fallback;
+}
+function accountClientId(id){
+  return window.DirectChat ? DirectChat.clientIdFromPair(id) : (String(id||"").indexOf("acct:")===0 ? String(id).slice(5) : "");
+}
+async function openDirectConversation(trainerId, clientId){
+  const q = "conversations?trainer_id=eq."+encodeURIComponent(trainerId)+"&client_id=eq."+encodeURIComponent(clientId)+"&select=id";
+  const rows = await sbAuth(q);
+  if(rows && rows[0] && rows[0].id) return rows[0].id;
+  try {
+    const created = await sbAuth("conversations", {method:"POST", body:{trainer_id:trainerId, client_id:clientId}});
+    const row = Array.isArray(created) ? created[0] : created;
+    if(row && row.id) return row.id;
+  } catch(e){
+    const dup = e && (String(e.code)==="23505" || /duplicate|unique/i.test(String(e.message||"")));
+    if(!dup) throw e;
+  }
+  const again = await sbAuth(q);
+  if(again && again[0] && again[0].id) return again[0].id;
+  throw new Error("Could not open that chat");
+}
+function mapDirectMessage(row, trainerId){
+  return {id:row.id, sender:row.sender_id===trainerId ? "trainer" : "client", body:row.body||"", createdAt:Date.parse(row.created_at)||0};
+}
+function mapDirectVideoRow(row, clientId, clientName){
+  const kind = row.kind==="file" ? "file" : "link";
+  return {
+    id:row.id,
+    pairId: clientId ? "acct:"+clientId : "",
+    conversationId: row.conversation_id || "",
+    clientName: clientName || "Client",
+    kind: kind,
+    url: row.url || "",
+    storagePath: row.storage_path || "",
+    note: row.note || "",
+    fileName: row.file_name || "",
+    mime: row.mime || "",
+    createdAt: Date.parse(row.created_at)||0,
+    playUrl: kind==="link" ? (row.url || "") : ""
+  };
+}
+async function loadAccountPair(id){
+  const clientId = accountClientId(id);
+  if(!clientId) return null;
+  const session = await authSession();
+  if(!session || !session.user) return null;
+  const me = session.user.id;
+  let trainerId = "";
+  let clientName = "Client";
+  let trainerName = "Your trainer";
+  if(ID.role==="trainer"){
+    const gate = window.DirectChat ? DirectChat.chatState({role:"trainer", linked:true, partnerRole:"client"}) : {ok:true};
+    if(!gate.ok) throw new Error(gate.message);
+    const links = await sbAuth("trainer_clients?trainer_id=eq."+encodeURIComponent(me)+"&client_id=eq."+encodeURIComponent(clientId)+"&select=client_id");
+    if(!links || !links[0]) return null;
+    trainerId = me;
+    const people = await sbAuth("profiles?id=eq."+encodeURIComponent(clientId)+"&select=id,name,role");
+    const person = people && people[0];
+    if(person && person.role==="trainer"){
+      const blocked = window.DirectChat ? DirectChat.chatState({role:"trainer", linked:false, partnerRole:"trainer"}) : {message:chatCopy("trainerToTrainer", "Trainers message their own clients, not other trainers.")};
+      throw new Error(blocked.message);
+    }
+    if(!person || person.role!=="client") return null;
+    clientName = String(person.name||"").trim() || "Client";
+  } else if(ID.role==="client"){
+    if(me!==clientId) return null;
+    const links = await sbAuth("trainer_clients?client_id=eq."+encodeURIComponent(me)+"&select=trainer_id&order=created_at.desc&limit=1");
+    if(!links || !links[0] || !links[0].trainer_id) return null;
+    trainerId = links[0].trainer_id;
+    const people = await sbAuth("profiles?id=eq."+encodeURIComponent(trainerId)+"&select=id,name,role");
+    const person = people && people[0];
+    if(!person || person.role!=="trainer") return null;
+    trainerName = String(person.name||"").trim() || "Your trainer";
+    const self = await sbAuth("profiles?id=eq."+encodeURIComponent(me)+"&select=name");
+    clientName = self && self[0] && self[0].name ? String(self[0].name).trim() : "Client";
+  } else return null;
+  let conversationId = "";
+  let messages = [];
+  let videos = [];
+  try {
+    conversationId = await openDirectConversation(trainerId, clientId);
+    const msgs = await sbAuth("direct_messages?conversation_id=eq."+encodeURIComponent(conversationId)+"&select=id,sender_id,body,created_at&order=created_at.asc");
+    messages = (Array.isArray(msgs) ? msgs : []).map(row=>mapDirectMessage(row, trainerId));
+    const vids = await sbAuth("direct_videos?conversation_id=eq."+encodeURIComponent(conversationId)+"&select=*&order=created_at.desc");
+    videos = (Array.isArray(vids) ? vids : []).map(row=>mapDirectVideoRow(row, clientId, clientName));
+  } catch(e){
+    if(!(e && e.code==="missing")) throw e;
+  }
+  return {
+    id:"acct:"+clientId, accountChat:true, conversationId:conversationId, trainerId:trainerId, clientAccountId:clientId,
+    inviteCode:"", clientName:clientName, trainerName:trainerName,
+    trainerDevice: ID.role==="trainer" ? ID.deviceId : "account",
+    clientDevice: ID.role==="client" ? ID.deviceId : "account",
+    dailyRoomUrl:"", dailyRoomName:"", weighIns:[], photos:[], messages:messages, videos:videos, checkins:[],
+    call:null, createdAt:Date.now(), clientStatus:"coaching"
+  };
+}
+async function sendAccountMessage(pairId, body){
+  const clean = window.DirectChat ? DirectChat.cleanMessage(body) : {ok:!!String(body||"").trim(), body:String(body||"").trim().slice(0,2000), error:"Write a message"};
+  if(!clean.ok) throw new Error(clean.error);
+  const pair = await loadAccountPair(pairId);
+  if(!pair) throw new Error(chatCopy("connectFirst", "Connect with your trainer first."));
+  if(!pair.conversationId) throw new Error(chatCopy("notReady", "Chat is not ready on the server yet."));
+  const session = await authSession();
+  if(!session) throw new Error("Sign in to continue.");
+  try {
+    await sbAuth("direct_messages", {method:"POST", body:{conversation_id:pair.conversationId, sender_id:session.user.id, body:clean.body}});
+  } catch(e){
+    if(e && e.code==="missing") throw new Error(chatCopy("notReady", "Chat is not ready on the server yet."));
+    throw e;
+  }
+}
+async function signCoachVideo(path){
+  const session = await authSession();
+  if(!session || !path) return "";
+  const encoded = String(path).split("/").map(encodeURIComponent).join("/");
+  const res = await fetch(AUTH_PROJECT_URL.replace(/\/$/,"")+"/storage/v1/object/sign/coach-videos/"+encoded, {
+    method:"POST",
+    headers:{apikey:AUTH_PUBLISHABLE_KEY, Authorization:"Bearer "+session.access_token, "Content-Type":"application/json"},
+    body: JSON.stringify({expiresIn:3600})
+  });
+  if(!res.ok) return "";
+  let data = {};
+  try { data = await res.json(); } catch(e){ data = {}; }
+  const signed = data.signedURL || data.signedUrl || "";
+  if(!signed) return "";
+  if(/^https?:/i.test(signed)) return signed;
+  return AUTH_PROJECT_URL.replace(/\/$/,"")+"/storage/v1"+signed;
+}
+async function uploadCoachVideo(path, file){
+  const session = await authSession();
+  if(!session) throw new Error("Sign in to continue.");
+  const type = file.type && (file.type.indexOf("video/")===0 || file.type==="application/octet-stream") ? file.type : "video/mp4";
+  const encoded = String(path).split("/").map(encodeURIComponent).join("/");
+  const res = await fetch(AUTH_PROJECT_URL.replace(/\/$/,"")+"/storage/v1/object/coach-videos/"+encoded, {
+    method:"POST",
+    headers:{apikey:AUTH_PUBLISHABLE_KEY, Authorization:"Bearer "+session.access_token, "Content-Type":type, "x-upsert":"true"},
+    body:file
+  });
+  if(!res.ok){
+    let msg = chatCopy("videoNotReady", "Could not upload the video");
+    try {
+      const j = await res.json();
+      const raw = j && (j.message || j.error || j.error_description);
+      if(raw && !/bucket not found|not found/i.test(String(raw))) msg = String(raw);
+    } catch(e){}
+    throw new Error(msg);
+  }
+}
+async function sendAccountVideo(pairId, payload){
+  const pair = await loadAccountPair(pairId);
+  if(!pair) throw new Error("That client is not connected to your account.");
+  if(!pair.conversationId) throw new Error(chatCopy("videoNotReady", "Video sending is not ready on the server yet."));
+  const note = String((payload && payload.note) || "").trim().slice(0, 280);
+  const file = payload && payload.file;
+  const rawUrl = String((payload && payload.url) || "").trim();
+  const session = await authSession();
+  if(!session) throw new Error("Sign in to continue.");
+  if(file){
+    const problem = window.DirectChat ? DirectChat.videoProblem(file) : (typeof assertVideoFile==="function" ? (assertVideoFile(file), "") : "");
+    if(problem) throw new Error(problem);
+    const id = (crypto.randomUUID && crypto.randomUUID()) || makeId();
+    const storagePath = window.DirectChat ? DirectChat.storagePath(pair.conversationId, id, file.name) : (pair.conversationId+"/"+id+".mp4");
+    await uploadCoachVideo(storagePath, file);
+    try {
+      await sbAuth("direct_videos", {method:"POST", body:{
+        conversation_id:pair.conversationId, sender_id:session.user.id, kind:"file", url:"",
+        storage_path:storagePath, note:note, file_name:String(file.name||"video").slice(0,120), mime:file.type||"video/mp4"
+      }});
+    } catch(e){
+      if(e && e.code==="missing") throw new Error(chatCopy("videoNotReady", "Video sending is not ready on the server yet."));
+      throw e;
+    }
+    return;
+  }
+  const safe = safeVideoUrl(rawUrl);
+  if(!safe) throw new Error("Paste a video link or choose a file");
+  await sbAuth("direct_videos", {method:"POST", body:{
+    conversation_id:pair.conversationId, sender_id:session.user.id, kind:"link", url:safe,
+    storage_path:"", note:note, file_name:"", mime:""
+  }});
+}
+async function saveClientAssignment(pairId, patch){
+  const clientId = accountClientId(pairId);
+  if(!clientId || !authKeyReady() || ID.role!=="trainer") return;
+  const body = {target_client:clientId, next_workouts:null, next_meals:null};
+  if(patch && Object.prototype.hasOwnProperty.call(patch, "workouts")) body.next_workouts = patch.workouts;
+  if(patch && Object.prototype.hasOwnProperty.call(patch, "meals")) body.next_meals = window.DirectChat ? DirectChat.mealDays(patch.meals) : patch.meals;
+  try {
+    await sbAuth("rpc/cgf_save_assignment", {method:"POST", prefer:"return=minimal", body:body});
+  } catch(e){
+    if(e && e.code==="missing") return;
+    throw e;
+  }
+}
+let assignmentStamp = "";
+async function pullRemoteAssignments(){
+  if(ID.role!=="client") return false;
+  const session = await authSession();
+  if(!session) return false;
+  let rows;
+  try {
+    rows = await sbAuth("client_assignments?client_id=eq."+encodeURIComponent(session.user.id)+"&select=workouts,meals,updated_at&order=updated_at.desc");
+  } catch(e){ return false; }
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if(!row) return false;
+  const workouts = window.DirectChat ? DirectChat.cleanWorkouts(row.workouts) : (Array.isArray(row.workouts) ? row.workouts : []);
+  const meals = window.DirectChat ? DirectChat.mealDays(row.meals) : {};
+  const stamp = JSON.stringify(workouts)+"|"+JSON.stringify(meals);
+  const pairId = "acct:"+session.user.id;
+  if(ID.activePairId!==pairId){
+    ID.activePairId = pairId;
+    persistIdentity();
+  }
+  if(stamp===assignmentStamp) return false;
+  assignmentStamp = stamp;
+  const all = clientWorkoutBucket();
+  all[pairId] = workouts;
+  localStorage.setItem(CLIENT_WORKOUTS_KEY, JSON.stringify(all));
+  const plans = clientPlanBucket();
+  plans[pairId] = meals;
+  plans[pairId+"#at"] = Date.parse(row.updated_at)||Date.now();
+  localStorage.setItem(CLIENT_PLANS_KEY, JSON.stringify(plans));
+  return true;
+}
+async function ensureClientLink(){
+  if(ID.role!=="client" || !authKeyReady()) return false;
+  const session = await authSession();
+  if(!session || !session.user) return false;
+  let links = [];
+  try {
+    links = await sbAuth("trainer_clients?client_id=eq."+encodeURIComponent(session.user.id)+"&select=trainer_id&order=created_at.desc&limit=1");
+  } catch(e){ return false; }
+  if(!links || !links[0] || !links[0].trainer_id){
+    const blocked = window.DirectChat ? DirectChat.chatState({role:"client", linked:false}) : {message:chatCopy("connectFirst", "Connect with your trainer first.")};
+    if(ID.activePairId){
+      ID.activePairId = "";
+      persistIdentity();
+    }
+    if($("chatBlock")){
+      $("chatBlock").hidden = false;
+      $("chatBlock").textContent = blocked.message;
+    }
+    return false;
+  }
+  const id = "acct:"+session.user.id;
+  if(ID.activePairId!==id){
+    ID.activePairId = id;
+    persistIdentity();
+  }
+  return true;
+}
+let accountChannel = null;
+let accountChannelId = "";
+async function ensureAccountChannel(conversationId){
+  if(!conversationId || !authKeyReady()) return;
+  if(accountChannel && accountChannelId===conversationId) return;
+  try {
+    const client = await authClient();
+    if(accountChannel){ try { client.removeChannel(accountChannel); } catch(e){} accountChannel = null; }
+    accountChannelId = conversationId;
+    const channel = client.channel("cgf-chat-"+conversationId)
+      .on("postgres_changes", {event:"*", schema:"public", table:"direct_messages", filter:"conversation_id=eq."+conversationId}, () => scheduleRefresh())
+      .on("postgres_changes", {event:"*", schema:"public", table:"direct_videos", filter:"conversation_id=eq."+conversationId}, () => scheduleRefresh());
+    const clientId = ID.role==="client" ? accountClientId(ID.activePairId) : "";
+    if(clientId){
+      channel.on("postgres_changes", {event:"*", schema:"public", table:"client_assignments", filter:"client_id=eq."+clientId}, () => {
+        assignmentStamp = "";
+        pullRemoteAssignments().then(changed=>{ if(changed && (currentTab==="workout" || currentTab==="meals")) render(); }).catch(()=>{});
+      });
+    }
+    channel.subscribe();
+    accountChannel = channel;
+  } catch(e){}
 }
 
 const Link = {
@@ -9866,10 +10187,7 @@ const Link = {
   },
   async loadPair(id){
     if(!id) return null;
-    if(String(id).indexOf("acct:")===0){
-      const known = accountPairById(id) || (await loadLinkedAccounts()).find(p => p.id===id);
-      return demoCopy(known || null);
-    }
+    if(String(id).indexOf("acct:")===0) return loadAccountPair(id);
     if(linkMode()==="demo"){
       const pair = demoLoad().pairs.find(p=>p.id===id);
       return demoCopy(pair);
@@ -9974,6 +10292,7 @@ const Link = {
     }
   },
   async sendMessage(pairId, sender, body){
+    if(String(pairId).indexOf("acct:")===0) return sendAccountMessage(pairId, body);
     if(linkMode()==="demo"){
       const bus = demoLoad();
       const pair = bus.pairs.find(p=>p.id===pairId);
@@ -10016,6 +10335,10 @@ const Link = {
     await sbFetch("photos", {method:"POST", body:{id:id, pair_id:pairId, angle:angle, storage_path:path}});
   },
   async listVideos(pairId){
+    if(String(pairId).indexOf("acct:")===0){
+      const pair = await this.loadPair(pairId);
+      return pair && Array.isArray(pair.videos) ? pair.videos : [];
+    }
     const local = () => {
       const pair = demoLoad().pairs.find(p=>p.id===pairId);
       return pair && Array.isArray(pair.videos) ? pair.videos.map(v=>Object.assign({}, v)) : [];
@@ -10030,7 +10353,8 @@ const Link = {
     }
   },
   async sendVideo(pairId, payload){
-    if(ID.role!=="trainer") throw new Error("Only the trainer can send a video");
+    if(ID.role!=="trainer") throw new Error(window.DirectChat ? DirectChat.copy.videoClient : "Only the trainer can send a video");
+    if(String(pairId).indexOf("acct:")===0) return sendAccountVideo(pairId, payload);
     const note = String((payload && payload.note) || "").trim().slice(0, 280);
     const file = payload && payload.file;
     const rawUrl = String((payload && payload.url) || "").trim();
@@ -10964,8 +11288,8 @@ async function paintMyTrainer(){
     if(chat) chat.hidden = false;
     return;
   }
-  nameEl.textContent = "No trainer yet";
-  if(noteEl) noteEl.textContent = "Enter the invite code your trainer sent. Joining connects only your account.";
+  nameEl.textContent = "Connect with your trainer first";
+  if(noteEl) noteEl.textContent = window.DirectChat ? DirectChat.copy.connectFirst : "Enter the invite code your trainer sent. Joining connects only your account.";
   if(join) join.hidden = false;
   if(chat) chat.hidden = true;
   const code = $("myTrainerCode");
@@ -11197,7 +11521,7 @@ async function paintClientFile(){
   }
   const pair = await Link.loadPair(ID.activePairId);
   openPair = pair;
-  if(!pair || pair.trainerDevice!==ID.deviceId){
+  if(!pair || (!pair.accountChat && pair.trainerDevice!==ID.deviceId)){
     clientFileMode = false;
     pairOpen = false;
     ID.activePairId = "";
@@ -11277,15 +11601,16 @@ async function paintClientFile(){
 async function paintTrainerList(){
   const pairs = await Link.pairsForTrainer();
   if(!pairs.length){
-    $("trList").innerHTML = '<div class="empty">No clients yet.</div>';
+    const note = window.DirectChat ? DirectChat.chatState({role:"trainer", linked:false}).message : "No clients yet.";
+    $("trList").innerHTML = '<div class="empty">'+esc(note)+'</div>';
     return;
   }
-  $("trList").innerHTML = '<ul class="list">'+pairs.map(p=>'<li><div class="grow"><div class="name">'+esc(p.clientName)+'</div><div class="meta">'+esc(p.inviteCode)+(p.clientDevice?' · joined':' · waiting to join')+'</div></div><button class="sm" type="button" data-open="'+esc(p.id)+'">Open</button><button class="sm danger" type="button" data-del="'+esc(p.id)+'" data-name="'+esc(p.clientName||"this client")+'">Remove</button></li>').join("")+'</ul>';
+  $("trList").innerHTML = '<ul class="list">'+pairs.map(p=>'<li><div class="grow"><div class="name">'+esc(p.clientName)+'</div><div class="meta">'+(p.inviteCode?esc(p.inviteCode)+" · ":"")+(p.clientDevice?'joined':'waiting to join')+'</div></div><button class="sm primary" type="button" data-chat="'+esc(p.id)+'">Message</button><button class="sm" type="button" data-open="'+esc(p.id)+'">Client page</button><button class="sm danger" type="button" data-del="'+esc(p.id)+'" data-name="'+esc(p.clientName||"this client")+'">Remove</button></li>').join("")+'</ul>';
 }
 async function paintPair(){
   const pair = await Link.loadPair(ID.activePairId);
   openPair = pair;
-  if(!pair || (isClientPhone() && pair.clientDevice!==ID.deviceId)){
+  if(!pair || (!pair.accountChat && isClientPhone() && pair.clientDevice!==ID.deviceId)){
     if(ID.role==="client" || isClientPhone()) ID.activePairId = "";
     pairOpen = false;
     openPair = null;
@@ -11294,11 +11619,26 @@ async function paintPair(){
     if(trainerHere()) await paintTrainerList();
     return;
   }
-  $("pairName").textContent = pair.clientName || "Client";
-  $("pairMeta").textContent = ID.role==="trainer"
-    ? (pair.clientDevice ? "Joined on their phone" : "Waiting for them to enter the code")
-    : "You're checked in with your trainer";
-  const showCode = trainerHere();
+  $("pairName").textContent = ID.role==="client" && pair.trainerName ? pair.trainerName : (pair.clientName || "Client");
+  $("pairMeta").textContent = pair.accountChat
+    ? (pair.conversationId
+      ? (ID.role==="trainer" ? "Messages with "+(pair.clientName||"your client") : "Messages with "+(pair.trainerName||"your trainer"))
+      : chatCopy("notReady", "Chat is not ready on the server yet."))
+    : (ID.role==="trainer"
+      ? (pair.clientDevice ? "Joined on their phone" : "Waiting for them to enter the code")
+      : "You're checked in with your trainer");
+  if($("chatBlock")){
+    const blocked = pair.accountChat && !pair.conversationId;
+    $("chatBlock").hidden = !blocked;
+    $("chatBlock").textContent = blocked ? chatCopy("notReady", "Chat is not ready on the server yet.") : "";
+  }
+  if($("chatVideoLabel")) $("chatVideoLabel").hidden = !(pair.accountChat && ID.role==="trainer");
+  ["pairWeighForm","pairPhotoForm","pairCall"].forEach(id=>{
+    const el = $(id);
+    const card = el && el.closest ? el.closest(".card") : null;
+    if(card) card.hidden = !!pair.accountChat;
+  });
+  const showCode = trainerHere() && !pair.accountChat;
   $("pairCode").hidden = !showCode;
   $("pairCopy").hidden = !showCode;
   $("pairCode").textContent = showCode ? (pair.inviteCode || "") : "";
@@ -11313,6 +11653,11 @@ async function paintPair(){
   ensureLiveChannel(pair.id);
 }
 async function refreshCoachData(){
+  if(ID.role==="client"){
+    const before = ID.activePairId;
+    await ensureClientLink();
+    if(before!==ID.activePairId && currentTab==="coach") renderCoach();
+  }
   if(trainerFileOpen()){ await paintClientFile(); return; }
   if(trainerHere() && !showingPair()){ await paintTrainerList(); return; }
   if(showingPair()) await paintPair();
@@ -11524,7 +11869,16 @@ if($("myTrainerJoinBtn")) $("myTrainerJoinBtn").onclick = () => run(async ()=>{
   if(currentTab!=="mytrainer") go("mytrainer");
   else await paintMyTrainer();
 });
-if($("myTrainerChat")) $("myTrainerChat").onclick = () => go("coach");
+if($("myTrainerChat")) $("myTrainerChat").onclick = () => run(async ()=>{
+  const linked = await ensureClientLink();
+  if(!linked){
+    toast(chatCopy("connectFirst", "Connect with your trainer first."));
+    if(currentTab!=="mytrainer") go("mytrainer");
+    else await paintMyTrainer();
+    return;
+  }
+  go("coach");
+});
 function closeClientPage(){
   clientFileMode = false;
   cfEditing = false;
@@ -11814,6 +12168,18 @@ $("pairSend").onclick = () => run(async ()=>{
 $("pairMsg").addEventListener("keydown", (e)=>{
   if(e.key==="Enter"){ e.preventDefault(); $("pairSend").click(); }
 });
+if($("chatVideo")) $("chatVideo").addEventListener("change", (e)=>{
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if(!file) return;
+  run(async ()=>{
+    if(!ID.activePairId) throw new Error(chatCopy("addClientVideo", "Add a client first."));
+    if(ID.role!=="trainer") throw new Error(chatCopy("videoClient", "Only your trainer can send a video."));
+    await Link.sendVideo(ID.activePairId, {file:file, url:"", note:""});
+    toast("Video sent");
+    await refreshCoachData();
+  });
+});
 $("page-coach").addEventListener("click", (e)=>{
   const del = e.target.closest("[data-del]");
   if(del){
@@ -11821,6 +12187,17 @@ $("page-coach").addEventListener("click", (e)=>{
     const id = del.dataset.del;
     const name = del.dataset.name || "this client";
     run(() => removeClientFromRoster(id, name));
+    return;
+  }
+  const chat = e.target.closest("[data-chat]");
+  if(chat){
+    if(!trainerHere()) return;
+    ID.activePairId = chat.dataset.chat;
+    pairOpen = true;
+    clientFileMode = false;
+    persistIdentity();
+    renderCoach();
+    refreshCoachData().catch(err=>toast(err.message||"Could not open that chat"));
     return;
   }
   const open = e.target.closest("[data-open]");
@@ -12440,7 +12817,8 @@ function fillVideoClients(pairs){
 async function attachVideoPlay(items){
   for(const v of items){
     if(v.kind==="file"){
-      if(linkMode()==="demo") v.playUrl = await blobUrlForVideo(v.id);
+      if(linkMode()==="demo" && !v.conversationId) v.playUrl = await blobUrlForVideo(v.id);
+      else if(v.storagePath && v.conversationId) v.playUrl = await signCoachVideo(v.storagePath);
       else if(v.storagePath) v.playUrl = videoPublicUrl(v.storagePath);
     } else {
       v.playUrl = safeVideoUrl(v.url);
@@ -12460,11 +12838,44 @@ async function collectVideos(){
         });
       });
     } else {
-      const q = "("+pairs.map(p=>encodeURIComponent(p.id)).join(",")+")";
-      const rows = await sbFetch("videos?pair_id=in."+q+"&select=*&order=created_at.desc");
       const names = {};
-      pairs.forEach(p=>{ names[p.id] = p.clientName || "Client"; });
-      items = (rows||[]).map(mapVideoRow).map(v=>Object.assign(v, {clientName:names[v.pairId]||"Client"}));
+      pairs.forEach(p=>{
+        names[p.id] = p.clientName || "Client";
+        const clientId = accountClientId(p.id);
+        if(clientId) names[clientId] = p.clientName || "Client";
+      });
+      const accountPairs = pairs.filter(p=>accountClientId(p.id));
+      const legacy = pairs.filter(p=>!accountClientId(p.id));
+      if(accountPairs.length){
+        try {
+          const session = await authSession();
+          if(session){
+            const conv = await sbAuth("conversations?trainer_id=eq."+encodeURIComponent(session.user.id)+"&select=id,client_id");
+            const ids = (Array.isArray(conv) ? conv : []).map(row=>row.id).filter(Boolean);
+            if(ids.length){
+              const q = "("+ids.map(id=>encodeURIComponent(id)).join(",")+")";
+              const rows = await sbAuth("direct_videos?conversation_id=in."+q+"&select=*&order=created_at.desc");
+              const byConv = {};
+              (conv||[]).forEach(row=>{ byConv[row.id] = row.client_id; });
+              items = items.concat((rows||[]).map(row=>{
+                const clientId = byConv[row.conversation_id] || "";
+                return mapDirectVideoRow(row, clientId, names[clientId] || "Client");
+              }));
+            }
+          }
+        } catch(e){
+          if(!(e && e.code==="missing")) throw e;
+        }
+      }
+      if(legacy.length){
+        try {
+          const q = "("+legacy.map(p=>encodeURIComponent(p.id)).join(",")+")";
+          const rows = await sbFetch("videos?pair_id=in."+q+"&select=*&order=created_at.desc");
+          items = items.concat((rows||[]).map(mapVideoRow).map(v=>Object.assign(v, {clientName:names[v.pairId]||"Client"})));
+        } catch(e){
+          if(!(e && e.code==="missing")) throw e;
+        }
+      }
     }
     items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
     await attachVideoPlay(items);
@@ -12473,7 +12884,7 @@ async function collectVideos(){
   if(ID.role==="client"){
     if(!ID.activePairId) return [];
     const pair = await Link.loadPair(ID.activePairId);
-    if(!pair || pair.clientDevice!==ID.deviceId) return [];
+    if(!pair || (!pair.accountChat && pair.clientDevice!==ID.deviceId)) return [];
     const videos = linkMode()==="demo" ? (pair.videos||[]) : await Link.listVideos(pair.id);
     const items = videos.filter(v=>!v || !v.pairId || v.pairId===pair.id).map(v=>Object.assign({}, v, {clientName:pair.clientName||"Client", pairId:pair.id}));
     items.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
@@ -15144,6 +15555,11 @@ async function restoreRememberedSession(){
   if(side==="trainer" && (!tab || tab==="today" || tab==="overview" || !TITLES[tab])) next = "overview";
   go(next);
   pullAccountPlan().catch(()=>{});
+  if(ID.role==="client"){
+    ensureClientLink().then(()=>pullRemoteAssignments()).then(changed=>{
+      if(changed) render();
+    }).catch(()=>{});
+  }
   return true;
 }
 function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
@@ -15843,6 +16259,13 @@ async function finishJoin(raw){
   pair.trainerName = trainerName;
   ID.activePairId = pair.id;
   persistIdentity();
+  if(ID.role==="client"){
+    const linked = await ensureClientLink();
+    if(!linked){
+      ID.activePairId = pair.id;
+      persistIdentity();
+    }
+  }
   if(typeof bustNotes==="function") bustNotes();
   return pair;
 }
