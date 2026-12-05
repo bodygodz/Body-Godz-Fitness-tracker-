@@ -1,7 +1,7 @@
 /* Lets Android Chrome offer Install. Requests stay on the network.
-   Shell v10. A new worker takes over so an older worker cannot keep serving a cached copy.
+   Shell v11. A new worker takes over so an older worker cannot keep serving a cached copy.
    Activating drops older caches so a refresh picks up Alex Brush and the Berry Pop background. */
-var CGF_SHELL = "cgf-shell-v10";
+var CGF_SHELL = "cgf-shell-v11";
 self.addEventListener("install", function () {
   self.skipWaiting();
 });
@@ -18,3 +18,36 @@ self.addEventListener("activate", function (event) {
   );
 });
 self.addEventListener("fetch", function () {});
+
+/* Message alerts. The edge function notify-new-message sends
+   { title, body, tag, url }. One tag per conversation, so a newer
+   message replaces the older alert instead of stacking. */
+self.addEventListener("push", function (event) {
+  var data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
+  var title = data.title || "Curly Gurl Fitness";
+  event.waitUntil(self.registration.showNotification(title, {
+    body: data.body || "You have a new message.",
+    tag: data.tag || "cgf-chat",
+    renotify: true,
+    icon: "icons/icon-192.png",
+    badge: "icons/icon-192.png",
+    data: { url: data.url || "./#coach" }
+  }));
+});
+self.addEventListener("notificationclick", function (event) {
+  event.notification.close();
+  var target = new URL((event.notification.data && event.notification.data.url) || "./#coach", self.registration.scope).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var c = list[i];
+        if (c.url.indexOf(self.registration.scope) === 0 && "focus" in c) {
+          c.postMessage({ type: "cgf-open", url: target });
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow ? self.clients.openWindow(target) : null;
+    })
+  );
+});

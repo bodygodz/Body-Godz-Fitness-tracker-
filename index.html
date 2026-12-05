@@ -15,7 +15,7 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=10");
+    navigator.serviceWorker.register("sw.js?v=11");
   });
 }
 </script>
@@ -766,6 +766,15 @@ body.welcome-on .profilepic,body.welcome-on #profileBtn,body.welcome-on #noteBel
 .notetoggle .switch[aria-checked="true"]{background:var(--btn)}
 .notetoggle .switch i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 4px rgba(28,28,30,.25);transition:transform .15s ease;pointer-events:none}
 .notetoggle .switch[aria-checked="true"] i{transform:translateX(20px)}
+.notetoggle small{display:block;margin-top:2px;font:400 13px/18px var(--font);color:var(--muted,#6b6478)}
+.pushnote{margin:6px 4px 4px;font:400 14px/20px var(--font);color:var(--text)}
+.pushnote.tip{padding:10px 12px;border-radius:12px;background:rgba(138,123,176,.12);border:1px solid rgba(138,123,176,.35)}
+.pushenable{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:6px 4px 4px;padding:0 18px;border:0;border-radius:99px;background:#8A7BB0;color:#fff;font:700 15px/20px var(--font);cursor:pointer}
+.pushprompt{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(138,123,176,.12);border:1px solid rgba(138,123,176,.35);color:var(--text)}
+.pushprompt[hidden]{display:none !important}
+.pushprompt p{flex:1 1 220px;margin:0;font:600 14px/20px var(--font)}
+.pushprompt .pushenable{margin:0}
+.pushprompt .btn-ghost{min-height:44px}
 .actnote{display:flex !important;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:none;border-radius:0;border-top:1px solid var(--line);padding:12px 4px;min-height:56px;color:var(--text)}
 .actnote.unread{box-shadow:inset 3px 0 0 #8A7BB0}
 .actnote .actico{width:36px;height:36px;flex:none;border-radius:12px;background:var(--wash);color:var(--accent-ink);display:grid;place-items:center}
@@ -3194,6 +3203,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     </div>
     <div class="card">
       <h2>Messages</h2>
+      <div class="pushprompt" id="chatPushPrompt" hidden></div>
       <div class="thread" id="pairThread"></div>
       <div class="row chatcompose">
         <input id="pairMsg" maxlength="2000" placeholder="Write a message" autocomplete="off">
@@ -3325,7 +3335,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
         <button type="button" class="btn-ghost" id="noteReadAll" hidden>Mark all read</button>
       </div>
     </div>
-    <div id="noteSettings" class="notesettings" hidden><div class="noteset-group" id="noteTypeSettings"></div></div>
+    <div id="noteSettings" class="notesettings" hidden><div class="noteset-group" id="noteTypeSettings"></div><div class="noteset-group" id="msgAlertSettings"></div></div>
     <div id="noteList"></div>
   </div>
 </section>
@@ -3905,6 +3915,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="notify-feed.js?v=2"></script>
 <script src="account-sync.js"></script>
 <script src="avatar.js?v=2"></script>
+<script src="push-alerts.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -11080,6 +11091,7 @@ function paintMessages(list){
   const box = $("pairThread");
   const nearBottom = box.scrollHeight-box.scrollTop-box.clientHeight < 48;
   const rows = (list||[]).slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  if(typeof noteChatMessages==="function") noteChatMessages(rows.length);
   if(!rows.length){ box.innerHTML = '<div class="empty">No messages yet.</div>'; return; }
   box.innerHTML = rows.map(m=>{
     const mine = m.sender===ID.role;
@@ -16422,13 +16434,22 @@ function paintNoteSettings(){
   const host = $("noteSettings");
   const btn = $("noteSettingsBtn");
   const trainer = signedInTrainer();
-  if(btn) btn.hidden = !trainer;
+  const signed = !!(currentAuth() && !viewingAsClient());
+  if(btn) btn.hidden = !signed;
   if(!host) return;
-  if(!trainer){
+  if(!signed){
     host.hidden = true;
     if(btn) btn.setAttribute("aria-expanded", "false");
     return;
   }
+  paintMsgAlertSettings();
+  if(!trainer){
+    // Clients only see their own message alerts, never trainer follow-up types.
+    const tg = host.querySelector("#noteTypeSettings");
+    if(tg){ tg.innerHTML = ""; tg.hidden = true; }
+    return;
+  }
+  if(host.querySelector("#noteTypeSettings")) host.querySelector("#noteTypeSettings").hidden = false;
   const types = window.NotifyFeed ? NotifyFeed.TYPE_ORDER : [];
   const map = window.NotifyFeed ? NotifyFeed.TYPES : {};
   const rows = types.map(id=>{
@@ -16652,15 +16673,195 @@ if($("noteReadAll")) $("noteReadAll").onclick = () => {
     if(currentTab==="notifications") paintNoteList(list);
   }).catch(()=>{});
 };
+/* Message alerts: email + phone push when your trainer or client messages
+   you. Prefs live in public.message_alert_prefs (both on by default) with a
+   localStorage mirror; the edge function notify-new-message reads them. */
+var MSG_ALERT_KEY = "curlyGirlFitness.messageAlertPrefs.v1";
+var PUSH_PROMPT_KEY = "curlyGirlFitness.pushPromptSeen.v1";
+var msgAlertPrefs = window.PushAlerts ? PushAlerts.defaultPrefs() : {email_enabled:true, push_enabled:true};
+var pushStateNow = "ready";
+var pushNote = "";
+function normalizeMsgAlertPrefs(raw){ return window.PushAlerts ? PushAlerts.normalizePrefs(raw) : {email_enabled:!(raw&&raw.email_enabled===false), push_enabled:!(raw&&raw.push_enabled===false)}; }
+function readLocalMsgAlertPrefs(){
+  try {
+    const bag = JSON.parse(localStorage.getItem(MSG_ALERT_KEY) || "{}");
+    return normalizeMsgAlertPrefs(bag && typeof bag==="object" ? bag[noteOwner()] : null);
+  } catch(e){ return normalizeMsgAlertPrefs(null); }
+}
+function writeLocalMsgAlertPrefs(prefs){
+  let bag = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(MSG_ALERT_KEY) || "{}");
+    if(raw && typeof raw==="object" && !Array.isArray(raw)) bag = raw;
+  } catch(e){}
+  bag[noteOwner()] = prefs;
+  try { localStorage.setItem(MSG_ALERT_KEY, JSON.stringify(bag)); } catch(e){}
+}
+async function loadMsgAlertPrefs(){
+  msgAlertPrefs = readLocalMsgAlertPrefs();
+  try {
+    const session = await authSession();
+    if(!session) return msgAlertPrefs;
+    const rows = await sbAuth("message_alert_prefs?user_id=eq."+encodeURIComponent(session.user.id)+"&select=email_enabled,push_enabled");
+    if(Array.isArray(rows) && rows[0]){
+      msgAlertPrefs = normalizeMsgAlertPrefs(rows[0]);
+      writeLocalMsgAlertPrefs(msgAlertPrefs);
+    }
+  } catch(e){}
+  return msgAlertPrefs;
+}
+async function saveMsgAlertPrefs(next){
+  msgAlertPrefs = normalizeMsgAlertPrefs(next);
+  writeLocalMsgAlertPrefs(msgAlertPrefs);
+  try {
+    const session = await authSession();
+    if(session) await sbAuth("message_alert_prefs?on_conflict=user_id", {method:"POST", prefer:"resolution=merge-duplicates,return=minimal", body:{user_id:session.user.id, email_enabled:msgAlertPrefs.email_enabled, push_enabled:msgAlertPrefs.push_enabled, updated_at:new Date().toISOString()}});
+  } catch(e){}
+}
+function pushEnv(){
+  const nav = window.navigator || {};
+  const standalone = !!(nav.standalone || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches));
+  return {
+    ua: nav.userAgent, maxTouchPoints: nav.maxTouchPoints, standalone: standalone,
+    hasNotification: "Notification" in window, hasPushManager: "PushManager" in window, hasServiceWorker: "serviceWorker" in nav,
+    permission: ("Notification" in window) ? Notification.permission : "default", subscribed: false
+  };
+}
+async function refreshPushState(){
+  const env = pushEnv();
+  if(env.hasServiceWorker && env.hasPushManager && env.permission==="granted"){
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+      env.subscribed = !!sub;
+    } catch(e){}
+  }
+  pushStateNow = window.PushAlerts ? PushAlerts.pushState(env) : "unsupported";
+  return pushStateNow;
+}
+// Runs only from a tap. Asks permission, subscribes, saves the endpoint.
+async function enablePhoneAlerts(){
+  pushNote = "";
+  const state = await refreshPushState();
+  if(state==="ios-install" || state==="unsupported" || state==="denied"){
+    pushNote = PushAlerts.stateMessage(state);
+    return false;
+  }
+  try {
+    const perm = await Notification.requestPermission();
+    if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=11")));
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
+    const args = PushAlerts.subscriptionArgs(sub.toJSON(), navigator.userAgent);
+    if(!args) throw new Error("no keys");
+    await sbAuth("rpc/cgf_save_push_subscription", {method:"POST", prefer:"return=minimal", body:args});
+    if(!msgAlertPrefs.push_enabled) await saveMsgAlertPrefs(Object.assign({}, msgAlertPrefs, {push_enabled:true}));
+    try { localStorage.setItem(PUSH_PROMPT_KEY, "1"); } catch(e){}
+    await refreshPushState();
+    pushNote = PushAlerts.copy.enabled;
+    return true;
+  } catch(e){
+    pushNote = PushAlerts.copy.failed;
+    return false;
+  }
+}
+function pushControlsHtml(){
+  if(!window.PushAlerts) return "";
+  const C = PushAlerts.copy;
+  if(pushStateNow==="ios-install") return '<p class="pushnote tip">'+esc(C.iosTip)+'</p>';
+  if(pushStateNow==="denied" || pushStateNow==="unsupported") return '<p class="pushnote">'+esc(PushAlerts.stateMessage(pushStateNow))+'</p>';
+  if(pushStateNow==="on") return '<p class="pushnote">'+esc(pushNote && pushNote!==C.enabled ? pushNote : C.enabled)+'</p>';
+  return '<button type="button" class="pushenable" data-pushenable="1">'+esc(C.enable)+'</button>'+(pushNote?'<p class="pushnote">'+esc(pushNote)+'</p>':'');
+}
+function paintMsgAlertSettings(){
+  const host = $("msgAlertSettings");
+  if(!host || !window.PushAlerts) return;
+  if(!msgAlertPrefs) msgAlertPrefs = normalizeMsgAlertPrefs(null);
+  const C = PushAlerts.copy;
+  const row = (key, label, hint, on) => '<div class="notetoggle"><span>'+esc(label)+'<small>'+esc(hint)+'</small></span><button type="button" class="switch" role="switch" data-msgalert="'+key+'" aria-checked="'+(on?"true":"false")+'" aria-label="'+esc(label)+'"><i></i></button></div>';
+  host.innerHTML = '<p class="menulabel">'+esc(C.groupTitle)+'</p>'
+    + row("email_enabled", C.email, "Email me when I get a new message", msgAlertPrefs.email_enabled)
+    + row("push_enabled", C.phone, "Notify this phone when I get a new message", msgAlertPrefs.push_enabled)
+    + (msgAlertPrefs.push_enabled ? pushControlsHtml() : "");
+}
+function handleMsgAlertClick(e){
+  const sw = e.target.closest("[data-msgalert]");
+  const enable = e.target.closest("[data-pushenable]");
+  if(!sw && !enable) return false;
+  if(!currentAuth() || viewingAsClient()) return true;
+  run(async ()=>{
+    if(enable){
+      await enablePhoneAlerts();
+    } else {
+      const key = sw.dataset.msgalert;
+      const next = Object.assign({}, msgAlertPrefs);
+      next[key] = sw.getAttribute("aria-checked")!=="true";
+      await saveMsgAlertPrefs(next);
+      // Turning phone alerts on is a tap, so it may ask for permission now.
+      if(key==="push_enabled" && next.push_enabled && (await refreshPushState())==="ready") await enablePhoneAlerts();
+    }
+    paintMsgAlertSettings();
+    paintChatPushPrompt();
+  });
+  return true;
+}
+var chatMessageCount = 0;
+function paintChatPushPrompt(){
+  const box = $("chatPushPrompt");
+  if(!box || !window.PushAlerts) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem(PUSH_PROMPT_KEY)==="1"; } catch(e){}
+  const show = (msgAlertPrefs||{}).push_enabled!==false && PushAlerts.shouldPromptInChat({signedIn:!!currentAuth() && !viewingAsClient(), messageCount:chatMessageCount, dismissed:dismissed, state:pushStateNow});
+  box.hidden = !show;
+  if(!show){ box.innerHTML = ""; return; }
+  const C = PushAlerts.copy;
+  box.innerHTML = pushStateNow==="ios-install"
+    ? '<p>'+esc(C.iosTip)+'</p><button type="button" class="btn-ghost" data-pushdismiss="1">'+esc(C.notNow)+'</button>'
+    : '<p>'+esc(C.chatPrompt)+'</p><button type="button" class="pushenable" data-pushenable="1">'+esc(C.enable)+'</button><button type="button" class="btn-ghost" data-pushdismiss="1">'+esc(C.notNow)+'</button>';
+}
+function noteChatMessages(count){
+  chatMessageCount = Number(count)||0;
+  if(!chatMessageCount) return paintChatPushPrompt();
+  refreshPushState().then(paintChatPushPrompt).catch(()=>{});
+}
+if($("chatPushPrompt")) $("chatPushPrompt").addEventListener("click", e=>{
+  if(e.target.closest("[data-pushdismiss]")){
+    try { localStorage.setItem(PUSH_PROMPT_KEY, "1"); } catch(err){}
+    paintChatPushPrompt();
+    return;
+  }
+  if(!e.target.closest("[data-pushenable]")) return;
+  run(async ()=>{
+    await enablePhoneAlerts();
+    // Shown once: after a tap it does not come back.
+    try { localStorage.setItem(PUSH_PROMPT_KEY, "1"); } catch(err){}
+    paintChatPushPrompt();
+    paintMsgAlertSettings();
+  });
+});
+if(navigator.serviceWorker && navigator.serviceWorker.addEventListener){
+  navigator.serviceWorker.addEventListener("message", e=>{
+    if(e.data && e.data.type==="cgf-open" && currentAuth()) go("coach");
+  });
+}
+loadMsgAlertPrefs().catch(()=>{});
+refreshPushState().catch(()=>{});
 if($("noteSettingsBtn")) $("noteSettingsBtn").onclick = () => {
   const panel = $("noteSettings");
-  if(!panel || !signedInTrainer()) return;
+  if(!panel || !currentAuth() || viewingAsClient()) return;
   const open = panel.hidden;
   panel.hidden = !open;
   $("noteSettingsBtn").setAttribute("aria-expanded", open ? "true" : "false");
-  if(open) paintNoteSettings();
+  if(open){
+    paintNoteSettings();
+    loadMsgAlertPrefs().then(paintMsgAlertSettings).catch(()=>{});
+    refreshPushState().then(paintMsgAlertSettings).catch(()=>{});
+  }
 };
 if($("noteSettings")) $("noteSettings").addEventListener("click", e=>{
+  if(handleMsgAlertClick(e)) return;
   const sw = e.target.closest("[data-notetype]");
   if(!sw || !signedInTrainer()) return;
   const id = sw.dataset.notetype;

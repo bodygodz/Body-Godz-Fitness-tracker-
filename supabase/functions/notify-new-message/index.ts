@@ -1,0 +1,201 @@
+// notify-new-message: email + phone push when a trainer or client sends a
+// chat message. Called by the public.cgf_message_alert_hook trigger on
+// public.direct_messages (pg_net). Deployed with verify_jwt = false; the
+// trigger proves itself with the x-cgf-hook header (a Vault secret).
+//
+// Secrets come from Supabase Vault through the service-role-only RPC
+// public.cgf_message_alert_config(): resend_api_key, resend_from_email
+// (optional), message_alert_hook_secret, vapid_public_key, vapid_private_key.
+// If the VAPID pair is missing it is generated here once and stored with
+// public.cgf_store_vapid_keys(); the private key never leaves Supabase.
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected by Supabase.
+//
+// Always answers 200 to the trigger so pg_net does not hammer us on a
+// provider failure. A failure never affects the message itself.
+
+import webpush from "npm:web-push@3.6.7";
+import {
+  buildEmail,
+  channelsFor,
+  DEFAULT_FROM,
+  EMAIL_WINDOW_SECONDS,
+  emailOk,
+  isGone,
+  oneLine,
+  pushPayload,
+  pushTopic,
+  recipientFor,
+  sameSecret,
+  vapidFromJwk,
+} from "./logic.mjs";
+
+// Test mode may only email these inboxes (the assistant's own inbox).
+const TEST_EMAILS = ["xkr9ft8j@mail.grokbot.com"];
+const SUBJECT = "mailto:xkr9ft8j@mail.grokbot.com";
+
+type Json = Record<string, unknown>;
+
+function json(status: number, body: Json) {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+}
+
+const base = String(Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+const serviceKey = String(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").trim();
+
+function svcHeaders(extra?: Record<string, string>) {
+  return Object.assign({
+    apikey: serviceKey,
+    Authorization: "Bearer " + serviceKey,
+    "Content-Type": "application/json",
+    Accept: "application/json",
+  }, extra || {});
+}
+
+async function rest(path: string, init?: RequestInit) {
+  const res = await fetch(base + "/rest/v1/" + path, Object.assign({ headers: svcHeaders() }, init || {}));
+  if (!res.ok) throw new Error("rest " + path.split("?")[0] + " " + res.status);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+function rpc(name: string, args: Json) {
+  return rest("rpc/" + name, { method: "POST", body: JSON.stringify(args) });
+}
+
+let cachedConfig: Json | null = null;
+async function config(): Promise<Json> {
+  if (cachedConfig) return cachedConfig;
+  let cfg = (await rpc("cgf_message_alert_config", {})) as Json || {};
+  if (!cfg.vapid_private_key || !cfg.vapid_public_key) {
+    const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const jwk = await crypto.subtle.exportKey("jwk", (pair as CryptoKeyPair).privateKey);
+    const keys = vapidFromJwk(jwk);
+    await rpc("cgf_store_vapid_keys", { p_public: keys.publicKey, p_private: keys.privateKey });
+    cfg = (await rpc("cgf_message_alert_config", {})) as Json || {};
+  }
+  cachedConfig = cfg;
+  return cfg;
+}
+
+async function sendEmail(cfg: Json, to: string, mail: { subject: string; html: string; text: string }) {
+  const key = String(cfg.resend_api_key || "").trim();
+  if (!key) return { sent: false, reason: "missing-resend-key" };
+  const from = oneLine(cfg.resend_from_email, 320) || DEFAULT_FROM;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify({ from, to: [to], subject: mail.subject, html: mail.html, text: mail.text }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) {
+    let detail = "";
+    try { detail = oneLine((await res.json() as Json).message, 200); } catch (_e) { detail = ""; }
+    console.error("message email failed", res.status, detail);
+    return { sent: false, reason: "provider", status: res.status, detail };
+  }
+  return { sent: true };
+}
+
+type Sub = { id?: string; endpoint: string; keys: { p256dh: string; auth: string } };
+
+async function sendPushes(cfg: Json, subs: Sub[], payload: Json, topic: string) {
+  webpush.setVapidDetails(SUBJECT, String(cfg.vapid_public_key), String(cfg.vapid_private_key));
+  const results: Json[] = [];
+  for (const sub of subs) {
+    try {
+      const res = await webpush.sendNotification(
+        { endpoint: sub.endpoint, keys: sub.keys },
+        JSON.stringify(payload),
+        { TTL: 86400, topic, urgency: "high", timeout: 8000 },
+      );
+      results.push({ ok: true, status: res.statusCode });
+    } catch (err) {
+      const status = Number((err as { statusCode?: number }).statusCode) || 0;
+      if (isGone(status) && sub.id) {
+        try { await rest("push_subscriptions?id=eq." + sub.id, { method: "DELETE" }); } catch (_e) { /* ignore */ }
+      }
+      results.push({ ok: false, status, removed: isGone(status) && !!sub.id });
+    }
+  }
+  return results;
+}
+
+async function handleMessage(record: Json) {
+  const senderId = String(record.sender_id || "");
+  const convoId = String(record.conversation_id || "");
+  const body = String(record.body || "");
+  if (!senderId || !convoId || !body.trim()) return { skipped: "bad-record" };
+
+  const convos = await rest("conversations?select=trainer_id,client_id&id=eq." + convoId) as Json[];
+  const who = recipientFor(convos && convos[0], senderId);
+  if (!who || !who.id) return { skipped: "no-recipient" };
+
+  const people = await rest("profiles?select=id,name,email&id=in.(" + senderId + "," + who.id + ")") as Json[];
+  const sender = (people || []).find((p) => p.id === senderId) || {};
+  const recipient = (people || []).find((p) => p.id === who.id) || {};
+  const prefRows = await rest("message_alert_prefs?select=email_enabled,push_enabled&user_id=eq." + who.id) as Json[];
+  const want = channelsFor(prefRows && prefRows[0]);
+  const cfg = await config();
+  const out: Json = { email: "off", push: "off" };
+
+  if (want.email) {
+    const to = String(recipient.email || "");
+    if (!emailOk(to)) out.email = "no-address";
+    else if (!(await rpc("cgf_claim_message_email", { p_sender: senderId, p_recipient: who.id, p_window_seconds: EMAIL_WINDOW_SECONDS }))) {
+      out.email = "throttled";
+    } else {
+      const mail = buildEmail({ senderName: sender.name, senderRole: who.senderRole, recipientName: recipient.name, body });
+      const sent = await sendEmail(cfg, to, mail);
+      if (!sent.sent) {
+        try { await rpc("cgf_release_message_email", { p_sender: senderId, p_recipient: who.id }); } catch (_e) { /* ignore */ }
+      }
+      out.email = sent.sent ? "sent" : sent;
+    }
+  }
+
+  if (want.push) {
+    const subs = await rest("push_subscriptions?select=id,endpoint,keys&user_id=eq." + who.id) as Sub[];
+    if (!subs || !subs.length) out.push = "no-devices";
+    else {
+      const payload = pushPayload({ senderName: sender.name, senderRole: who.senderRole, body, conversationId: convoId });
+      out.push = await sendPushes(cfg, subs, payload, pushTopic(convoId));
+    }
+  }
+  return out;
+}
+
+// Secret-gated test hook: email only to TEST_EMAILS, push only to a
+// supplied subscription (nothing is saved).
+async function handleTest(p: Json) {
+  const cfg = await config();
+  const out: Json = { vapid_public_key: cfg.vapid_public_key || null };
+  const to = String(p.to_email || "");
+  if (to) {
+    if (TEST_EMAILS.indexOf(to.toLowerCase()) < 0) out.email = "not-allowed";
+    else out.email = await sendEmail(cfg, to, buildEmail({ senderName: p.sender_name, senderRole: "trainer", recipientName: p.recipient_name, body: String(p.body || "") }));
+  }
+  if (p.subscription && typeof p.subscription === "object") {
+    const payload = pushPayload({ senderName: p.sender_name, senderRole: "trainer", body: String(p.body || ""), conversationId: "test" });
+    out.push = await sendPushes(cfg, [p.subscription as Sub], payload, pushTopic("test"));
+  }
+  return out;
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json(405, { error: "POST only" });
+  let cfg: Json;
+  try { cfg = await config(); } catch (_e) { return json(500, { error: "config" }); }
+  if (!sameSecret(req.headers.get("x-cgf-hook"), String(cfg.hook_secret || ""))) return json(401, { error: "Unauthorized" });
+  let payload: Json = {};
+  try { payload = await req.json(); } catch (_e) { payload = {}; }
+  try {
+    if (payload.type === "TEST") return json(200, { ok: true, test: await handleTest(payload) });
+    if (payload.type && payload.type !== "INSERT") return json(200, { skipped: "not-insert" });
+    if (payload.table && payload.table !== "direct_messages") return json(200, { skipped: "other-table" });
+    const record = (payload.record && typeof payload.record === "object" ? payload.record : payload) as Json;
+    return json(200, { ok: true, result: await handleMessage(record) });
+  } catch (err) {
+    console.error("notify-new-message failed", String((err as Error).message || err));
+    return json(200, { ok: false, error: "internal" });
+  }
+});
