@@ -1755,6 +1755,13 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 })();
 </script>
 <header>
+  <div id="viewAsBanner" class="viewas" hidden role="status">
+    <div>
+      <p id="viewAsText">Viewing as</p>
+      <p class="viewas-sub">Their log is read-only. You can still assign workouts and meal plans, and send messages.</p>
+    </div>
+    <button type="button" id="viewAsExit">Exit</button>
+  </div>
   <div class="topbar">
     <h1 class="brandline"><span class="drop">C</span>urly Gurl Fitness</h1>
     <img class="loginlogo" src="images/cgfitness_logo_400w.webp" srcset="images/cgfitness_logo_400w.webp 1x, images/cgfitness_logo.webp 2x" alt="Curly Gurl Fitness" width="164" height="28">
@@ -2831,7 +2838,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
           <div class="cfwho">
             <div class="cfphoto" id="cfPhoto"><span class="cfinitials" id="cfInitials">C</span></div>
             <div class="grow">
-              <div class="cfname"><span id="cfName">Client</span> <button type="button" class="sm" id="cfEdit">Edit</button> <button type="button" class="sm danger" id="cfRemove">Remove</button></div>
+              <div class="cfname"><span id="cfName">Client</span> <button type="button" class="sm" id="cfViewAs" hidden>View as client</button> <button type="button" class="sm" id="cfEdit">Edit</button> <button type="button" class="sm danger" id="cfRemove">Remove</button></div>
               <form id="cfNameForm" hidden>
                 <div class="field"><label class="f" for="cfNameInput">Name</label><input id="cfNameInput" maxlength="40" autocomplete="name"></div>
                 <div class="row">
@@ -3286,10 +3293,10 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <button type="button" class="navitem" data-tab="plans"><span class="grow">Subscriptions</span></button>
     <button type="button" class="navitem" data-tab="settings"><span class="grow">Settings</span></button>
   </section>
-  <p class="menulabel" id="menuRoleLabel">Switch side</p>
-  <div class="rolepick" id="menuRoles" role="group" aria-label="Switch between trainer and client">
+  <p class="menulabel" id="menuRoleLabel">Your view</p>
+  <div class="rolepick" id="menuRoles" role="group" aria-label="Your view">
     <button type="button" data-menurole="trainer" aria-pressed="false">Trainer</button>
-    <button type="button" data-menurole="client" aria-pressed="false">Client</button>
+    <button type="button" data-menurole="client" aria-pressed="false">My client view</button>
   </div>
   <button type="button" class="navitem welcome-only" id="menuLearn" hidden>Learn more</button>
   <button type="button" class="navitem welcome-only" id="menuLogin">Log in</button>
@@ -3650,6 +3657,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="invite-qr.js?v=2"></script>
 <script src="invite-link.js?v=6"></script>
 <script src="role-nav.js"></script>
+<script src="role-guard.js"></script>
 <script src="direct-chat.js"></script>
 <script src="notify-feed.js"></script>
 <script>
@@ -3658,6 +3666,10 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 const KEY = "nicFitnessTracker.v1";
 const ACCOUNT_PLAN_KEY = "curlyGirlFitness.accountPlan.v1";
 const PLAN_CHAT_KEY = "curlyGirlFitness.planChat.v1";
+let serverRole = "";
+let viewAs = null;
+let viewAsSnap = null;
+const VIEW_AS_KEY = "curlyGirlFitness.viewAs.v1";
 
 /* ---------- Plan data ---------- */
 const DEFAULT_PRESETS = [
@@ -4272,6 +4284,7 @@ function normalize(d){
 }
 let S = load();
 function save(){
+  if(viewingAsClient()) return;
   localStorage.setItem(KEY, JSON.stringify(S));
   try { localStorage.setItem("curlyGirlFitness.lastSave.v1", String(Date.now())); } catch(e){}
   if(typeof schedulePrivateSync==="function") schedulePrivateSync();
@@ -4324,6 +4337,7 @@ function clientHasMealItems(pairId){
   return Object.keys(days).some(date => Array.isArray(days[date]) && days[date].length);
 }
 function planOwnerKey(){
+  if(viewingAsClient()) return "";
   const auth = typeof currentAuth==="function" ? currentAuth() : null;
   if(!auth || !auth.email) return "";
   const id = String(auth.id||"").trim();
@@ -4388,6 +4402,17 @@ function writeAccountRec(rec){
   pushAccountPlan(rec);
 }
 function setPlans(date, items){
+  if(viewingAsClient() && viewAs && viewAs.pairId){
+    const all = clientPlanBucket();
+    const id = viewAs.pairId;
+    const days = Object.assign({}, all[id] || {});
+    if(!items || !items.length) delete days[date];
+    else days[date] = items;
+    all[id] = days;
+    localStorage.setItem(CLIENT_PLANS_KEY, JSON.stringify(all));
+    saveClientAssignment(id, {meals: days}).catch(()=>{});
+    return;
+  }
   if(trainerPlanning()){
     const all = clientPlanBucket();
     const id = trainerMealPairId();
@@ -4494,12 +4519,10 @@ function tabGroup(tab){
   return "";
 }
 function signedInTrainer(){
+  if(viewingAsClient()) return false;
+  if(serverRole!=="trainer" || ID.role!=="trainer") return false;
   const auth = currentAuth();
-  if(!auth || !auth.email || ID.role!=="trainer") return false;
-  const picked = signInSide(auth);
-  if(picked) return picked==="trainer";
-  const account = accountForAuth(auth);
-  return !!(account && account.role==="trainer");
+  return !!(auth && auth.email);
 }
 function clientView(){ return ID.role==="client"; }
 function clientAllows(tab){ return tab==="today" || tab==="meals" || tab==="workout" || tab==="events" || tab==="calendar" || tab==="checkin" || tab==="photos" || tab==="coach" || tab==="sessions" || tab==="videos" || tab==="you" || tab==="settings" || tab==="plans" || tab==="weight" || tab==="bmi" || tab==="library" || tab==="notifications" || tab==="mytrainer"; }
@@ -4573,6 +4596,10 @@ function streakCount(){
   return n;
 }
 function syncMenu(){
+  if(serverRole==="client" && ID.role==="trainer" && !viewingAsClient()){
+    ID.role = "client";
+    persistIdentity();
+  }
   document.querySelectorAll("#navMenu [data-tab]").forEach(b=>{
     const lib = b.dataset.lib;
     let on = b.dataset.tab===currentTab;
@@ -4662,8 +4689,9 @@ function syncMenu(){
     chip.textContent = label || "";
   }
   const onWelcome = document.body.classList.contains("welcome-on");
-  if($("menuRoles")) $("menuRoles").hidden = onWelcome || !(currentAuth() && currentAuth().email);
-  if($("menuRoleLabel")) $("menuRoleLabel").hidden = onWelcome || !(currentAuth() && currentAuth().email);
+  const canSwitchSide = serverRole==="trainer" && !viewingAsClient() && !onWelcome;
+  if($("menuRoles")) $("menuRoles").hidden = !canSwitchSide;
+  if($("menuRoleLabel")) $("menuRoleLabel").hidden = !canSwitchSide;
   const roleShown = onWelcome ? menuRole() : ID.role;
   document.querySelectorAll("#menuRoles [data-menurole]").forEach(b=>{
     const on = b.dataset.menurole===roleShown;
@@ -4674,6 +4702,7 @@ function syncMenu(){
   document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>{
     b.classList.toggle("sel", !b.hidden && b.dataset.tabgo===g);
   });
+  paintViewAsBanner();
 }
 function setMenuOpen(open){
   const menu = $("navMenu");
@@ -5858,6 +5887,7 @@ function setBar(barId, subId, val, target, unit, lowerIsGood){
 }
 const cap = s => s ? s[0].toUpperCase()+s.slice(1) : "";
 $("stepsSave").onclick = () => {
+  if(blockOwnedWrite("steps")) return;
   const v = num($("stepsInput").value);
   if(v==null||v<0){ toast("Enter a step count"); return; }
   S.steps[diaryDate] = Math.round(v); save(); $("stepsInput").blur(); closeHabit(); render(); toast("Steps saved");
@@ -5870,12 +5900,14 @@ function setWaterCups(n){
 if($("waterMinus")) $("waterMinus").onclick = () => setWaterCups((num($("waterInput").value)||0) - 1);
 if($("waterPlus")) $("waterPlus").onclick = () => setWaterCups((num($("waterInput").value)||0) + 1);
 $("waterSave").onclick = () => {
+  if(blockOwnedWrite("water")) return;
   const v = num($("waterInput").value);
   if(v==null||v<0){ toast("Enter cups of water"); return; }
   if(!S.water || typeof S.water!=="object") S.water={};
   S.water[diaryDate] = r1(v); save(); closeHabit(); render(); toast("Water saved");
 };
 $("noteSave").onclick = () => {
+  if(blockOwnedWrite("note")) return;
   if(!S.dayNotes || typeof S.dayNotes!=="object") S.dayNotes={};
   const text=$("noteInput").value.trim();
   if(text) S.dayNotes[diaryDate]=text; else delete S.dayNotes[diaryDate];
@@ -5951,17 +5983,24 @@ document.querySelectorAll("#tabbar [data-tabgo]").forEach(b=>b.onclick=()=>{
 document.querySelectorAll("#menuRoles [data-menurole]").forEach(b=>{
   b.onclick = () => chooseMenuRole(b.dataset.menurole);
 });
+if($("viewAsExit")) $("viewAsExit").onclick = () => exitViewAs();
 function switchSignedInSide(role){
   if(role!=="trainer" && role!=="client") return;
   const auth = currentAuth();
-  if(!auth || !auth.email) return;
-  const account = accountForAuth(auth) || {email:auth.email, id:auth.id||"", name:String(auth.email).split("@")[0], role:role, createdAt:Date.now()};
-  const next = Object.assign({}, account, {email:auth.email, id:auth.id||account.id, role:role});
-  rememberAccount(next);
-  localStorage.setItem(AUTH_KEY, JSON.stringify({email:auth.email, id:next.id, role:role, remember:!!auth.remember}));
-  localStorage.setItem(MENU_ROLE_KEY, role);
-  signupRole = role;
-  loginRole = role;
+  if(!auth || !auth.email){
+    toast("Sign in to use that side.");
+    syncMenu();
+    return;
+  }
+  const account = serverRole==="trainer" || serverRole==="client" ? serverRole : "";
+  if(!window.RoleGuard || !RoleGuard.sideAllowed(account, role)){
+    toast(account==="trainer"
+      ? "This sign-in is a trainer account. Sign up as a client to use that side."
+      : "This sign-in is a client account. Sign up as a trainer to use that side.");
+    syncMenu();
+    return;
+  }
+  if(viewingAsClient()) exitViewAs();
   setRole(role);
 }
 function chooseMenuRole(role){
@@ -6058,6 +6097,7 @@ function renderMealLogList(){
     }</ul></div>`;
   }).join("");
   document.querySelectorAll("[data-delmeal]").forEach(b=>b.onclick=()=>{
+    if(blockOwnedWrite("meal-log")) return;
     S.meals = S.meals.filter(m=>m.id!==b.dataset.delmeal); save(); render(); toast("Removed");
   });
 }
@@ -6614,6 +6654,10 @@ function listedMacro(v){
   return Number.isFinite(n) && n>=0 ? r1(n) : null;
 }
 function addMealOrPlan(){
+  if(viewingAsClient() && effectiveAddMode()!=="plan"){
+    blockOwnedWrite("meal-log");
+    return;
+  }
   const name=$("fName").value.trim(), cal=num($("fCal").value);
   if(!name){ toast("Enter a food name"); $("fName").focus(); return; }
   if(cal==null||cal<0){ toast("Enter calories"); $("fCal").focus(); return; }
@@ -7323,7 +7367,7 @@ function patchEx(bucket, id, patch){
 }
 function showWoViews(){
   const editor=woView==="editor";
-  const build=signedInTrainer() && woView==="build" && !editor;
+  const build=(signedInTrainer() || viewingAsClient()) && woView==="build" && !editor;
   if(!build && $("helperLib")) $("helperLib").style.display = "none";
   $("woBuild").style.display = build?"":"none";
   $("woHome").style.display = (!editor && !build)?"":"none";
@@ -7333,18 +7377,21 @@ function showWoViews(){
 }
 function renderWorkout(){
   if(woView==="library") woView="home";
-  if(woView==="build" && !signedInTrainer()) woView="home";
-  if(!signedInTrainer() && $("woClients")){ $("woClients").hidden = true; $("woClients").innerHTML = ""; woClientId = ""; woClientName = ""; }
+  if(woView==="build" && !signedInTrainer() && !viewingAsClient()) woView="home";
+  if(viewingAsClient()){
+    woClientId = viewAs.pairId;
+    woClientName = viewAs.name;
+  } else if(!signedInTrainer() && $("woClients")){ $("woClients").hidden = true; $("woClients").innerHTML = ""; woClientId = ""; woClientName = ""; }
   showWoViews();
   pullAssignedWorkouts();
-  if(ID.role==="client"){
+  if(ID.role==="client" && !viewingAsClient()){
     ensureClientLink().then(()=>pullRemoteAssignments()).then(changed=>{
       pullAssignedWorkouts();
       if(changed && currentTab==="workout" && woView==="home") renderWorkoutHome();
     }).catch(()=>{});
   }
   if(woView==="editor") renderEditor();
-  else if(signedInTrainer() && woView==="build") renderWoBuild();
+  else if((signedInTrainer() || viewingAsClient()) && woView==="build") renderWoBuild();
   else renderWorkoutHome();
   paintPlanChat();
 }
@@ -7578,6 +7625,7 @@ function paintFinish(){
   if(dial) dial.onclick = (e) => { woFeel = feelFromDial(e, dial); paintFinish(); };
   const done = $("woFinishDone");
   if(done) done.onclick = () => {
+    if(blockOwnedWrite("workout-log")) return;
     const w = ensureWo(woDate);
     const p = planFor(woDate);
     w.done = true;
@@ -7824,6 +7872,7 @@ function deleteCustom(id){
 function toggleCustomDone(id){
   const wo=S.customWorkouts.find(w=>w.id===id);
   if(!wo) return;
+  if(blockOwnedWrite("workout-log")) return;
   const w=ensureCustom(woDate, id);
   if(isCustomDone(woDate, wo)){
     w.done=false;
@@ -7969,6 +8018,7 @@ if($("planChatMealsToggle")) $("planChatMealsToggle").onclick = () => {
 if($("calEvents")) $("calEvents").onclick = () => go("events");
 if($("checkinBackBoard")) $("checkinBackBoard").onclick = () => { checkinStep = "board"; renderCheckin(); };
 $("woDoneBtn").onclick = () => {
+  if(blockOwnedWrite("workout-log")) return;
   const w=ensureWo(woDate), p=planFor(woDate);
   if(isWoDone(woDate)){
     w.done=false;
@@ -7983,7 +8033,18 @@ $("woDoneBtn").onclick = () => {
   shareLoggedWorkout(woDate);
   render();
 };
-$("planEditBtn").onclick = () => { planEditing=!planEditing; render(); };
+$("planEditBtn").onclick = () => {
+  if(viewingAsClient()){
+    woClientId = viewAs.pairId;
+    woClientName = viewAs.name;
+    woView = "build";
+    render();
+    return;
+  }
+  if(blockOwnedWrite("personal-plan")) return;
+  planEditing=!planEditing;
+  render();
+};
 $("planAddBtn").onclick = () => openPicker("plan");
 $("planTitle").onchange = () => {
   const v=$("planTitle").value.trim();
@@ -8337,6 +8398,12 @@ function renderWoBuild(){
 async function paintWoClients(){
   const box = $("woClients");
   if(!box) return;
+  if(viewingAsClient()){
+    box.hidden = true;
+    woClientId = viewAs.pairId;
+    woClientName = viewAs.name;
+    return;
+  }
   if(!signedInTrainer()){
     box.hidden = true;
     box.innerHTML = "";
@@ -8610,6 +8677,7 @@ function syncWeightSave(){
 $("wVal").addEventListener("input", syncWeightSave);
 syncWeightSave();
 $("wAdd").onclick = () => {
+  if(blockOwnedWrite("weight")) return;
   const date=$("wDate").value || todayStr(), v=num($("wVal").value);
   if(!weightEntryOk(v)){ toast("Enter a weight above 0"); return; }
   const ex = S.weights.find(w=>w.date===date);
@@ -9220,10 +9288,8 @@ const SETUP_SQL = [
 "  insert into public.profiles (id, email, name, role)",
 "  values (new.id, coalesce(new.email,''), coalesce(new.raw_user_meta_data->>'name',''), next_role)",
 "  on conflict (id) do update set",
-"    role = excluded.role,",
 "    email = coalesce(nullif(excluded.email, ''), public.profiles.email),",
-"    name = coalesce(nullif(excluded.name, ''), public.profiles.name)",
-"  where excluded.role = 'trainer' and public.profiles.role is distinct from 'trainer';",
+"    name = coalesce(nullif(excluded.name, ''), public.profiles.name);",
 "  return new;",
 "end; $$;",
 "drop trigger if exists cgf_on_auth_user on auth.users;",
@@ -9267,7 +9333,9 @@ const SETUP_SQL = [
 "alter table public.session_uploads enable row level security;",
 "alter table public.private_logs enable row level security;",
 "revoke all on public.profiles, public.invites, public.trainer_clients, public.session_uploads, public.private_logs from anon;",
-"grant select, update on public.profiles to authenticated;",
+"grant select on public.profiles to authenticated;",
+"revoke insert, update on public.profiles from public, anon, authenticated;",
+"grant update (email, name) on public.profiles to authenticated;",
 "grant select, insert, delete on public.invites to authenticated;",
 "grant select, insert, delete on public.trainer_clients to authenticated;",
 "grant select, insert, delete on public.session_uploads to authenticated;",
@@ -9357,7 +9425,7 @@ const SETUP_SQL = [
 "    into app_role, meta_role, meta_name, meta_email",
 "  from auth.users u where u.id = uid;",
 "  if app_role <> 'trainer' and app_role <> 'client' then",
-"    app_role := case when meta_role = 'trainer' then 'trainer' else 'client' end;",
+"    app_role := 'client';",
 "    update auth.users",
 "      set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || jsonb_build_object('cgf_role', app_role)",
 "      where id = uid and coalesce(raw_app_meta_data->>'cgf_role', '') = '';",
@@ -9367,14 +9435,6 @@ const SETUP_SQL = [
 "    insert into public.profiles (id, email, name, role) values (uid, meta_email, meta_name, app_role);",
 "    return app_role;",
 "  end if;",
-"  if app_role = 'trainer' and current_role is distinct from 'trainer' then",
-"    update public.profiles",
-"      set role = 'trainer',",
-"          email = coalesce(nullif(meta_email, ''), email),",
-"          name = coalesce(nullif(meta_name, ''), name)",
-"      where id = uid;",
-"    return 'trainer';",
-"  end if;",
 "  update public.profiles",
 "    set email = coalesce(nullif(meta_email, ''), email),",
 "        name = coalesce(nullif(meta_name, ''), name)",
@@ -9383,10 +9443,6 @@ const SETUP_SQL = [
 "end; $$;",
 "revoke all on function public.cgf_ensure_profile() from public, anon;",
 "grant execute on function public.cgf_ensure_profile() to authenticated;",
-"update auth.users",
-"  set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)",
-"    || jsonb_build_object('cgf_role', case when raw_user_meta_data->>'role' = 'trainer' then 'trainer' else 'client' end)",
-"  where coalesce(raw_app_meta_data->>'cgf_role', '') = '';",
 "insert into public.profiles (id, email, name, role)",
 "select u.id, coalesce(u.email, ''), coalesce(u.raw_user_meta_data->>'name', ''),",
 "  case when u.raw_app_meta_data->>'cgf_role' = 'trainer' then 'trainer' else 'client' end",
@@ -9395,6 +9451,18 @@ const SETUP_SQL = [
 "update public.profiles p set role = 'trainer'",
 "from auth.users u",
 "where p.id = u.id and u.raw_app_meta_data->>'cgf_role' = 'trainer' and p.role is distinct from 'trainer';",
+"create or replace function public.cgf_lock_profile_role()",
+"returns trigger language plpgsql security invoker set search_path = public as $$",
+"begin",
+"  if new.role is distinct from old.role and auth.uid() is not null then",
+"    raise exception 'You cannot change your own role.' using errcode = '42501';",
+"  end if;",
+"  return new;",
+"end; $$;",
+"revoke all on function public.cgf_lock_profile_role() from public, anon, authenticated;",
+"drop trigger if exists cgf_lock_profile_role on public.profiles;",
+"create trigger cgf_lock_profile_role before update of role on public.profiles",
+"  for each row execute function public.cgf_lock_profile_role();",
 "notify pgrst, 'reload schema';",
 "insert into storage.buckets (id, name, public) values ('session-media', 'session-media', false) on conflict (id) do nothing;",
 "drop policy if exists \"cgf session media read\" on storage.objects;",
@@ -9456,13 +9524,15 @@ function loadIdentity(){
 }
 let ID = loadIdentity();
 function persistIdentity(){
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify({role:ID.role, deviceId:ID.deviceId, activePairId:ID.activePairId||""}));
+  const storedRole = viewingAsClient() ? (serverRole || "trainer") : ID.role;
+  const storedPair = viewingAsClient() && viewAsSnap ? (viewAsSnap.activePairId||"") : (ID.activePairId||"");
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({role:storedRole, deviceId:ID.deviceId, activePairId:storedPair}));
   const profile = readStore(localStorage, PROFILE_KEY) || {};
-  const keepOwner = isClientPhone() && !menuRole() && (profile.role==="trainer" || profile.role==="solo");
+  const keepOwner = !viewingAsClient() && isClientPhone() && !menuRole() && (profile.role==="trainer" || profile.role==="solo");
   localStorage.setItem(PROFILE_KEY, JSON.stringify({
-    role: keepOwner ? profile.role : ID.role,
+    role: keepOwner ? profile.role : storedRole,
     deviceId: ID.deviceId,
-    activePairId: keepOwner ? (profile.activePairId||"") : (ID.activePairId||"")
+    activePairId: keepOwner ? (profile.activePairId||"") : storedPair
   }));
 }
 const REMOVED_CLIENTS_KEY = "curlyGirlFitness.removedClients.v1";
@@ -9515,7 +9585,146 @@ function menuRole(){
   return v==="trainer" || v==="client" ? v : "";
 }
 function trainerHere(){
+  if(viewingAsClient()) return false;
+  if(serverRole==="client") return false;
   return ID.role==="trainer";
+}
+function blockOwnedWrite(action){
+  if(!viewingAsClient()) return false;
+  const mode = window.RoleGuard ? RoleGuard.writeMode(action, true) : "readonly";
+  if(mode!=="readonly") return false;
+  toast("That stays on their account. You're viewing this page.");
+  return true;
+}
+function paintViewAsBanner(){
+  const bar = $("viewAsBanner");
+  if(!bar) return;
+  const on = viewingAsClient();
+  bar.hidden = !on;
+  document.body.classList.toggle("view-as", on);
+  if(!on || !$("viewAsText")) return;
+  $("viewAsText").textContent = window.RoleGuard ? RoleGuard.bannerText(viewAs.name) : ("Viewing as "+(viewAs.name||"client"));
+}
+function viewingAsClient(){
+  return !!(viewAs && viewAs.accountId && serverRole==="trainer");
+}
+function snapshotTracker(){
+  return {
+    role: ID.role,
+    activePairId: ID.activePairId||"",
+    pairOpen: !!pairOpen,
+    clientFileMode: !!clientFileMode,
+    meals: JSON.parse(JSON.stringify(S.meals||[])),
+    workouts: JSON.parse(JSON.stringify(S.workouts||{})),
+    customWorkouts: JSON.parse(JSON.stringify(S.customWorkouts||[])),
+    customLogs: JSON.parse(JSON.stringify(S.customLogs||{})),
+    weights: JSON.parse(JSON.stringify(S.weights||[])),
+    checkins: JSON.parse(JSON.stringify(S.checkins||[])),
+    dayNotes: JSON.parse(JSON.stringify(S.dayNotes||{})),
+    water: JSON.parse(JSON.stringify(S.water||{})),
+    steps: JSON.parse(JSON.stringify(S.steps||{})),
+    mealPlans: JSON.parse(JSON.stringify(S.mealPlans||{}))
+  };
+}
+function restoreTrackerSnap(){
+  const s = viewAsSnap;
+  if(!s) return;
+  viewAsSnap = null;
+  S.meals = s.meals;
+  S.workouts = s.workouts;
+  S.customWorkouts = s.customWorkouts;
+  S.customLogs = s.customLogs;
+  S.weights = s.weights;
+  S.checkins = s.checkins;
+  S.dayNotes = s.dayNotes;
+  S.water = s.water;
+  S.steps = s.steps;
+  S.mealPlans = s.mealPlans;
+  ID.role = s.role==="client" ? "client" : (serverRole==="trainer" ? "trainer" : (s.role||""));
+  ID.activePairId = s.activePairId||"";
+  pairOpen = !!s.pairOpen;
+  clientFileMode = !!s.clientFileMode;
+}
+async function linkedClientRecord(pairId){
+  const accountId = accountClientId(pairId);
+  if(!accountId || !authKeyReady() || serverRole!=="trainer") return null;
+  const session = await authSession();
+  if(!session || !session.user) return null;
+  const links = await sbAuth("trainer_clients?trainer_id=eq."+encodeURIComponent(session.user.id)+"&client_id=eq."+encodeURIComponent(accountId)+"&select=client_id");
+  if(!links || !links[0]) return null;
+  const people = await sbAuth("profiles?id=eq."+encodeURIComponent(accountId)+"&select=id,name,role");
+  const person = people && people[0];
+  if(!person || person.role!=="client") return null;
+  const name = String(person.name||"").trim() || "Client";
+  return {pairId:"acct:"+accountId, accountId:accountId, name:name};
+}
+async function enterViewAs(pairId){
+  if(serverRole!=="trainer"){
+    toast("Only a trainer can view a client's app.");
+    return;
+  }
+  const who = await linkedClientRecord(pairId);
+  if(!who || !window.RoleGuard || !RoleGuard.viewAsAllowed("trainer", true)){
+    if(!viewAs){ try { sessionStorage.removeItem(VIEW_AS_KEY); } catch(e){} }
+    toast("Only a linked client can be viewed.");
+    return;
+  }
+  if(!viewAsSnap) viewAsSnap = snapshotTracker();
+  let log = null;
+  try {
+    const rows = await sbAuth("private_logs?owner_id=eq."+encodeURIComponent(who.accountId)+"&select=meals,workouts,notes");
+    log = Array.isArray(rows) ? rows[0] : null;
+  } catch(e){ log = null; }
+  let assignment = null;
+  try {
+    const session = await authSession();
+    const rows = await sbAuth("client_assignments?client_id=eq."+encodeURIComponent(who.accountId)+"&trainer_id=eq."+encodeURIComponent(session.user.id)+"&select=workouts,meals");
+    assignment = Array.isArray(rows) ? rows[0] : null;
+  } catch(e){ assignment = null; }
+  S.meals = Array.isArray(log && log.meals) ? log.meals : [];
+  S.workouts = log && log.workouts && typeof log.workouts==="object" && !Array.isArray(log.workouts) ? log.workouts : {};
+  S.customWorkouts = [];
+  S.customLogs = {};
+  S.weights = [];
+  S.checkins = [];
+  S.water = {};
+  S.steps = {};
+  S.dayNotes = {};
+  S.mealPlans = {};
+  if(log && log.notes && typeof log.notes==="object" && !Array.isArray(log.notes)){
+    Object.keys(log.notes).forEach(key=>{
+      if(/^\d{4}-\d{2}-\d{2}$/.test(key)) S.dayNotes[key] = String(log.notes[key]||"");
+    });
+  }
+  const workouts = window.DirectChat ? DirectChat.cleanWorkouts(assignment && assignment.workouts) : (Array.isArray(assignment && assignment.workouts) ? assignment.workouts : []);
+  const meals = window.DirectChat ? DirectChat.mealDays(assignment && assignment.meals) : {};
+  const bucket = clientWorkoutBucket();
+  bucket[who.pairId] = workouts;
+  localStorage.setItem(CLIENT_WORKOUTS_KEY, JSON.stringify(bucket));
+  const plans = clientPlanBucket();
+  plans[who.pairId] = meals;
+  localStorage.setItem(CLIENT_PLANS_KEY, JSON.stringify(plans));
+  viewAs = who;
+  try { sessionStorage.setItem(VIEW_AS_KEY, JSON.stringify(who)); } catch(e){}
+  ID.role = "client";
+  ID.activePairId = who.pairId;
+  pairOpen = false;
+  clientFileMode = false;
+  persistIdentity();
+  paintViewAsBanner();
+  if(typeof closeMenu==="function") closeMenu();
+  go("today");
+  if(typeof pullAssignedWorkouts==="function") pullAssignedWorkouts();
+}
+function exitViewAs(){
+  const backToFile = !!(viewAsSnap && viewAsSnap.clientFileMode);
+  viewAs = null;
+  try { sessionStorage.removeItem(VIEW_AS_KEY); } catch(e){}
+  restoreTrackerSnap();
+  if(serverRole==="trainer" && ID.role!=="client") ID.role = "trainer";
+  paintViewAsBanner();
+  persistIdentity();
+  go(backToFile ? "coach" : "clients");
 }
 function readKeys(){
   const k = readStore(localStorage, KEYS_KEY) || {};
@@ -9902,7 +10111,7 @@ async function loadAccountPair(id){
   let trainerId = "";
   let clientName = "Client";
   let trainerName = "Your trainer";
-  if(ID.role==="trainer"){
+  if(ID.role==="trainer" || (viewingAsClient() && clientId===viewAs.accountId)){
     const gate = window.DirectChat ? DirectChat.chatState({role:"trainer", linked:true, partnerRole:"client"}) : {ok:true};
     if(!gate.ok) throw new Error(gate.message);
     const links = await sbAuth("trainer_clients?trainer_id=eq."+encodeURIComponent(me)+"&client_id=eq."+encodeURIComponent(clientId)+"&select=client_id");
@@ -10036,7 +10245,7 @@ async function sendAccountVideo(pairId, payload){
 }
 async function saveClientAssignment(pairId, patch){
   const clientId = accountClientId(pairId);
-  if(!clientId || !authKeyReady() || ID.role!=="trainer") return;
+  if(!clientId || !authKeyReady() || serverRole!=="trainer") return;
   const body = {target_client:clientId, next_workouts:null, next_meals:null};
   if(patch && Object.prototype.hasOwnProperty.call(patch, "workouts")) body.next_workouts = patch.workouts;
   if(patch && Object.prototype.hasOwnProperty.call(patch, "meals")) body.next_meals = window.DirectChat ? DirectChat.mealDays(patch.meals) : patch.meals;
@@ -10049,6 +10258,7 @@ async function saveClientAssignment(pairId, patch){
 }
 let assignmentStamp = "";
 async function pullRemoteAssignments(){
+  if(viewingAsClient()) return false;
   if(ID.role!=="client") return false;
   const session = await authSession();
   if(!session) return false;
@@ -10078,6 +10288,7 @@ async function pullRemoteAssignments(){
   return true;
 }
 async function ensureClientLink(){
+  if(viewingAsClient()) return true;
   if(ID.role!=="client" || !authKeyReady()) return false;
   const session = await authSession();
   if(!session || !session.user) return false;
@@ -11241,7 +11452,7 @@ function clientGroupHtml(id, pairs){
     const list = people.length
       ? '<div class="tz-ctable"><span>Name</span><span>Program</span><span>Phase</span></div>'+people.map(p=>{
           const parts = clientProgramParts(p);
-          return '<div class="tz-client"><div class="tz-crowline"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><button type="button" class="tz-cremove" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'" aria-label="Remove '+esc(p.clientName||"this client")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>Remove</button></div><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button></div></div>';
+          return '<div class="tz-client"><div class="tz-crowline"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><button type="button" class="tz-cremove" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'" aria-label="Remove '+esc(p.clientName||"this client")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>Remove</button></div><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button>'+(String(p.id||"").indexOf("acct:")===0 ? '<button type="button" data-cgact="view" data-cgid="'+esc(p.id)+'">View as '+esc(p.clientName||"client")+'</button>' : "")+'</div></div>';
         }).join("")
       : '<p class="cgempty">No clients here yet.<button type="button" class="primary emptyact" data-cgadd>Add a client</button></p>';
     panel = '<div class="cgpanel">'+extra+list+'</div>';
@@ -11284,6 +11495,7 @@ function clientProgramLine(pair){
 }
 function openTrainerClient(id, dest){
   if(!signedInTrainer() || !id) return;
+  if(dest==="view"){ run(() => enterViewAs(id)); return; }
   ID.activePairId = id;
   pairOpen = true;
   persistIdentity();
@@ -11618,6 +11830,11 @@ async function paintClientFile(){
     $("cfEdit").hidden = false;
     $("cfNameForm").hidden = true;
     $("cfName").textContent = pair.clientName || "Client";
+    if($("cfViewAs")){
+      const linked = String(pair.id||"").indexOf("acct:")===0;
+      $("cfViewAs").hidden = !linked;
+      $("cfViewAs").textContent = "View as "+(pair.clientName || "client");
+    }
   }
   $("cfInvite").textContent = pair.clientDevice ? "Joined" : "Waiting to join";
   const groupNow = clientGroup(pair);
@@ -11782,21 +11999,29 @@ function renderCoach(){
   if(typeof refreshClientLogs==="function") refreshClientLogs();
 }
 function fillConnectionSettings(){
+  const account = serverRole==="trainer" || serverRole==="client" ? serverRole : "";
   document.querySelectorAll("#modePicks [data-mode]").forEach(btn=>{
-    btn.classList.toggle("sel", btn.dataset.mode===ID.role);
+    const allowed = !account || !window.RoleGuard || RoleGuard.sideAllowed(account, btn.dataset.mode);
+    btn.hidden = !allowed;
+    btn.classList.toggle("sel", !btn.hidden && btn.dataset.mode===ID.role);
   });
-  $("modeNote").textContent = ID.role==="trainer" ? "You are signed in as a trainer."
+  const modeCard = $("modePicks") && $("modePicks").closest(".card");
+  if(modeCard) modeCard.hidden = account==="client";
+  $("modeNote").textContent = viewingAsClient() ? ("Viewing as "+(viewAs.name||"client")+". Exit to use your trainer tools.")
+    : ID.role==="trainer" ? "You are signed in as a trainer."
+    : ID.role==="client" && account==="trainer" ? "This is your own client view. Your trainer tools are still on this sign-in."
     : ID.role==="client" ? "You are signed in as a client."
     : ID.role==="solo" ? "Personal tracker. Coaching stays off."
     : "Choose a mode to continue.";
 }
 function setRole(role){
   if(role!=="trainer" && role!=="client" && role!=="solo") return;
-  const locked = lockedAccountSide(currentAuth());
-  if(locked && role!=="solo" && role!==locked){
-    toast(locked==="client"
-      ? "This sign-in is a client account. Sign up as a trainer to use that side."
-      : "This sign-in is a trainer account. Sign up as a client to use that side.");
+  if(viewingAsClient() && role!=="client") exitViewAs();
+  const account = serverRole==="trainer" || serverRole==="client" ? serverRole : "";
+  if((account && window.RoleGuard && !RoleGuard.sideAllowed(account, role)) || (!account && currentAuth() && currentAuth().email && role==="trainer")){
+    toast(account==="trainer"
+      ? "This sign-in is a trainer account. Sign up as a client to use that side."
+      : "This sign-in is a client account. Sign up as a trainer to use that side.");
     if(typeof fillConnectionSettings==="function") fillConnectionSettings();
     syncMenu();
     return;
@@ -12306,6 +12531,7 @@ $("cfTools").onclick = () => {
   renderCoach();
   refreshCoachData().catch(()=>{});
 };
+if($("cfViewAs")) $("cfViewAs").onclick = () => run(() => enterViewAs(ID.activePairId));
 $("cfMealPlan").onclick = () => {
   if(!signedInTrainer() || !ID.activePairId) return;
   trainerMealPick = ID.activePairId;
@@ -12420,6 +12646,7 @@ $("pairCopy").onclick = () => {
   copyInviteMessage(($("pairCode").textContent||"").trim());
 };
 $("cwSave").onclick = () => run(async ()=>{
+  if(blockOwnedWrite("weight")) return;
   if(!ID.activePairId) throw new Error("Join your trainer first");
   const date = $("cwDate").value || todayStr();
   const v = num($("cwVal").value);
@@ -13317,6 +13544,7 @@ function checkinFor(date){
 }
 function checkinAnswer(row, id){ return row && row.answers && row.answers[id] != null ? String(row.answers[id]) : ""; }
 function queueCheckinSync(row){
+  if(blockOwnedWrite("checkin")) return;
   save();
   const lbs = num(checkinAnswer(row, "q1"));
   if(lbs!=null && lbs>0){
@@ -13360,13 +13588,15 @@ function qBlock(q, row, readOnly){
 function paintClientCheckin(){
   const row = checkinFor(checkinDate);
   const joined = ID.role==="client" && ID.activePairId;
-  $("checkinNote").textContent = joined
+  $("checkinNote").textContent = viewingAsClient()
+    ? "You're viewing this check-in. Answers stay on their account."
+    : joined
     ? "Your trainer can see this check-in."
     : "Join your trainer with an invite code so they can see it.";
   const dateField = '<div class="qcard"><div class="ql">Date</div><input type="date" id="checkinDate" value="'+esc(checkinDate)+'"></div>';
   let body = "";
   if(checkinStep==="weight"){
-    body = dateField + qBlock(CHECKIN_QS[0], row, false);
+    body = dateField + qBlock(CHECKIN_QS[0], row, viewingAsClient());
   } else if(checkinStep==="photos"){
     const thumbs = (row.photos||[]).map(p=>'<figure style="margin:0"><img alt="'+esc(p.angle)+' progress photo" src="'+esc(safePhotoSrc(p.url))+'" style="width:100%;height:96px;object-fit:cover;border-radius:10px"><figcaption>'+esc(p.angle)+'</figcaption></figure>').join("");
     body = dateField + '<div class="qcard"><div class="ql">Progress photos</div><p class="note">Front, side, or back. Saved with this check-in.</p>'
@@ -13377,9 +13607,10 @@ function paintClientCheckin(){
   } else if(checkinStep==="video"){
     body = dateField + '<div class="qcard"><div class="ql">Video note</div><p class="note">A short note if you want your trainer to watch something with this check-in.</p><textarea id="cinVideo" maxlength="280" placeholder="Short note">'+esc(row.videoNote||"")+'</textarea></div>';
   } else {
-    body = dateField + CHECKIN_QS.map(q=>qBlock(q, row, false)).join("");
+    body = dateField + CHECKIN_QS.map(q=>qBlock(q, row, viewingAsClient())).join("");
   }
   $("checkinBody").innerHTML = body;
+  if(viewingAsClient()) return;
   const dateEl = $("checkinDate");
   if(dateEl) dateEl.onchange = ()=>{ if(/^\d{4}-\d{2}-\d{2}$/.test(dateEl.value)){ checkinDate = dateEl.value; paintClientCheckin(); } };
   $("checkinBody").querySelectorAll("[data-field]").forEach(el=>{
@@ -15844,6 +16075,7 @@ if($("noteReadAll")) $("noteReadAll").onclick = () => {
   }).catch(()=>{});
 };
 function render(){
+  paintViewAsBanner();
   if(currentTab!=="coach") document.body.classList.remove("client-file");
   document.body.classList.toggle("ov-home", currentTab==="overview" && signedInTrainer());
   document.body.classList.toggle("clients-on", currentTab==="clients" && signedInTrainer());
@@ -15938,19 +16170,34 @@ async function restoreRememberedSession(){
     }
   }
   localStorage.removeItem(AWAY_KEY);
-  const account = accountForAuth(auth);
-  const side = signInSide(auth) || (account ? signInSide(account) : "");
-  if(side){
-    ID.role = side;
-    persistIdentity();
+  let side = "";
+  if(authKeyReady()){
+    const session = await authSession();
+    side = session && session.user ? await resolveProfileRole(session.user.id) : "";
   }
+  if(side!=="trainer" && side!=="client") side = "";
+  if(side){
+    const row = currentAuth();
+    if(row && row.role!==side){
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(Object.assign({}, row, {role:side}))); } catch(e){}
+    }
+  }
+  ID.role = side || "client";
+  if(serverRole==="client") ID.role = "client";
+  persistIdentity();
   showApp();
-  const tab = (location.hash||"").replace("#","");
-  let next = TITLES[tab] ? tab : "today";
-  if(side==="trainer" && (!tab || tab==="today" || tab==="overview" || !TITLES[tab])) next = "overview";
-  go(next);
+  let pendingView = null;
+  try { pendingView = JSON.parse(sessionStorage.getItem(VIEW_AS_KEY)||"null"); } catch(e){ pendingView = null; }
+  if(serverRole==="trainer" && pendingView && pendingView.pairId){
+    await enterViewAs(pendingView.pairId);
+  } else {
+    const tab = (location.hash||"").replace("#","");
+    let next = TITLES[tab] ? tab : "today";
+    if(ID.role==="trainer" && (!tab || tab==="today" || tab==="overview" || !TITLES[tab])) next = "overview";
+    go(next);
+  }
   pullAccountPlan().catch(()=>{});
-  if(ID.role==="client"){
+  if(ID.role==="client" && !viewingAsClient()){
     ensureClientLink().then(()=>pullRemoteAssignments()).then(changed=>{
       if(changed) render();
     }).catch(()=>{});
@@ -16520,6 +16767,20 @@ async function pullPrivateLog(){
     if(typeof render==="function") render();
   }
 }
+async function resolveProfileRole(userId){
+  let role = "";
+  try { role = await ensureOwnProfile(); } catch(e){}
+  if(role!=="trainer" && role!=="client" && userId){
+    try { role = await savedProfileRole(userId); } catch(e){}
+  }
+  if(role!=="trainer" && role!=="client") return "";
+  serverRole = role;
+  const auth = currentAuth();
+  if(auth && auth.email && auth.role!==role){
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(Object.assign({}, auth, {role:role}))); } catch(e){}
+  }
+  return role;
+}
 async function ensureOwnProfile(){
   const session = await authSession();
   if(!session) return "";
@@ -16786,7 +17047,9 @@ async function signUpAccount(name, email, password, role, invite){
   if(created.needsConfirm){
     throw new Error("Check your email to confirm this account. When you sign in, you'll be connected with your trainer.");
   }
-  try { await ensureOwnProfile(); } catch(e){}
+  let profileRole = "";
+  try { profileRole = await resolveProfileRole(created.id); } catch(e){}
+  if(profileRole==="trainer" || profileRole==="client") role = profileRole;
   const hash = await passHash(password);
   const account = {id:created.id||makeId(), name:name, email:email, passHash:hash, role:role, createdAt:Date.now()};
   rememberAccount(account);
@@ -16804,13 +17067,19 @@ async function logInAccount(email, password, remember, side){
   if(authKeyReady()){
     try {
       const signed = await authSignIn(email, password);
-      try { await ensureOwnProfile(); } catch(e){}
+      const profileRole = await resolveProfileRole(signed.id);
+      const role = profileRole==="trainer" || profileRole==="client" ? profileRole : "client";
+      if(side!==role){
+        toast(role==="client"
+          ? "This sign-in is a client account. Sign up as a trainer to use that side."
+          : "This sign-in is a trainer account. Sign up as a client to use that side.");
+      }
       const account = {
         id: signed.id || makeId(),
         name: signed.name || email.split("@")[0],
         email: email,
         passHash: hash,
-        role: side,
+        role: role,
         createdAt: Date.now()
       };
       rememberAccount(account);
@@ -16837,7 +17106,7 @@ async function logInAccount(email, password, remember, side){
       name: signed.name || email.split("@")[0],
       email: email,
       passHash: hash,
-      role: side,
+      role: (signed.role==="trainer" || signed.role==="client") ? signed.role : "client",
       createdAt: Date.now()
     };
     rememberAccount(account);
@@ -17497,6 +17766,10 @@ async function pullAccountPlan(){
 async function sendPlanChat(text){
   const q = String(text||"").trim();
   if(!q) return;
+  if(viewingAsClient()){
+    toast("That plan stays on their account. Assign a workout or meal plan instead.");
+    return;
+  }
   if(!planOwnerKey()){
     appendPlanChat("user", q.slice(0, 500));
     appendPlanChat("app", "Sign in so this plan is saved on your account. Nothing was saved, and the starter plan was not changed.");

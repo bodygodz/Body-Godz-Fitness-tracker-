@@ -66,6 +66,32 @@ textarea::placeholder{
   opacity:1;
 }
 
+.viewas{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:0 -16px 8px;
+  padding:10px 16px;
+  background:#322A46;
+  color:#F4F1FA;
+  border-bottom:1px solid #C4B6E8;
+}
+.viewas p{margin:0;font-weight:700;color:#C4B6E8}
+.viewas .viewas-sub{margin-top:2px;font-weight:500;font-size:12px;line-height:1.35;color:#F4F1FA}
+.viewas button{
+  flex:none;
+  background:#796C9B;
+  color:#F4F1FA;
+  border:0;
+  border-radius:8px;
+  font-weight:700;
+  min-height:36px;
+  padding:8px 14px;
+}
+.viewas[hidden],
+body.welcome-on .viewas{display:none !important}
+
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
