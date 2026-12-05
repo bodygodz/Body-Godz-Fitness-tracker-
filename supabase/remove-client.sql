@@ -36,6 +36,9 @@ begin
   delete from public.trainer_clients
   where trainer_id = auth.uid() and client_id = target_client;
 
+  delete from public.client_assignments
+  where trainer_id = auth.uid() and client_id = target_client;
+
   update public.private_logs
     set trainer_id = null
     where owner_id = target_client and trainer_id = auth.uid();

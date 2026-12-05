@@ -156,6 +156,10 @@ create trigger beta_signups_before_write
   execute function public.beta_signups_before_write();
 
 -- Internal writer. Not granted to anon. Returns a status and never the roster.
+-- Per-address rate limiting is added in
+-- supabase/migrations/20261205183000_security_audit.sql.
+-- Re-running only this file replaces beta_add and removes that limit.
+-- Run the migration after this file.
 create or replace function public.beta_add(p_name text, p_email text, p_kind text)
 returns jsonb
 language plpgsql

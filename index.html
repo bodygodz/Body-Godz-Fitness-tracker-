@@ -3662,6 +3662,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="role-guard.js"></script>
 <script src="direct-chat.js"></script>
 <script src="notify-feed.js"></script>
+<script src="account-sync.js"></script>
 <script>
 (function(){
 "use strict";
@@ -4285,12 +4286,58 @@ function normalize(d){
   };
 }
 let S = load();
+let trackerAccountId = "";
+function trackerKeyNow(){
+  return window.AccountSync ? AccountSync.storageKey(KEY, trackerAccountId) : KEY;
+}
+function trackerStampNow(accountId){
+  const id = accountId==null ? trackerAccountId : accountId;
+  return window.AccountSync ? AccountSync.stampKey(id) : "curlyGirlFitness.lastSave.v1";
+}
 function save(){
-  if(viewingAsClient()) return;
-  localStorage.setItem(KEY, JSON.stringify(S));
-  try { localStorage.setItem("curlyGirlFitness.lastSave.v1", String(Date.now())); } catch(e){}
+  if(typeof viewingAsClient==="function" && viewingAsClient()) return;
+  const stamp = String(Date.now());
+  try { localStorage.setItem(trackerKeyNow(), JSON.stringify(S)); } catch(e){}
+  try { localStorage.setItem(trackerStampNow(), stamp); } catch(e){}
+  try { localStorage.setItem("curlyGirlFitness.lastSave.v1", stamp); } catch(e){}
   if(typeof schedulePrivateSync==="function") schedulePrivateSync();
   if(typeof bustNotes==="function") bustNotes();
+}
+function adoptTracker(accountId){
+  const next = String(accountId||"");
+  if(next===trackerAccountId) return;
+  if(trackerAccountId){
+    try { localStorage.setItem(window.AccountSync ? AccountSync.storageKey(KEY, trackerAccountId) : KEY, JSON.stringify(S)); } catch(e){}
+  }
+  trackerAccountId = next;
+  if(!next){ S = blankState(); return; }
+  const sync = window.AccountSync;
+  const scopedKey = sync ? sync.storageKey(KEY, next) : KEY;
+  let raw = null;
+  try { raw = localStorage.getItem(scopedKey); } catch(e){ raw = null; }
+  if(raw==null && sync){
+    let legacy = null;
+    let owner = "";
+    try { legacy = localStorage.getItem(KEY); } catch(e){ legacy = null; }
+    try { owner = localStorage.getItem(sync.OWNER_KEY) || ""; } catch(e){ owner = ""; }
+    const claim = sync.legacyFor(owner, legacy, next);
+    if(claim.takeOwnership){
+      try { localStorage.setItem(sync.OWNER_KEY, next); } catch(e){}
+    }
+    if(claim.raw){
+      raw = claim.raw;
+      try { localStorage.setItem(scopedKey, raw); } catch(e){}
+      if(!localStorage.getItem(sync.stampKey(next))){
+        const oldStamp = localStorage.getItem("curlyGirlFitness.lastSave.v1") || "";
+        if(oldStamp){
+          try { localStorage.setItem(sync.stampKey(next), oldStamp); } catch(e){}
+        }
+      }
+    }
+  }
+  if(!raw){ S = blankState(); return; }
+  try { S = normalize(JSON.parse(raw)); }
+  catch(e){ S = blankState(); }
 }
 
 /* ---------- Helpers ---------- */
@@ -9233,21 +9280,8 @@ const SETUP_SQL = [
 "  created_at timestamptz default now()",
 ");",
 "alter table public.checkins enable row level security;",
-"grant select, insert, update, delete on public.pairs, public.weigh_ins, public.messages, public.photos, public.videos, public.accounts, public.checkins to anon;",
-"drop policy if exists \"cgf checkins\" on public.checkins;",
-"create policy \"cgf checkins\" on public.checkins for all to anon using (true) with check (true);",
-"drop policy if exists \"cgf pairs\" on public.pairs;",
-"create policy \"cgf pairs\" on public.pairs for all to anon using (true) with check (true);",
-"drop policy if exists \"cgf weigh\" on public.weigh_ins;",
-"create policy \"cgf weigh\" on public.weigh_ins for all to anon using (true) with check (true);",
-"drop policy if exists \"cgf messages\" on public.messages;",
-"create policy \"cgf messages\" on public.messages for all to anon using (true) with check (true);",
-"drop policy if exists \"cgf photos\" on public.photos;",
-"create policy \"cgf photos\" on public.photos for all to anon using (true) with check (true);",
-"drop policy if exists \"cgf videos\" on public.videos;",
-"create policy \"cgf videos\" on public.videos for all to anon using (true) with check (true);",
-"drop policy if exists \"cgf accounts\" on public.accounts;",
-"create policy \"cgf accounts\" on public.accounts for all to anon using (true) with check (true);",
+"-- Do not grant anon access to these tables. accounts stores a password hash.",
+"-- The old draft used using (true) for anon. That draft is not applied.",
 "insert into storage.buckets (id, name, public)",
 "values ('progress-photos', 'progress-photos', true)",
 "on conflict (id) do update set public = true;",
@@ -9339,7 +9373,7 @@ const SETUP_SQL = [
 "revoke insert, update on public.profiles from public, anon, authenticated;",
 "grant update (email, name) on public.profiles to authenticated;",
 "grant select, insert, delete on public.invites to authenticated;",
-"grant select, insert, delete on public.trainer_clients to authenticated;",
+"grant select on public.trainer_clients to authenticated;",
 "grant select, insert, delete on public.session_uploads to authenticated;",
 "grant select, insert, update on public.private_logs to authenticated;",
 "drop policy if exists \"cgf profiles read\" on public.profiles;",
@@ -9367,12 +9401,12 @@ const SETUP_SQL = [
 "create policy \"cgf invites delete\" on public.invites for delete to authenticated using (trainer_id = auth.uid());",
 "drop policy if exists \"cgf links read\" on public.trainer_clients;",
 "create policy \"cgf links read\" on public.trainer_clients for select to authenticated using (client_id = auth.uid() or trainer_id = auth.uid());",
+"revoke insert on public.trainer_clients from authenticated;",
 "drop policy if exists \"cgf links insert\" on public.trainer_clients;",
-"create policy \"cgf links insert\" on public.trainer_clients for insert to authenticated with check (",
-"  client_id = auth.uid() and exists (select 1 from public.profiles t where t.id = trainer_id and t.role = 'trainer')",
-");",
 "drop policy if exists \"cgf sessions read\" on public.session_uploads;",
-"create policy \"cgf sessions read\" on public.session_uploads for select to authenticated using (true);",
+"create policy \"cgf sessions read\" on public.session_uploads for select to authenticated using (",
+"  trainer_id = auth.uid() or exists (select 1 from public.trainer_clients tc where tc.trainer_id = session_uploads.trainer_id and tc.client_id = auth.uid())",
+");",
 "drop policy if exists \"cgf sessions insert\" on public.session_uploads;",
 "create policy \"cgf sessions insert\" on public.session_uploads for insert to authenticated with check (",
 "  trainer_id = auth.uid() and exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'trainer')",
@@ -9395,20 +9429,7 @@ const SETUP_SQL = [
 "using (owner_id = auth.uid()) with check (",
 "  owner_id = auth.uid() and (trainer_id is null or exists (select 1 from public.profiles t where t.id = trainer_id and t.role = 'trainer'))",
 ");",
-"create or replace function public.cgf_join_trainer(invite_code text)",
-"returns uuid language plpgsql security definer set search_path = public as $$",
-"declare tid uuid;",
-"begin",
-"  if not exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'client') then",
-"    raise exception 'Only a client can join';",
-"  end if;",
-"  select trainer_id into tid from public.invites where code = upper(trim(invite_code));",
-"  if tid is null then raise exception 'That invite code was not found'; end if;",
-"  insert into public.trainer_clients (trainer_id, client_id) values (tid, auth.uid()) on conflict do nothing;",
-"  update public.private_logs set trainer_id = tid where owner_id = auth.uid();",
-"  return tid;",
-"end; $$;",
-"grant execute on function public.cgf_join_trainer(text) to authenticated;",
+"-- cgf_join_trainer and cgf_ensure_profile live in supabase/migrations/20261205183000_security_audit.sql",
 "create or replace function public.cgf_ensure_profile()",
 "returns text language plpgsql security definer set search_path = public as $$",
 "declare",
@@ -9468,7 +9489,9 @@ const SETUP_SQL = [
 "notify pgrst, 'reload schema';",
 "insert into storage.buckets (id, name, public) values ('session-media', 'session-media', false) on conflict (id) do nothing;",
 "drop policy if exists \"cgf session media read\" on storage.objects;",
-"create policy \"cgf session media read\" on storage.objects for select to authenticated using (bucket_id = 'session-media');",
+"create policy \"cgf session media read\" on storage.objects for select to authenticated using (",
+"  bucket_id = 'session-media' and (storage.foldername(name))[1] = auth.uid()::text",
+");",
 "drop policy if exists \"cgf session media write\" on storage.objects;",
 "create policy \"cgf session media write\" on storage.objects for insert to authenticated with check (",
 "  bucket_id = 'session-media' and (storage.foldername(name))[1] = auth.uid()::text",
@@ -9761,6 +9784,19 @@ function updateDemoBanner(){
 function run(fn){
   Promise.resolve().then(fn).catch(e => toast(e && e.message ? e.message : "Something went wrong"));
 }
+function runBusy(button, fn){
+  if(button && button.dataset.busy==="1") return;
+  if(button){
+    button.dataset.busy = "1";
+    button.disabled = true;
+  }
+  const finish = () => {
+    if(!button) return;
+    button.dataset.busy = "";
+    button.disabled = false;
+  };
+  Promise.resolve().then(fn).catch(e => toast(e && e.message ? e.message : "Something went wrong")).then(finish, finish);
+}
 
 let pairOpen = !!(ID.activePairId && ID.role==="trainer");
 let clientFileMode = false;
@@ -9983,9 +10019,17 @@ function mapVideoRow(v){
   };
 }
 function assertVideoFile(file){
+  const problem = window.DirectChat ? DirectChat.videoProblem(file) : "";
+  if(window.DirectChat){
+    if(problem) throw new Error(problem);
+    return;
+  }
   if(!file) throw new Error("Choose a video file");
   if(file.size > 50*1024*1024) throw new Error("That video is over 50 MB. Paste a link instead.");
-  if(file.type && file.type.indexOf("video/")!==0) throw new Error("Choose a video file");
+  if(file.type && file.type.indexOf("video/")!==0 && file.type!=="application/octet-stream") throw new Error("Choose a video file");
+}
+function videoUploadType(file){
+  return window.DirectChat && DirectChat.uploadContentType ? DirectChat.uploadContentType(file) : (file && file.type && file.type.indexOf("video/")===0 ? file.type : "video/mp4");
 }
 const VIDEO_DB = "curlyGirlFitness.videos";
 function openVideoDb(){
@@ -10195,7 +10239,7 @@ async function signCoachVideo(path){
 async function uploadCoachVideo(path, file){
   const session = await authSession();
   if(!session) throw new Error("Sign in to continue.");
-  const type = file.type && (file.type.indexOf("video/")===0 || file.type==="application/octet-stream") ? file.type : "video/mp4";
+  const type = videoUploadType(file);
   const encoded = String(path).split("/").map(encodeURIComponent).join("/");
   const res = await fetch(AUTH_PROJECT_URL.replace(/\/$/,"")+"/storage/v1/object/coach-videos/"+encoded, {
     method:"POST",
@@ -10664,7 +10708,7 @@ const Link = {
         headers:{
           apikey:k.supabaseAnonKey,
           Authorization:"Bearer "+k.supabaseAnonKey,
-          "Content-Type": file.type || "video/mp4",
+          "Content-Type": videoUploadType(file),
           "x-upsert":"true"
         },
         body:file
@@ -12125,7 +12169,7 @@ $("pickClient").onclick = () => setRole("client");
 $("pickSolo").onclick = () => setRole("solo");
 $("soloSettings").onclick = () => go("settings");
 document.querySelectorAll("#modePicks [data-mode]").forEach(btn=>{ btn.onclick = () => setRole(btn.dataset.mode); });
-$("trCreate").onclick = () => run(async ()=>{
+$("trCreate").onclick = () => runBusy($("trCreate"), async ()=>{
   await finishNewClient($("trName").value);
   $("trName").value = "";
 });
@@ -12146,20 +12190,21 @@ $("ovAddForm").onsubmit = (e) => {
   }
   if(err) err.hidden = true;
   input.removeAttribute("aria-invalid");
-  run(async ()=>{
+  const button = e.submitter || $("ovAddForm").querySelector("button[type=submit]");
+  runBusy(button, async ()=>{
     await finishNewClient(input.value);
     input.value = "";
     closeAddClient();
   });
 };
-$("clJoinBtn").onclick = () => run(async ()=>{
+$("clJoinBtn").onclick = () => runBusy($("clJoinBtn"), async ()=>{
   const pair = await finishJoin($("clCode").value);
   $("clCode").value = "";
   toast("Joined "+(pair.clientName||"your trainer"));
   renderCoach();
   await refreshCoachData();
 });
-if($("myTrainerJoinBtn")) $("myTrainerJoinBtn").onclick = () => run(async ()=>{
+if($("myTrainerJoinBtn")) $("myTrainerJoinBtn").onclick = () => runBusy($("myTrainerJoinBtn"), async ()=>{
   const pair = await finishJoin($("myTrainerCode").value);
   if($("myTrainerCode")) $("myTrainerCode").value = "";
   const who = pair && pair.trainerName ? pair.trainerName : "your trainer";
@@ -12358,15 +12403,17 @@ async function ensureQuickInviteCode(){
   const storeKey = "curlyGirlFitness.quickInvite." + String(auth && auth.email || "").toLowerCase();
   let remembered = "";
   try { remembered = normalizeCode(localStorage.getItem(storeKey) || ""); } catch(e){}
-  let codes = null;
+  let openCodes = null;
   try {
-    const rows = await sbAuth("invites?select=code,created_at&order=created_at.asc");
-    codes = (Array.isArray(rows) ? rows : []).map(row => normalizeCode(row && row.code)).filter(code => code.length >= 4);
-  } catch(e){}
+    const rows = await sbAuth("invites?select=code,claimed_by,created_at&order=created_at.desc");
+    openCodes = (Array.isArray(rows) ? rows : []).filter(row => row && !row.claimed_by).map(row => normalizeCode(row.code)).filter(code => code.length >= 4);
+  } catch(e){
+    openCodes = null;
+  }
   let code = "";
-  if(codes){
-    if(remembered && codes.indexOf(remembered)>=0) code = remembered;
-    else if(codes.length) code = codes[0];
+  if(openCodes){
+    if(remembered && openCodes.indexOf(remembered)>=0) code = remembered;
+    else if(openCodes.length) code = openCodes[0];
     else code = await mintInviteCode();
   } else if(remembered) code = remembered;
   else code = await mintInviteCode();
@@ -12659,7 +12706,7 @@ $("cwSave").onclick = () => run(async ()=>{
   toast("Weigh-in sent");
   await refreshCoachData();
 });
-$("pairSend").onclick = () => run(async ()=>{
+$("pairSend").onclick = () => runBusy($("pairSend"), async ()=>{
   if(!ID.activePairId) throw new Error("Nobody is connected yet");
   const body = $("pairMsg").value.trim();
   if(!body) throw new Error("Write a message");
@@ -12670,16 +12717,22 @@ $("pairSend").onclick = () => run(async ()=>{
 $("pairMsg").addEventListener("keydown", (e)=>{
   if(e.key==="Enter"){ e.preventDefault(); $("pairSend").click(); }
 });
+let chatVideoBusy = false;
 if($("chatVideo")) $("chatVideo").addEventListener("change", (e)=>{
   const file = e.target.files && e.target.files[0];
   e.target.value = "";
-  if(!file) return;
+  if(!file || chatVideoBusy) return;
+  chatVideoBusy = true;
   run(async ()=>{
-    if(!ID.activePairId) throw new Error(chatCopy("addClientVideo", "Add a client first."));
-    if(ID.role!=="trainer") throw new Error(chatCopy("videoClient", "Only your trainer can send a video."));
-    await Link.sendVideo(ID.activePairId, {file:file, url:"", note:""});
-    toast("Video sent");
-    await refreshCoachData();
+    try {
+      if(!ID.activePairId) throw new Error(chatCopy("addClientVideo", "Add a client first."));
+      if(ID.role!=="trainer") throw new Error(chatCopy("videoClient", "Only your trainer can send a video."));
+      await Link.sendVideo(ID.activePairId, {file:file, url:"", note:""});
+      toast("Video sent");
+      await refreshCoachData();
+    } finally {
+      chatVideoBusy = false;
+    }
   });
 });
 $("page-coach").addEventListener("click", (e)=>{
@@ -13510,7 +13563,7 @@ function syncVideosTab(tab){
 function renderVideos(){
   paintVideoChrome();
 }
-$("videoSendBtn").onclick = () => run(async ()=>{
+$("videoSendBtn").onclick = () => runBusy($("videoSendBtn"), async ()=>{
   const pairId = $("videoClient").value;
   if(!pairId) throw new Error("Create a client in Coach first");
   const file = $("videoFile").files && $("videoFile").files[0];
@@ -16021,12 +16074,19 @@ async function openServerNote(row){
   if(tab==="workout") woView = "home";
   go(tab);
 }
+let noteChannelUser = "";
 async function ensureNoteChannel(){
   const session = await authSession();
-  if(!session || noteChannel) return;
+  if(!session) return;
+  if(noteChannel && noteChannelUser===session.user.id) return;
   try {
     const client = await authClient();
+    if(noteChannel){
+      try { client.removeChannel(noteChannel); } catch(e){}
+      noteChannel = null;
+    }
     const userId = session.user.id;
+    noteChannelUser = userId;
     noteChannel = client.channel("cgf-notes-"+userId)
       .on("postgres_changes", {event:"*", schema:"public", table:"notifications", filter:"recipient_id=eq."+userId}, () => { refreshServerNotes().catch(()=>{}); })
       .subscribe();
@@ -16123,7 +16183,39 @@ function clearSessionStores(){
   sessionStorage.removeItem(SESSION_AUTH_KEY);
   sessionStorage.removeItem(RETURN_LOGIN_KEY);
 }
+function stopLiveListeners(){
+  if(viewAs){
+    viewAs = null;
+    try { sessionStorage.removeItem(VIEW_AS_KEY); } catch(e){}
+    if(typeof restoreTrackerSnap==="function") restoreTrackerSnap();
+  }
+  if(typeof pollTimer!=="undefined" && pollTimer){ clearInterval(pollTimer); pollTimer = null; }
+  if(typeof videoPoll!=="undefined" && videoPoll){ clearInterval(videoPoll); videoPoll = null; }
+  if(typeof notePoll!=="undefined" && notePoll){ clearInterval(notePoll); notePoll = null; }
+  if(typeof tickTimer!=="undefined" && tickTimer){ clearInterval(tickTimer); tickTimer = null; }
+  if(typeof stopWoTimer==="function") stopWoTimer();
+  if(typeof stopFastTimer==="function") stopFastTimer();
+  const channels = [liveChannel, accountChannel, videoChannel, noteChannel];
+  liveChannel = null;
+  accountChannel = null;
+  videoChannel = null;
+  noteChannel = null;
+  livePairId = "";
+  accountChannelId = "";
+  noteChannelUser = "";
+  const clients = [];
+  if(authSb) clients.push(authSb);
+  if(typeof sb!=="undefined" && sb && clients.indexOf(sb)<0) clients.push(sb);
+  channels.forEach(ch=>{
+    if(!ch) return;
+    clients.forEach(client=>{
+      try { client.removeChannel(ch); } catch(e){}
+    });
+  });
+}
 function endSession(toLogin, message){
+  stopLiveListeners();
+  if(typeof adoptTracker==="function") adoptTracker("");
   if(authSb){ authSb.auth.signOut().catch(()=>{}); }
   clearSessionStores();
   ID.activePairId = "";
@@ -16172,6 +16264,8 @@ async function restoreRememberedSession(){
     }
   }
   localStorage.removeItem(AWAY_KEY);
+  const account = accountForAuth(auth);
+  adoptTracker((account && account.id) || auth.id || "");
   let side = "";
   if(authKeyReady()){
     const session = await authSession();
@@ -16442,6 +16536,8 @@ function showApp(){
   $("welcome").hidden = true;
 }
 function enterAccount(account, remember){
+  stopLiveListeners();
+  adoptTracker(account && account.id);
   const row = {email:account.email, id:account.id, role:account.role, remember:!!remember};
   localStorage.setItem(AUTH_KEY, JSON.stringify(row));
   sessionStorage.removeItem(SESSION_AUTH_KEY);
@@ -16707,6 +16803,15 @@ async function sbAuth(path, options){
   let data = null;
   if(text){ try { data = JSON.parse(text); } catch(e){ data = {message:text}; } }
   if(!res.ok){
+    if(res.status===401){
+      const expired = new Error("Your session expired. Sign in again.");
+      expired.code = "signin";
+      if(!sbAuth._signingOut){
+        sbAuth._signingOut = true;
+        endSession(true, expired.message);
+      }
+      throw expired;
+    }
     const msg = (data && (data.message || data.error_description || data.hint || data.msg)) || ("Request failed ("+res.status+")");
     const err = new Error(typeof msg==="string" ? msg : "Request failed");
     const code = data && (data.code || data.error_code);
@@ -16732,9 +16837,10 @@ function noteMapFromState(){
 }
 async function pushPrivateLog(){
   const account = accountForAuth(currentAuth());
-  if(!account || account.role!=="client") return;
+  if(!account || account.role!=="client" || viewingAsClient()) return;
   const session = await authSession();
   if(!session) return;
+  if(trackerAccountId && trackerAccountId!==session.user.id) return;
   const row = {
     owner_id: session.user.id,
     meals: S.meals||[],
@@ -16750,22 +16856,28 @@ async function pushPrivateLog(){
 }
 async function pullPrivateLog(){
   const account = accountForAuth(currentAuth());
-  if(!account || account.role!=="client") return;
+  if(!account || account.role!=="client" || viewingAsClient()) return;
   const session = await authSession();
   if(!session) return;
+  if(session.user.id!==account.id && account.id) return;
+  adoptTracker(session.user.id);
   const rows = await sbAuth("private_logs?owner_id=eq."+encodeURIComponent(session.user.id)+"&select=*");
   const row = Array.isArray(rows) ? rows[0] : null;
-  if(!row){
+  const sync = window.AccountSync;
+  const scopedKey = sync ? sync.storageKey(KEY, session.user.id) : KEY;
+  const hasScoped = !!localStorage.getItem(scopedKey);
+  const remoteAt = row ? (Date.parse(row.updated_at)||0) : 0;
+  const localAt = parseInt(localStorage.getItem(trackerStampNow(session.user.id))||"0", 10)||0;
+  const choice = sync ? sync.syncChoice(hasScoped, !!row, remoteAt, localAt) : (row ? "keep" : "skip");
+  if(choice==="push"){
     await pushPrivateLog();
     return;
   }
-  const remoteAt = Date.parse(row.updated_at)||0;
-  const localAt = parseInt(localStorage.getItem("curlyGirlFitness.lastSave.v1")||"0", 10)||0;
-  if(remoteAt > localAt){
+  if(choice==="pull"){
     if(Array.isArray(row.meals)) S.meals = row.meals;
     if(row.workouts && typeof row.workouts==="object") S.workouts = row.workouts;
-    localStorage.setItem(KEY, JSON.stringify(S));
-    try { localStorage.setItem("curlyGirlFitness.lastSave.v1", String(remoteAt)); } catch(e){}
+    try { localStorage.setItem(scopedKey, JSON.stringify(S)); } catch(e){}
+    try { localStorage.setItem(trackerStampNow(session.user.id), String(remoteAt)); } catch(e){}
     if(typeof render==="function") render();
   }
 }
@@ -16858,6 +16970,8 @@ async function mintInviteCode(){
 function inviteProblemText(e){
   const msg = String(e && e.message || "");
   if(/already used/i.test(msg)) return "That invite was already used. Ask your trainer for a new link.";
+  if(/already connected/i.test(msg)) return "You are already connected to a trainer. Ask them to remove you before using a new invite.";
+  if(/your own invite/i.test(msg)) return "You cannot use your own invite. Open it on a client account.";
   if(/not found|not valid/i.test(msg)) return "That invite link is not valid. Ask your trainer for a new one.";
   if(/only a client/i.test(msg)) return "This invite is for a client account.";
   return msg || "Could not use that invite link.";
@@ -16888,9 +17002,16 @@ async function applyPendingInvite(account){
 }
 async function joinTrainerCloud(code){
   const clean = normalizeCode(code);
-  if(clean.length<4) throw new Error("That invite link is not valid. Ask your trainer for a new one.");
   const session = await authSession();
   if(!session) throw new Error("Sign in to join your trainer.");
+  const locked = lockedAccountSide(currentAuth());
+  const decision = window.InviteLink ? InviteLink.joinDecision({
+    role: viewingAsClient() ? "trainer" : (locked || ID.role),
+    code: clean,
+    callerId: session.user.id
+  }) : null;
+  if(decision && !decision.ok) throw new Error(decision.message);
+  if(clean.length<4) throw new Error("That invite link is not valid. Ask your trainer for a new one.");
   const trainerId = await sbAuth("rpc/cgf_join_trainer", { method: "POST", body: { invite_code: clean } });
   try { await pushPrivateLog(); } catch(e){}
   return typeof trainerId==="string" ? trainerId : "";
@@ -17319,7 +17440,8 @@ $("signupForm").onsubmit = (e) => {
   if(!emailOk(email)){ showFieldError($("signupEmail"), "Enter a valid email"); if(!bad) bad = $("signupEmail"); }
   if(password.length<6){ showFieldError($("signupPass"), "Use at least 6 characters"); if(!bad) bad = $("signupPass"); }
   if(bad){ bad.focus(); return; }
-  run(async () => {
+  const button = e.submitter || $("signupForm").querySelector("button[type=submit]");
+  runBusy(button, async () => {
     await signUpAccount(name, email, password, signupRole, invite);
     $("signupPass").value = "";
   });
@@ -17382,7 +17504,8 @@ $("loginForm").onsubmit = (e) => {
   if(!password){ showFieldError($("loginPass"), "Enter your password"); if(!bad) bad = $("loginPass"); }
   if(bad){ bad.focus(); return; }
   const side = sideForReturningLogin(email);
-  run(async () => {
+  const button = e.submitter || $("loginForm").querySelector("button[type=submit]");
+  runBusy(button, async () => {
     await logInAccount(email, password, remember, side);
     $("loginPass").value = "";
   });
