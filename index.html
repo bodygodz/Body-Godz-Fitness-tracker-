@@ -24,7 +24,6 @@ if ("serviceWorker" in navigator) {
 <meta property="og:title" content="Curly Gurl Fitness">
 <meta property="og:description" content="Train with your coach. Workouts, meals, and check-ins in one place.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/">
 <meta property="og:site_name" content="Curly Gurl Fitness">
 <meta property="og:image" content="https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-card.png?v=2">
 <meta property="og:image:type" content="image/png">
@@ -2716,9 +2715,9 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
       <button class="btn-primary full" type="button" id="inviteCopy">Copy code</button>
       <button class="btn-secondary full" type="button" id="inviteShare">Share</button>
       <ol class="invitesteps">
-        <li>Copy or share this invite.</li>
-        <li>Send the link to your client.</li>
-        <li>They open it, or enter the code under Join your trainer.</li>
+        <li>Share this invite.</li>
+        <li>Your client opens the link.</li>
+        <li>When they sign up or sign in, they're connected.</li>
       </ol>
       <button type="button" class="btn-ghost" id="inviteDone">Done</button>
     </div>
@@ -3541,7 +3540,7 @@ body:not(.welcome-on) .wotype.sel{background:#E6E2F0 !important;border-color:#6E
 
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
-<script src="invite-link.js?v=2"></script>
+<script src="invite-link.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -9266,18 +9265,16 @@ function inviteJoinUrl(code){
   const clean = normalizeCode(code);
   const q = [];
   if(clean) q.push("join="+encodeURIComponent(clean));
-  q.push("v=2");
+  q.push("v=3");
   return location.origin + location.pathname + "?" + q.join("&");
 }
 function inviteShareMessage(code){
   if(window.InviteLink) return InviteLink.inviteShareMessage(code, location.href);
-  const clean = normalizeCode(code);
-  return "Join me on Curly Gurl Fitness. Your invite code is "+clean+".\n"+inviteJoinUrl(clean);
+  return "Join your trainer on Curly Gurl Fitness\n"+inviteJoinUrl(code);
 }
 function inviteShareData(code){
   if(window.InviteLink) return InviteLink.sharePayload(code, location.href);
-  const clean = normalizeCode(code);
-  return {title:"Curly Gurl Fitness", text:"Join me on Curly Gurl Fitness. Your invite code is "+clean+".", url:inviteJoinUrl(clean)};
+  return {title:"Curly Gurl Fitness", text:inviteShareMessage(code)};
 }
 function loadIdentity(){
   let session = readStore(sessionStorage, SESSION_KEY);
@@ -9411,6 +9408,46 @@ function demoSave(bus){
   if(typeof bustNotes==="function") bustNotes();
 }
 function demoCopy(pair){ return pair ? JSON.parse(JSON.stringify(pair)) : null; }
+let linkedAccountPairs = [];
+function accountPairById(id){
+  return linkedAccountPairs.find(p => p.id===id) || null;
+}
+async function loadLinkedAccounts(){
+  if(!authKeyReady() || !trainerHere()) return [];
+  try {
+    const session = await authSession();
+    if(!session) return [];
+    const links = await sbAuth("trainer_clients?trainer_id=eq."+encodeURIComponent(session.user.id)+"&select=client_id,created_at");
+    const people = await sbAuth("profiles?select=id,name,email");
+    const byId = {};
+    (Array.isArray(people) ? people : []).forEach(p => { byId[p.id] = p; });
+    linkedAccountPairs = (Array.isArray(links) ? links : []).map(link => {
+      const person = byId[link.client_id] || {};
+      const name = String(person.name || person.email || "Client").trim() || "Client";
+      return {
+        id: "acct:"+link.client_id,
+        inviteCode: "",
+        clientName: name,
+        trainerDevice: ID.deviceId,
+        clientDevice: "account",
+        dailyRoomUrl: "",
+        dailyRoomName: "",
+        weighIns: [],
+        photos: [],
+        messages: [],
+        videos: [],
+        checkins: [],
+        call: {active:false, startedAt:0, by:""},
+        createdAt: Date.parse(link.created_at)||Date.now(),
+        clientStatus: "coaching",
+        accountId: link.client_id
+      };
+    });
+    return linkedAccountPairs;
+  } catch(e){
+    return linkedAccountPairs;
+  }
+}
 
 const scriptLoads = {};
 function loadScript(src){
@@ -9627,6 +9664,8 @@ const Link = {
         pairs = demoLoad().pairs.filter(p=>p.trainerDevice===ID.deviceId).map(demoCopy);
       }
     }
+    const linked = await loadLinkedAccounts();
+    linked.forEach(p => { if(!pairs.some(have => have.id===p.id)) pairs.push(p); });
     return pairs.filter(p=>hidden.indexOf(p.id)<0);
   },
   async createClient(name, inviteCode){
@@ -9730,6 +9769,10 @@ const Link = {
   },
   async loadPair(id){
     if(!id) return null;
+    if(String(id).indexOf("acct:")===0){
+      const known = accountPairById(id) || (await loadLinkedAccounts()).find(p => p.id===id);
+      return demoCopy(known || null);
+    }
     if(linkMode()==="demo"){
       const pair = demoLoad().pairs.find(p=>p.id===id);
       return demoCopy(pair);
@@ -10656,9 +10699,10 @@ async function paintOverview(){
   if(token!==overviewPaintToken) return;
   const people = [];
   for(const pair of pairs){
-    const full = await Link.loadPair(pair.id) || pair;
+    const full = String(pair.id||"").indexOf("acct:")===0 ? pair : (await Link.loadPair(pair.id) || pair);
     if(token!==overviewPaintToken) return;
-    if(!full || full.trainerDevice!==ID.deviceId) continue;
+    if(!full) continue;
+    if(String(full.id||"").indexOf("acct:")!==0 && full.trainerDevice!==ID.deviceId) continue;
     const key = String(full.clientName||"").trim().toLowerCase();
     const log = key && packed.byName ? packed.byName[key] : null;
     const workouts = log && log.workouts && typeof log.workouts==="object" ? log.workouts : {};
@@ -15170,9 +15214,8 @@ function enterAccount(account, remember){
   showApp();
   const pending = account.role==="client" ? pendingInviteFor(account.email) : "";
   setRole(account.role);
+  if(account.role==="trainer" && readPendingInvite()) trainerInvitePrompt();
   if(pending){
-    if($("clCode")) $("clCode").value = pending;
-    go("coach");
     run(() => applyPendingInvite(account));
   } else if(account.role!=="trainer") go("today");
   pullPrivateLog().catch(()=>{});
@@ -15369,7 +15412,7 @@ async function authSignUp(name, email, password, role){
     err.code = "already";
     throw err;
   }
-  if(!data.session) throw new Error("Sign-up did not start a session because Confirm email is still turned on for this project.");
+  if(!data.session) return { needsConfirm: true, id: user.id||"", role: role };
   return { already: false, id: user.id||"", role: role };
 }
 async function authSignIn(email, password){
@@ -15560,34 +15603,40 @@ async function mintInviteCode(){
   }
   throw last || new Error("Could not save the invite");
 }
+function inviteProblemText(e){
+  const msg = String(e && e.message || "");
+  if(/already used/i.test(msg)) return "That invite was already used. Ask your trainer for a new link.";
+  if(/not found|not valid/i.test(msg)) return "That invite link is not valid. Ask your trainer for a new one.";
+  if(/only a client/i.test(msg)) return "This invite is for a client account.";
+  return msg || "Could not use that invite link.";
+}
+function trainerInvitePrompt(){
+  toast("You're signed in as a trainer, so this invite was not used. Sign out, then open the link as a client.");
+}
 async function applyPendingInvite(account){
   if(!account || account.role!=="client") return;
   const invite = pendingInviteFor(account.email);
   if(!invite) return;
-  if($("clCode")){
-    $("clCode").value = invite;
-    $("clCode").dataset.filled = "1";
-  }
-  go("coach");
   try {
-    if(authKeyReady()) await finishJoin(invite);
-    else {
-      const pair = await Link.joinWithCode(invite);
+    const pair = authKeyReady() ? await finishJoin(invite) : await Link.joinWithCode(invite);
+    if(!authKeyReady() && pair){
       ID.activePairId = pair.id;
       persistIdentity();
     }
     clearPendingInvite();
+    const who = pair && pair.trainerName ? String(pair.trainerName).trim() : "";
     render();
-    toast("Joined your trainer");
+    go("today");
+    toast(who ? "You're connected with "+who : "You're connected with your trainer");
   } catch(e){
-    if($("clCode")) $("clCode").value = invite;
-    go("coach");
-    toast(e && e.message ? e.message : "Could not use that invite code");
+    const msg = String(e && e.message || "");
+    if(/already used|not found|not valid/i.test(msg)) clearPendingInvite();
+    toast(inviteProblemText(e));
   }
 }
 async function joinTrainerCloud(code){
   const clean = normalizeCode(code);
-  if(clean.length<4) throw new Error("Enter the invite code");
+  if(clean.length<4) throw new Error("That invite link is not valid. Ask your trainer for a new one.");
   const session = await authSession();
   if(!session) throw new Error("Sign in to join your trainer.");
   const trainerId = await sbAuth("rpc/cgf_join_trainer", { method: "POST", body: { invite_code: clean } });
@@ -15596,27 +15645,28 @@ async function joinTrainerCloud(code){
 }
 async function finishJoin(raw){
   const code = normalizeCode(raw);
-  if(code.length<4) throw new Error("Enter the invite code");
+  if(code.length<4) throw new Error("That invite link is not valid. Ask your trainer for a new one.");
   const trainerId = await joinTrainerCloud(code);
+  let trainerName = "";
+  try {
+    if(trainerId){
+      const rows = await sbAuth("profiles?id=eq."+encodeURIComponent(trainerId)+"&select=name");
+      trainerName = rows && rows[0] && rows[0].name ? String(rows[0].name).trim() : "";
+    }
+  } catch(e){}
   let pair = null;
   try { pair = await Link.joinWithCode(code); } catch(e){ pair = null; }
   if(!pair){
-    let trainerName = "";
-    try {
-      if(trainerId){
-        const rows = await sbAuth("profiles?id=eq."+encodeURIComponent(trainerId)+"&select=name");
-        trainerName = rows && rows[0] && rows[0].name ? String(rows[0].name) : "";
-      }
-    } catch(e){}
     const bus = demoLoad();
     pair = {
-      id:makeId(), inviteCode:code, clientName:trainerName, trainerDevice:"", clientDevice:ID.deviceId,
+      id:makeId(), inviteCode:code, clientName:trainerName, trainerName:trainerName, trainerDevice:"", clientDevice:ID.deviceId,
       dailyRoomUrl:"", dailyRoomName:"", weighIns:[], photos:[], messages:[], videos:[], checkins:[],
       call:{active:false, startedAt:0, by:""}, createdAt:Date.now()
     };
     bus.pairs.unshift(pair);
     demoSave(bus);
   }
+  pair.trainerName = trainerName;
   ID.activePairId = pair.id;
   persistIdentity();
   if(typeof bustNotes==="function") bustNotes();
@@ -15737,6 +15787,9 @@ async function signUpAccount(name, email, password, role, invite){
     return;
   }
   const created = await authSignUp(name, email, password, role);
+  if(created.needsConfirm){
+    throw new Error("Check your email to confirm this account. When you sign in, you'll be connected with your trainer.");
+  }
   try { await ensureOwnProfile(); } catch(e){}
   const hash = await passHash(password);
   const account = {id:created.id||makeId(), name:name, email:email, passHash:hash, role:role, createdAt:Date.now()};
@@ -16199,7 +16252,7 @@ if(!clientPhone){
   persistIdentity();
 }
 const linkNote = $("clientLinkNote");
-if(linkNote) linkNote.textContent = "Add a client, then share the invite. The link opens this app and joins them after they sign up. They can also enter the code under Join your trainer.";
+if(linkNote) linkNote.textContent = "Share the invite link. When your client opens it and signs up or signs in, they're connected. No code to type.";
 applyClientLock();
 function captureInviteFromUrl(){
   if(!window.InviteLink) return "";
@@ -16223,8 +16276,54 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", markAway);
 window.addEventListener("pageshow", e => { if(e.persisted) onReturn(); });
 if(sessionStorage.getItem(RETURN_LOGIN_KEY)==="1") sessionStorage.removeItem(RETURN_LOGIN_KEY);
-restoreRememberedSession().then(ok => {
+async function adoptUrlSession(){
+  if(!authKeyReady()) return null;
+  const hash = new URLSearchParams(String(location.hash||"").replace(/^#/,""));
+  const access = hash.get("access_token");
+  if(!access) return null;
+  try {
+    const client = await authClient();
+    const got = await client.auth.setSession({ access_token: access, refresh_token: hash.get("refresh_token") || "" });
+    if(!got || got.error || !got.data || !got.data.session) return null;
+    history.replaceState(null, "", location.pathname+location.search);
+    return got.data.session;
+  } catch(e){
+    return null;
+  }
+}
+async function resumeConfirmedClient(){
+  if(currentAuth()) return false;
+  const session = await adoptUrlSession();
+  if(!session || !session.user) return false;
+  const meta = session.user.user_metadata || {};
+  if(meta.role==="trainer"){
+    trainerInvitePrompt();
+    return true;
+  }
+  const email = String(session.user.email||"").trim().toLowerCase();
+  const fromUrl = window.InviteLink ? InviteLink.inviteCodeFromSearch(location.search) : "";
+  const code = fromUrl || pendingInviteFor(email);
+  if(code) writePendingInvite(code, email);
+  const account = {
+    id: session.user.id,
+    name: String(meta.name||"").trim() || (email ? email.split("@")[0] : "Client"),
+    email: email,
+    passHash: "",
+    role: "client",
+    createdAt: Date.now()
+  };
+  rememberAccount(account);
+  recordSignup(account);
+  enterAccount(account);
+  return true;
+}
+restoreRememberedSession().then(async ok => {
   if(!ok){
+    const resumed = await resumeConfirmedClient();
+    if(resumed){
+      resumeWearableOAuth();
+      return;
+    }
     if(linkedInvite){
       signupRole = "client";
       loginRole = "client";
@@ -16236,8 +16335,9 @@ restoreRememberedSession().then(ok => {
     const role = (auth && auth.role) || ID.role;
     if(role==="client" && auth){
       const account = accountForAuth(auth) || {email:auth.email, id:auth.id, role:"client"};
+      writePendingInvite(linkedInvite, account.email);
       run(() => applyPendingInvite(account));
-    } else if(role==="trainer") clearPendingInvite();
+    } else if(role==="trainer") trainerInvitePrompt();
   }
   resumeWearableOAuth();
 });
