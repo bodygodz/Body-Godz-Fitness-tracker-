@@ -156,6 +156,38 @@
     return /could not find the function|schema cache|PGRST202/i.test(String(err.message || ""));
   }
 
+  function joinDecision(input) {
+    var role = input && input.role;
+    var callerId = String(input && input.callerId || "");
+    var trainerId = String(input && input.trainerId || "");
+    var trainerRole = input && input.trainerRole || "";
+    var linkedTrainerId = String(input && input.linkedTrainerId || "");
+    var claimedBy = String(input && input.claimedBy || "");
+    var code = normalizeInviteCode(input && input.code);
+    if (role === "trainer") {
+      return { ok: false, code: "trainer", message: "This invite is for a client account." };
+    }
+    if (role && role !== "client") {
+      return { ok: false, code: "not-client", message: "This invite is for a client account." };
+    }
+    if (code.length < 4) {
+      return { ok: false, code: "invalid", message: "That invite link is not valid. Ask your trainer for a new one." };
+    }
+    if (trainerId && callerId && trainerId === callerId) {
+      return { ok: false, code: "self", message: "You cannot use your own invite." };
+    }
+    if (trainerRole && trainerRole !== "trainer") {
+      return { ok: false, code: "invalid", message: "That invite link is not valid. Ask your trainer for a new one." };
+    }
+    if (linkedTrainerId && trainerId && linkedTrainerId !== trainerId) {
+      return { ok: false, code: "already", message: "You are already connected to a trainer." };
+    }
+    if (claimedBy && callerId && claimedBy !== callerId) {
+      return { ok: false, code: "used", message: "That invite was already used. Ask your trainer for a new link." };
+    }
+    return { ok: true, code: "ok", message: "" };
+  }
+
   function pendingFor(stored, email, now) {
     if (!stored || typeof stored !== "object") return "";
     var code = normalizeInviteCode(stored.code);
@@ -191,6 +223,7 @@
     freshInviteCode: freshInviteCode,
     isDuplicateError: isDuplicateError,
     isMissingRpc: isMissingRpc,
+    joinDecision: joinDecision,
     pendingFor: pendingFor
   };
 });

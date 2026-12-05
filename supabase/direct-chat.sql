@@ -131,7 +131,11 @@ create policy "cgf messages insert"
     sender_id = (select auth.uid())
     and char_length(btrim(body)) between 1 and 2000
     and exists (
-      select 1 from public.conversations c
+      select 1
+      from public.conversations c
+      join public.trainer_clients tc
+        on tc.trainer_id = c.trainer_id
+       and tc.client_id = c.client_id
       where c.id = conversation_id
         and (
           c.trainer_id = (select auth.uid())
@@ -164,7 +168,11 @@ create policy "cgf videos insert"
   with check (
     sender_id = (select auth.uid())
     and exists (
-      select 1 from public.conversations c
+      select 1
+      from public.conversations c
+      join public.trainer_clients tc
+        on tc.trainer_id = c.trainer_id
+       and tc.client_id = c.client_id
       where c.id = conversation_id
         and c.trainer_id = (select auth.uid())
     )
@@ -220,10 +228,16 @@ begin
   ) then
     raise exception 'That person is not a client on your account.';
   end if;
-  if next_workouts is not null and jsonb_typeof(next_workouts) <> 'array' then
+  if next_workouts is not null and (
+    jsonb_typeof(next_workouts) <> 'array'
+    or octet_length(next_workouts::text) > 200000
+  ) then
     raise exception 'Workouts must be a list.';
   end if;
-  if next_meals is not null and jsonb_typeof(next_meals) <> 'object' then
+  if next_meals is not null and (
+    jsonb_typeof(next_meals) <> 'object'
+    or octet_length(next_meals::text) > 200000
+  ) then
     raise exception 'Meals must be a plan.';
   end if;
 
@@ -265,8 +279,7 @@ values (
     'video/3gpp2',
     'video/x-m4v',
     'video/mpeg',
-    'video/ogg',
-    'application/octet-stream'
+    'video/ogg'
   ]::text[]
 )
 on conflict (id) do update

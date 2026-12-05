@@ -19,10 +19,14 @@ set search_path = public
 as $$
 declare
   tid uuid;
+  trainer_role text;
   clean text := upper(regexp_replace(coalesce(invite_code, ''), '[^A-Za-z0-9]', '', 'g'));
 begin
   if auth.uid() is null then
     raise exception 'Sign in to join your trainer.';
+  end if;
+  if length(clean) < 4 then
+    raise exception 'That invite link is not valid';
   end if;
   if not exists (
     select 1 from public.profiles p
@@ -30,11 +34,23 @@ begin
   ) then
     raise exception 'Only a client can join';
   end if;
-  select trainer_id into tid
-  from public.invites
-  where code = clean;
-  if tid is null then
+  select i.trainer_id, t.role
+    into tid, trainer_role
+  from public.invites i
+  left join public.profiles t on t.id = i.trainer_id
+  where i.code = clean;
+  if tid is null or trainer_role is distinct from 'trainer' then
     raise exception 'That invite link is not valid';
+  end if;
+  if tid = auth.uid() then
+    raise exception 'You cannot use your own invite';
+  end if;
+  if exists (
+    select 1 from public.trainer_clients tc
+    where tc.client_id = auth.uid()
+      and tc.trainer_id <> tid
+  ) then
+    raise exception 'You are already connected to a trainer';
   end if;
   update public.invites
     set claimed_by = auth.uid()

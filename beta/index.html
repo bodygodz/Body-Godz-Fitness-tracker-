@@ -240,6 +240,11 @@ noscript p{margin:16px 0;padding:14px;background:var(--lav);border-radius:12px}
       }
       return "stay";
     }
+    if(message.status === "rate_limited"){
+      fieldError(person.emailInput, person.emailErr, message.message || "Too many tries. Wait a while and try again.");
+      person.emailInput.focus();
+      return "stay";
+    }
     if(message.status === "full" || message.status === "closed"){
       showFull(message.status === "closed" ? "closed" : "full", cap);
       return "leave";
