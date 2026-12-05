@@ -1,12 +1,14 @@
-/* Dark theme layer. Tokens live on :root in index.html.
+/* Sunset layer. Tokens live on :root in index.html.
    This file only sets the pieces that have to win the cascade:
-   black page, charcoal chrome, purple glow on the accent controls.
+   the purple-to-coral-to-orange page, plum chrome, and the purple accent glow.
    Layout and motion are unchanged. */
 
 html{
   color-scheme:dark;
-  background:var(--bg) !important;
   background-color:var(--bg) !important;
+  background-image:var(--page) !important;
+  background-attachment:fixed !important;
+  background-size:cover !important;
 }
 
 body.app-on:not(.welcome-on):not(.trainer-bar) header,
@@ -17,13 +19,13 @@ body.app-on.trainer-bar.member-look header{
   background-color:var(--chrome) !important;
   color:var(--text) !important;
   border-bottom-color:var(--line) !important;
-  box-shadow:0 1px 0 rgba(138,123,176,.35);
+  box-shadow:0 1px 0 rgba(255,122,106,.4);
 }
 
 body.app-on .tabbar{
   background:var(--chrome) !important;
   background-color:var(--chrome) !important;
-  border-top:1px solid rgba(196,182,232,.35) !important;
+  border-top:1px solid rgba(255,122,106,.4) !important;
 }
 body.app-on .tabbar .tabpill{
   background:transparent !important;
@@ -57,7 +59,16 @@ body.welcome-on .tzlogin button.primary:focus-visible{
 }
 
 .picbubble{
-  box-shadow:0 12px 28px rgba(0,0,0,.55),0 0 0 2px rgba(196,182,232,.55);
+  box-shadow:0 12px 28px rgba(58,13,92,.45),0 0 0 2px rgba(255,122,106,.55);
+}
+
+.demobanner{
+  border-color:var(--orange);
+}
+body.app-on:not(.welcome-on) .tz-date{
+  background:#5A2438;
+  border-color:var(--coral);
+  color:#FFF7F4;
 }
 
 input::placeholder,

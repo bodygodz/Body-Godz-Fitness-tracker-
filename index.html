@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en" style="background-color:#07070A">
+<html lang="en" style="background-color:#3A0D5C">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#07070A">
-<style>html,body{background-color:#07070A}</style>
+<meta name="theme-color" content="#3A0D5C">
+<style>html,body{background-color:#3A0D5C}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -40,33 +40,35 @@ if ("serviceWorker" in navigator) {
 <style>
 :root{
   color-scheme:dark;
-  --bg:#07070A; --chrome:#101014; --card:#1C1C24; --card2:#1C1C24; --surface:#1C1C24; --field:#2A2A34; --wash:#322A46;
-  --line:rgba(196,182,232,.32); --text:#F4F1FA; --muted:#C8C2D6; --on-accent:#FFFFFF;
-  --accent:#8A7BB0; --accent2:#8A7BB0; --accent-ink:#C4B6E8; --btn:#796C9B; --accent-press:#6E5F96;
-  --warn:#F6C56B; --danger:#FF8AA0; --ok:#8EE0A8; --radius:18px;
+  --bg:#3A0D5C; --chrome:#2A1238; --card:#321444; --card2:#321444; --surface:#321444; --field:#432055; --wash:#4E2860;
+  --page:linear-gradient(165deg,#3A0D5C 0%,#7A1E78 28%,#E85A78 58%,#FF7A59 78%,#FF9A3C 100%);
+  --line:rgba(255,154,140,.38); --text:#FFF7F4; --muted:#E6D4EA; --on-accent:#FFFFFF;
+  --accent:#C4B6E8; --accent2:#C4B6E8; --accent-ink:#E7D4FF; --btn:#796C9B; --accent-press:#6E5F96;
+  --coral:#FF7A6A; --orange:#FF9A3C;
+  --warn:#FFD089; --danger:#FFB4C4; --ok:#B6F3C8; --radius:18px;
   --safe-b:env(safe-area-inset-bottom,0px);
   --s1:8px; --s2:16px; --s3:24px; --s4:32px;
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --sans:var(--font);
   --serif:var(--font);
-  --navy:#F4F1FA; --white:#F4F1FA; --lav:#322A46;
-  --text-2:#D5D0E2; --text-3:#C8C2D6;
-  --field-border:rgba(196,182,232,.55);
-  --accent-08:rgba(138,123,176,.18); --accent-16:rgba(138,123,176,.32);
-  --focus:0 0 0 3px #07070A,0 0 0 5px #C4B6E8;
+  --navy:#FFF7F4; --white:#FFF7F4; --lav:#4E2860;
+  --text-2:#F3E4F4; --text-3:#E6D4EA;
+  --field-border:rgba(255,186,160,.62);
+  --accent-08:rgba(196,182,232,.22); --accent-16:rgba(196,182,232,.36);
+  --focus:0 0 0 3px #3A0D5C,0 0 0 5px #E7D4FF;
   --r-sm:8px; --r-md:12px; --r-lg:20px; --r-pill:999px;
   --e-1:0 1px 2px rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.35);
   --e-2:0 2px 8px rgba(0,0,0,.5),0 16px 36px rgba(0,0,0,.42);
   --sp-5:24px; --sp-6:32px; --sp-8:64px; --sp-9:96px;
   --shadow:0 1px 2px rgba(0,0,0,.45),0 12px 28px rgba(0,0,0,.4);
-  --hair:rgba(196,182,232,.28);
-  --glow:0 0 18px rgba(138,123,176,.45);
+  --hair:rgba(255,154,140,.32);
+  --glow:0 0 18px rgba(232,90,120,.45);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body,button,input,select,textarea{margin:0;font-family:var(--font);font-size:15px;line-height:22px}
-html{background-color:var(--bg)}
-body{padding-bottom:calc(108px + var(--safe-b));min-height:100vh;background-color:var(--bg);color:var(--text);background-image:none}
-body.welcome-on{background-color:var(--bg);color:var(--text);padding-bottom:0}
+html{background-color:var(--bg);background-image:var(--page);background-attachment:fixed;background-size:cover}
+body{padding-bottom:calc(108px + var(--safe-b));min-height:100vh;background-color:transparent;color:var(--text);background-image:none}
+body.welcome-on{background-color:transparent;color:var(--text);padding-bottom:0}
 header{position:sticky;top:0;z-index:28;background:var(--surface);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 6px;border-bottom:1px solid var(--line)}
 .brandwrap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
 .menubtn{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;border:none;color:var(--text);border-radius:10px}
@@ -265,7 +267,7 @@ button:active{transform:scale(.98)}
 .list .meta{color:var(--accent-ink);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .x{background:transparent;border:none;color:var(--muted);font-size:18px;padding:4px 8px}
 .note{color:var(--muted);font-size:11.5px}
-.banner{background:#3A2A12;border:1px solid #fcd34d;color:var(--warn);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.banner{background:#3A1428;border:1px solid var(--coral);color:var(--text);border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 .mealgroup h3{font-size:14px;margin:10px 0 0;padding:8px 0 4px;color:var(--text);display:flex;justify-content:space-between;align-items:baseline;text-transform:none;letter-spacing:0;font-weight:800;border-top:1px solid var(--line)}
 .mealgroup:first-child h3{border-top:none;margin-top:0;padding-top:0}
 .mealgroup h3 span{color:var(--text);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
@@ -743,7 +745,7 @@ body.welcome-on .profilepic,body.welcome-on #profileBtn,body.welcome-on #noteBel
 #noteBell{position:relative;width:44px;height:44px;min-height:44px;padding:0;border:0 !important;border-radius:50%;background:transparent !important;box-shadow:none !important;color:var(--text);display:inline-grid;place-items:center;flex:none}
 #noteBell[hidden]{display:none !important}
 #noteBell svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.bellbadge{position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--on-accent);font:700 10px/16px var(--font);text-align:center}
+.bellbadge{position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--btn);color:#FFFFFF;font:700 10px/16px var(--font);text-align:center}
 .headside{position:relative}
 .notedrop{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(320px,86vw);max-height:min(420px,70vh);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:16px;box-shadow:var(--glow);padding:8px;pointer-events:auto}
 .notedrop[hidden]{display:none !important}
@@ -952,7 +954,7 @@ body.member-look:not(.welcome-on) .tabbar{background:linear-gradient(to top,var(
 .chip.sel{border-color:var(--accent);color:var(--accent-ink)}
 .devpick{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-weight:650;color:var(--text)}
 .devpick input{width:auto;flex:none}
-body.theme-dark:not(.welcome-on){--bg:#07070A;--card:#1C1C24;--text:#F4F1FA;--muted:#C8C2D6;--line:rgba(196,182,232,.32);background-color:transparent;color:var(--text)}
+body.theme-dark:not(.welcome-on){--bg:#3A0D5C;--card:#321444;--text:#FFF7F4;--muted:#E6D4EA;--line:rgba(255,154,140,.38);background-color:transparent;color:var(--text)}
 body.theme-dark:not(.welcome-on) header,
 body.theme-dark.member-look:not(.welcome-on),
 body.theme-dark.member-look:not(.welcome-on) header,
@@ -1388,8 +1390,8 @@ body:not(.welcome-on) small,body:not(.welcome-on) .chip small{font-size:12px;lin
 
 /* Round 2 layout */
 :root{
-  --fill-1:rgba(244,241,250,.08);
-  --line:rgba(196,182,232,.32);
+  --fill-1:rgba(255,247,244,.1);
+  --line:rgba(255,154,140,.38);
   --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-7:48px;
 }
 body:not(.welcome-on){padding-bottom:calc(64px + 48px + var(--safe-b)) !important}
@@ -1593,7 +1595,7 @@ body.login-open .headlogin{display:none !important}
   .invite-deskhelp{display:block}
 }
 .inviteqr{margin:16px 0 4px; padding:0; display:flex; flex-direction:column; align-items:center; gap:8px}
-.inviteqr canvas{display:block; width:180px; height:180px; border-radius:12px; background:#F4F1FA; border:1.5px solid var(--field-border); box-shadow:0 0 0 1px rgba(196,182,232,.35),0 8px 22px rgba(138,123,176,.35); image-rendering:pixelated}
+.inviteqr canvas{display:block; width:180px; height:180px; border-radius:12px; background:#FFFFFF; border:8px solid #FFFFFF; box-shadow:0 8px 22px rgba(42,18,56,.35); image-rendering:pixelated}
 .inviteqr figcaption{margin:0; font:600 13px/18px var(--font); color:var(--accent-ink)}
 body:not(.trainer-bar) #menuQuickInvite{display:none !important}
 #quickInvite{
@@ -14656,7 +14658,7 @@ function applyTheme(){
   const dark = themeIsDark();
   document.body.classList.toggle("theme-dark", dark);
   const welcome = document.body.classList.contains("welcome-on");
-  const bg = "#07070A";
+  const bg = "#3A0D5C";
   document.documentElement.style.backgroundColor = bg;
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute("content", bg);
@@ -15334,7 +15336,7 @@ function youHtml(view){
   if(view==="appearance"){
     const c = themeChoice();
     const row = (id, label) => '<button type="button" class="themerow'+(c===id?" sel":"")+'" data-theme="'+id+'" aria-pressed="'+(c===id?"true":"false")+'"><span>'+label+'</span><span class="mark" aria-hidden="true">✓</span></button>';
-    return '<p class="themelabel">Select Theme</p>'+row("system","System Default")+row("light","Light Theme")+row("dark","Dark Theme")+'<p class="note">The app uses a dark look. Purple stays the accent on buttons, tabs, and highlights. System, Light, and Dark save a choice on this phone and keep this look.</p>';
+    return '<p class="themelabel">Select Theme</p>'+row("system","System Default")+row("light","Light Theme")+row("dark","Dark Theme")+'<p class="note">The app uses a purple, coral, and orange sunset. Purple stays the accent on buttons, tabs, and highlights. System, Light, and Dark save a choice on this phone and keep this look.</p>';
   }
   if(view==="privacy"){
     const cloud = "The trainer adds a client and copies the invite code. The client signs in, opens Join your trainer, and enters that code.";
@@ -16215,7 +16217,7 @@ async function passHash(pw){
   return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2,"0")).join("");
 }
 const MEMBER_LOOK_KEY = "curlyGirlFitness.memberLook.v1";
-const MEMBER_LOOKS = {purple:"#07070A", plum:"#07070A", rose:"#07070A", night:"#07070A"};
+const MEMBER_LOOKS = {purple:"#3A0D5C", plum:"#3A0D5C", rose:"#3A0D5C", night:"#3A0D5C"};
 const BUBBLE_FALLBACK = "images/default-avatar.png";
 const AVATAR_KEY = "curlyGirlFitness.avatar.v1";
 let avatarPullStarted = false;
@@ -16319,7 +16321,7 @@ function applyMemberLook(){
   const styling = memberCanStyle();
   document.body.classList.toggle("member-look", styling);
   const mine = readMyLook();
-  const page = styling ? MEMBER_LOOKS[mine.look] : "#07070A";
+  const page = styling ? MEMBER_LOOKS[mine.look] : "#3A0D5C";
   if(styling) document.body.style.setProperty("--member-page", page);
   else document.body.style.removeProperty("--member-page");
   document.documentElement.style.backgroundColor = page;
@@ -16407,7 +16409,7 @@ function showWelcome(view){
   if($("hdrTitle")) $("hdrTitle").textContent = "";
   document.body.classList.add("front-on");
   paintChrome(true);
-  document.documentElement.style.backgroundColor = "#07070A";
+  document.documentElement.style.backgroundColor = "#3A0D5C";
   $("welcome").hidden = false;
   $("welcomeHome").hidden = true;
   if($("welcomeFront")) $("welcomeFront").hidden = true;

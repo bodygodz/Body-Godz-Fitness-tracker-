@@ -14,8 +14,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function (getQr) {
   "use strict";
 
-  var LIGHT = "#F4F1FA";
-  var DARK = "#07070A";
+  var LIGHT = "#FFFFFF";
+  var DARK = "#000000";
 
   function matrix(text, level) {
     var qrcode = getQr();
