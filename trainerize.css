@@ -66,9 +66,19 @@ body.app-on .tabpill button{
 body.app-on .tabpill button span{
   white-space:normal !important;
   text-align:center;
-  max-width:68px;
+  max-width:100%;
   overflow:hidden;
 }
+.rolechip{
+  flex:none;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;
+  background:#E6E2F0;color:#6E5F96;font:700 11px/16px var(--font);letter-spacing:.06em;text-transform:uppercase;
+}
+body.app-on:not(.trainer-bar) #profileBtn{order:-2}
+body.app-on:not(.trainer-bar) #roleChip:not([hidden]){order:-1;margin-left:8px}
+body.app-on:not(.trainer-bar) #roleChip:not([hidden]) ~ #noteBell{margin-left:auto}
+body.app-on.trainer-bar #roleChip:not([hidden]){margin-left:auto}
+body.app-on.trainer-bar #roleChip{background:#796C9B;color:#fff}
+body.welcome-on #roleChip{display:none !important}
 body.app-on .tabpill button svg{
   width:24px;height:24px;background:none !important;padding:0 !important;border-radius:0 !important;color:#0B0B39;
 }
@@ -587,9 +597,9 @@ body.trainer-bar #trainerMenu[hidden]{display:none !important}
 /* Trainer dashboard. Not the client home shell. */
 body.app-on.trainer-bar{
   background:#F3F4F6 !important;
-  padding-bottom:24px !important;
+  padding-bottom:calc(88px + var(--safe-b)) !important;
 }
-body.app-on.trainer-bar main{padding-bottom:24px !important;background:transparent}
+body.app-on.trainer-bar main{padding-bottom:calc(120px + var(--safe-b)) !important;background:transparent}
 body.app-on.trainer-bar header,
 body.app-on.trainer-bar.member-look header{
   background:#1C1C1F !important;
@@ -598,8 +608,8 @@ body.app-on.trainer-bar.member-look header{
 }
 body.app-on.trainer-bar #profileBtn,
 body.app-on.trainer-bar #noteBell,
-body.app-on.trainer-bar #tabbar,
 body.app-on.trainer-bar #tabPlus{display:none !important}
+body.app-on.trainer-bar #tabbar{display:block !important}
 body.app-on.trainer-bar #menuBtn{
   display:inline-grid !important;
   color:#F4F4F6 !important;
