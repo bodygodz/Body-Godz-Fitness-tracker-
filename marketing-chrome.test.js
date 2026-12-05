@@ -44,7 +44,9 @@ test("the logged-out footer keeps the five columns and the signature", function 
   assert.equal(foot.indexOf("Trainerize"), -1);
   assert.equal(foot.indexOf("As seen in"), -1);
   assert.equal(html.indexOf('id="frontCreator"') >= 0, true);
-  assert.equal(html.indexOf("images/welcome-script.png") >= 0, true);
+  assert.equal(html.indexOf("class=\"welcome-script\"") >= 0, true);
+  assert.equal(html.indexOf("images/welcome-script.png") >= 0, false);
+  assert.equal(html.indexOf("Welcome home. That is Curly Gurl Fitness.") >= 0, true);
   assert.equal(html.indexOf("images/marquita-foster.png") >= 0, true);
   const css = read("marketing-chrome.css");
   assert.equal(css.indexOf("#8A7BB0") >= 0, true);

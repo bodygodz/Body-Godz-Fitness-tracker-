@@ -1,3 +1,20 @@
+/* Vonca is a paid font by Bayu Noor Witarsa / Asenbayu. Licensed woff2 files
+   belong in fonts/ (see fonts/README.txt). Until those files are added, the
+   quote falls back to a geometric system sans. The signature image is unchanged. */
+@font-face{
+  font-family:"Vonca";
+  src:url("fonts/Vonca-Regular.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Vonca";
+  src:url("fonts/Vonca-Medium.woff2") format("woff2");
+  font-weight:500;
+  font-style:normal;
+  font-display:swap;
+}
 /* Signed-in client layout. Accent colors are Curly Gurl's purple from main.
    Scoped to body.app-on so the public welcome page keeps its own branding. */
 
@@ -467,7 +484,8 @@ button.tz-mealempty{
 button.tz-mealempty img{width:100%;height:180px;object-fit:cover;display:block}
 
 /* Logged-out screen uses the client shell: profile, bell, greeting, card, tab bar.
-   Kita's portrait and the handwriting stay in .front-creator at the bottom. */
+   Kita's portrait and signature stay in .front-creator at the bottom.
+   The quote beside her photo uses Vonca; the signature image is untouched. */
 body.welcome-on{background:var(--bg) !important;color:var(--text)}
 body.welcome-on header{background:var(--surface) !important;border-bottom:0 !important;box-shadow:none !important}
 body.welcome-on .topbar{display:flex;align-items:center;width:100%}
@@ -759,3 +777,28 @@ body.app-on.trainer-bar #roleChip:not([hidden]){order:0;margin-left:0}
 body.app-on.trainer-bar #noteBell{order:1;margin-left:0}
 body.app-on.trainer-bar #profileBtn{order:2;margin-left:0}
 body.app-on.trainer-bar #menuBtn{position:static;left:auto;top:auto;transform:none;order:3;margin:0}
+
+/* Quote beside Kita's portrait: live text in Vonca. Do not restyle .welcome-sign. */
+.welcome > .front-creator .welcome-script,
+.welcome-close .welcome-script{
+  margin:0;
+  width:100%;
+  max-width:100%;
+  font-family:"Vonca","Avenir Next","Century Gothic",Futura,"Segoe UI",sans-serif;
+  font-weight:400;
+  font-style:normal;
+  font-size:14px;
+  line-height:1.3;
+  letter-spacing:.01em;
+  color:#fff;
+  text-align:left;
+  text-wrap:pretty;
+  -webkit-font-smoothing:antialiased;
+}
+@media (min-width:560px){
+  .welcome > .front-creator .welcome-script,
+  .welcome-close .welcome-script{
+    font-size:15px;
+    line-height:1.35;
+  }
+}
