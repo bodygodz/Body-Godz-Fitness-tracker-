@@ -1,10 +1,10 @@
-/* Sunset layer. Tokens live on :root in index.html.
+/* Berry Pop layer. Tokens live on :root in index.html.
    This file only sets the pieces that have to win the cascade:
-   the purple-to-coral-to-orange page, plum chrome, and the purple accent glow.
+   the pink mesh page, white chrome, pink-tinted cards, and dark-on-light type.
    Layout and motion are unchanged. */
 
 html{
-  color-scheme:dark;
+  color-scheme:light;
   background-color:var(--bg) !important;
   background-image:var(--page) !important;
   background-attachment:fixed !important;
@@ -14,18 +14,19 @@ html{
 body.app-on:not(.welcome-on):not(.trainer-bar) header,
 body.app-on.member-look:not(.welcome-on):not(.trainer-bar) header,
 body.app-on.trainer-bar header,
-body.app-on.trainer-bar.member-look header{
+body.app-on.trainer-bar.member-look header,
+body.welcome-on header{
   background:var(--chrome) !important;
   background-color:var(--chrome) !important;
   color:var(--text) !important;
   border-bottom-color:var(--line) !important;
-  box-shadow:0 1px 0 rgba(255,122,106,.4);
+  box-shadow:0 1px 0 rgba(60,60,67,.1);
 }
 
 body.app-on .tabbar{
   background:var(--chrome) !important;
   background-color:var(--chrome) !important;
-  border-top:1px solid rgba(255,122,106,.4) !important;
+  border-top:1px solid rgba(60,60,67,.12) !important;
 }
 body.app-on .tabbar .tabpill{
   background:transparent !important;
@@ -33,10 +34,11 @@ body.app-on .tabbar .tabpill{
 }
 body.app-on .tabpill button.sel{
   color:var(--accent-ink) !important;
-  text-shadow:0 0 10px rgba(196,182,232,.75);
+  text-shadow:none;
 }
 body.app-on .tabpill button.sel::before{
-  box-shadow:0 0 10px #C4B6E8;
+  background:var(--accent);
+  box-shadow:none;
 }
 
 body.app-on #tabPlus,
@@ -44,31 +46,31 @@ body.app-on .tabplus,
 button.primary,
 .btn-primary,
 body.welcome-on .tzlogin button.primary{
-  box-shadow:0 0 0 1px rgba(196,182,232,.35),0 8px 22px rgba(138,123,176,.45) !important;
+  box-shadow:0 0 0 1px rgba(138,123,176,.2),0 8px 22px rgba(121,108,155,.28) !important;
 }
 button.primary:focus-visible,
 .btn-primary:focus-visible,
 body.app-on #tabPlus:focus-visible,
 body.welcome-on .tzlogin button.primary:focus-visible{
-  box-shadow:var(--focus),0 8px 22px rgba(138,123,176,.45) !important;
+  box-shadow:var(--focus),0 8px 22px rgba(121,108,155,.28) !important;
 }
 
 .bar>div,
 .tz-bar>div{
-  box-shadow:0 0 10px rgba(196,182,232,.55);
+  box-shadow:none;
 }
 
 .picbubble{
-  box-shadow:0 12px 28px rgba(58,13,92,.45),0 0 0 2px rgba(255,122,106,.55);
+  box-shadow:0 12px 28px rgba(60,60,67,.16),0 0 0 2px var(--accent);
 }
 
 .demobanner{
-  border-color:var(--orange);
+  border-color:var(--accent);
 }
 body.app-on:not(.welcome-on) .tz-date{
-  background:#5A2438;
-  border-color:var(--coral);
-  color:#FFF7F4;
+  background:var(--field);
+  border-color:var(--line);
+  color:var(--text);
 }
 
 input::placeholder,
@@ -86,7 +88,7 @@ textarea::placeholder{
   padding:10px 16px;
   background:var(--chrome);
   color:var(--text);
-  border-bottom:1px solid var(--coral);
+  border-bottom:1px solid var(--line);
 }
 .viewas p{margin:0;font-weight:700;color:var(--accent-ink)}
 .viewas .viewas-sub{margin-top:2px;font-weight:500;font-size:12px;line-height:1.35;color:var(--text)}
@@ -111,4 +113,24 @@ textarea:-webkit-autofill{
   caret-color:var(--text);
   box-shadow:0 0 0 1000px var(--field) inset;
   transition:background-color 9999s ease-out;
+}
+
+/* Pink-tinted frosted cards on the mesh. */
+body.app-on:not(.welcome-on) .tz-hello,
+body.app-on:not(.welcome-on) .tz-card,
+body.app-on:not(.welcome-on) .dcard,
+body.app-on:not(.welcome-on) .tz-act,
+body.app-on:not(.welcome-on) .card,
+body.app-on:not(.welcome-on) .promptcard,
+body.app-on:not(.welcome-on) .modalbox,
+body.app-on:not(.welcome-on) .setupcard,
+.welcome .card.tzlogin{
+  background:rgba(255,248,250,.88);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+
+body.app-on:not(.welcome-on) .tz-days button{
+  background:rgba(255,248,250,.88);
+  color:var(--text);
 }

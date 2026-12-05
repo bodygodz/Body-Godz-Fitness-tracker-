@@ -4,21 +4,21 @@
 body.app-on [hidden]{display:none !important}
 
 body.app-on{
-  --accent:#C4B6E8;
+  --accent:#8A7BB0;
   --accent2:#C4B6E8;
   --btn:#796C9B;
   --accent-press:#6E5F96;
-  --accent-08:rgba(196,182,232,.22);
-  --accent-16:rgba(196,182,232,.36);
-  --accent-ink:#E7D4FF;
-  --coral:#FF7A6A;
-  --orange:#FF9A3C;
-  --focus:0 0 0 3px #3A0D5C,0 0 0 5px #E7D4FF;
-  --tz:#C4B6E8;
-  --tz-ink:#FFF7F4;
-  --tz-muted:#E6D4EA;
-  --tz-bg:#3A0D5C;
-  --tz-line:rgba(255,154,140,.38);
+  --accent-08:rgba(138,123,176,.14);
+  --accent-16:rgba(138,123,176,.24);
+  --accent-ink:#5C4D82;
+  --coral:#FF8A7A;
+  --orange:#E04B7C;
+  --focus:0 0 0 3px #FFFFFF,0 0 0 5px #8A7BB0;
+  --tz:#8A7BB0;
+  --tz-ink:#1C1C1E;
+  --tz-muted:#3A3A3C;
+  --tz-bg:#FFE8F0;
+  --tz-line:rgba(60,60,67,.14);
   background:transparent !important;
   color:var(--text);
   padding-bottom:calc(176px + var(--safe-b)) !important;
@@ -162,9 +162,9 @@ body.app-on .setupcard{
 
 /* Home */
 .tz-hello{text-align:center;padding:8px 12px 0}
-.tz-lets{margin:0;color:rgba(244,241,250,0.72);font:500 18px/24px var(--font)}
+.tz-lets{margin:0;color:var(--muted);font:500 18px/24px var(--font)}
 .tz-hello h2{margin:0;color:var(--text);font:800 40px/44px var(--font);letter-spacing:-.035em}
-.tz-date{margin:8px 0 14px;text-align:center;font:500 16px/22px var(--font);color:rgba(244,241,250,0.72)}
+.tz-date{margin:8px 0 14px;text-align:center;font:500 16px/22px var(--font);color:var(--muted)}
 body.app-on .tz-days{
   display:flex;gap:6px;overflow:hidden;justify-content:space-between;
   padding:2px 0 18px;margin:0;
@@ -178,7 +178,7 @@ body.app-on .tz-days button{
   box-shadow:none !important;font:700 11px/14px var(--font) !important;
 }
 body.app-on .tz-days button b{display:block;font:800 18px/22px var(--font);color:var(--text)}
-body.app-on .tz-days button span{display:block;font:600 11px/14px var(--font);color:rgba(244,241,250,0.62)}
+body.app-on .tz-days button span{display:block;font:600 11px/14px var(--font);color:var(--muted)}
 body.app-on .tz-days button .dot{
   width:5px;height:5px;border-radius:50%;margin:4px auto 0;border:0;
   background:transparent;display:block;
@@ -196,7 +196,7 @@ body.app-on .tz-days button.sel .dot{background:var(--accent)}
 button.tz-act,.tz-actlike{
   width:100%;display:flex;align-items:center;gap:14px;text-align:left;
   background:var(--surface) !important;border:0 !important;border-radius:22px !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 10px 24px rgba(0,0,0,0.58);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 10px 24px rgba(110,95,150,.1);
   padding:16px 14px !important;min-height:84px;margin:0 0 12px;color:var(--text) !important;
 }
 .tz-actlike{align-items:flex-start}
@@ -208,7 +208,7 @@ button.tz-act,.tz-actlike{
 .tz-actmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .tz-actmain{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
 .tz-actmain b,.tz-cutmain b{font:700 17px/22px var(--font);color:var(--text)}
-.tz-actmain small{color:rgba(244,241,250,0.72);font:500 13px/18px var(--font);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tz-actmain small{color:var(--muted);font:500 13px/18px var(--font);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tz-act .chev,.tz-actlike .chev{margin-left:auto;align-self:center}
 .tz-pill{
   display:inline-flex;margin-top:8px;flex:none;background:var(--wash);color:var(--accent-ink);border-radius:8px;
@@ -223,22 +223,22 @@ body.app-on #ringCard{margin-top:0;border-top-left-radius:0 !important;border-to
 .tz-rings{display:flex;justify-content:space-between;gap:6px;text-align:center;padding:4px 6px 14px}
 .tz-ringcell{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
 .tz-ring{width:56px;height:56px;display:block}
-.tz-ringcell small{font:600 11px/14px var(--font);color:rgba(244,241,250,0.62)}
+.tz-ringcell small{font:600 11px/14px var(--font);color:var(--muted)}
 .tz-ringcell em{
   font-style:normal;font:700 11px/14px var(--font);border-radius:8px;padding:2px 6px;margin-top:2px;
 }
 .tz-ringcell em.cal{background:#1A2744;color:#9EBEFF}
-.tz-ringcell em.pro{background:#143024;color:var(--ok)}
+.tz-ringcell em.pro{background:#143024;color:#8FE8A8}
 .tz-ringcell em.carb{background:var(--wash);color:var(--accent-ink)}
 .tz-ringcell em.fat{background:#3A2030;color:#FFB3C7}
 body.app-on #page-today .sec,
-body.app-on #page-today .sechead h2{font:800 13px/18px var(--font);letter-spacing:.08em;text-transform:uppercase;color:rgba(244,241,250,0.62)}
+body.app-on #page-today .sechead h2{font:800 13px/18px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 body.app-on #mealRows{background:var(--surface)}
 body.app-on .habitrow{background:transparent;border:0;border-top:1px solid var(--tz-line);min-height:56px}
 body.app-on #weightRow{border-top:0}
 
 /* Workouts */
-body.app-on #woHome .card h2{font:800 13px/18px var(--font) !important;letter-spacing:.08em;text-transform:uppercase !important;color:rgba(244,241,250,0.62) !important}
+body.app-on #woHome .card h2{font:800 13px/18px var(--font) !important;letter-spacing:.08em;text-transform:uppercase !important;color:var(--muted) !important}
 body.app-on #woBanner{display:none}
 body.app-on #woTitle{font:800 22px/28px var(--font) !important;color:var(--text)}
 body.app-on .tz-ex{
@@ -250,8 +250,8 @@ body.app-on .tz-exmain{flex:1;min-width:0}
 body.app-on .tz-ex .name{
   display:block;font:700 16px/20px var(--font);color:var(--text);text-decoration:none;
 }
-body.app-on .tz-ex.done .name{color:rgba(244,241,250,0.62)}
-body.app-on .tz-ex .target{color:rgba(244,241,250,0.62);font:500 13px/18px var(--font);margin:2px 0 0}
+body.app-on .tz-ex.done .name{color:var(--muted)}
+body.app-on .tz-ex .target{color:var(--muted);font:500 13px/18px var(--font);margin:2px 0 0}
 body.app-on .tz-log{
   width:108px !important;flex:none;min-height:40px !important;height:40px;
   border-radius:12px !important;background:var(--field) !important;border:1px solid var(--line) !important;
@@ -278,7 +278,7 @@ body.app-on .tz-daytabs{
 body.app-on .tz-daytab{
   flex:0 0 auto;background:transparent !important;border:0 !important;border-radius:0 !important;
   border-bottom:2px solid transparent !important;min-height:52px;padding:8px 12px !important;
-  color:rgba(244,241,250,0.62) !important;box-shadow:none !important;
+  color:var(--muted) !important;box-shadow:none !important;
 }
 body.app-on .tz-daytab b{display:block;font:800 12px/16px var(--font);letter-spacing:.04em}
 body.app-on .tz-daytab span{display:block;font:600 11px/14px var(--font)}
@@ -305,7 +305,7 @@ body.app-on #mTypeStrip span{display:block;padding:12px 4px;font:700 12px/16px v
 .tz-mealcard img{width:100%;height:180px;object-fit:cover;display:block;background:var(--field)}
 .tz-mealcard .tz-mealbody{display:flex;align-items:center;gap:8px;padding:12px 14px}
 .tz-mealcard b{display:block;font:700 16px/20px var(--font);color:var(--text)}
-.tz-mealcard small{display:block;color:rgba(244,241,250,0.62);font:500 13px/18px var(--font);margin-top:2px}
+.tz-mealcard small{display:block;color:var(--muted);font:500 13px/18px var(--font);margin-top:2px}
 .tz-mealcard .grow{flex:1;min-width:0}
 .tz-grocery{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;column-count:1}
 .tz-grocery li{
@@ -313,23 +313,23 @@ body.app-on #mTypeStrip span{display:block;padding:12px 4px;font:700 12px/16px v
   padding:12px 0;border-bottom:1px solid var(--tz-line);break-inside:avoid;min-height:44px;
 }
 .tz-grocery li span{flex:1;min-width:0;font:600 15px/20px var(--font);color:var(--text)}
-.tz-grocery li small{flex:none;color:rgba(244,241,250,0.62);font:600 12px/16px var(--font);padding-top:2px}
+.tz-grocery li small{flex:none;color:var(--muted);font:600 12px/16px var(--font);padding-top:2px}
 
 /* Goals and profile */
-.tz-kicker{margin:18px 2px 8px;font:800 12px/16px var(--font);letter-spacing:.12em;color:rgba(244,241,250,0.62)}
+.tz-kicker{margin:18px 2px 8px;font:800 12px/16px var(--font);letter-spacing:.12em;color:var(--muted)}
 .tz-goalcard{
   width:100%;display:block;text-align:left;background:var(--surface) !important;color:var(--text) !important;
   border:1px solid var(--line) !important;border-radius:18px !important;
   box-shadow:0 1px 2px rgba(28,28,30,.04);padding:16px !important;margin:0 0 12px;
 }
 .tz-goalcard b{display:block;font:700 16px/22px var(--font);margin:0 0 8px}
-.tz-goalcard small{display:block;color:rgba(244,241,250,0.62);font:500 13px/18px var(--font)}
+.tz-goalcard small{display:block;color:var(--muted);font:500 13px/18px var(--font)}
 .tz-split{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--field);gap:2px}
 .tz-split i{display:block;height:8px;background:var(--accent);border-radius:99px}
 .tz-split i:nth-child(1){background:#7DDC9A}
 .tz-split i:nth-child(2){background:#8EB4FF}
 .tz-split i:nth-child(3){background:#FF7A9C}
-.tz-splitlab{display:flex;justify-content:space-between;gap:6px;margin-top:8px;color:rgba(244,241,250,0.62);font:600 11px/14px var(--font)}
+.tz-splitlab{display:flex;justify-content:space-between;gap:6px;margin-top:8px;color:var(--muted);font:600 11px/14px var(--font)}
 .tz-bar{height:8px;background:var(--field);border-radius:99px;overflow:hidden;margin:8px 0 4px}
 .tz-bar>div{height:100%;background:var(--accent);border-radius:99px}
 .tz-pct{font:800 14px/18px var(--font);color:var(--text)}
@@ -346,7 +346,7 @@ body.app-on #mTypeStrip span{display:block;padding:12px 4px;font:700 12px/16px v
 .tz-profile h2{margin:10px 0 14px;font:800 22px/28px var(--font);color:var(--text)}
 .tz-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin:0 0 8px}
 .tz-stats div{background:var(--field);border-radius:16px;padding:14px}
-.tz-stats small{display:block;color:rgba(244,241,250,0.62);font:600 12px/16px var(--font)}
+.tz-stats small{display:block;color:var(--muted);font:600 12px/16px var(--font)}
 .tz-stats b{display:block;font:800 28px/34px var(--font);color:var(--text);margin-top:4px}
 .tz-account{text-align:left}
 .tz-row{
@@ -379,7 +379,7 @@ body.app-on #profilePic{
 body.app-on #profileFallback{width:36px;height:36px;display:grid;place-items:center;color:var(--text)}
 body.app-on #profileFallback svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body.app-on.tz-home header{border-bottom:0 !important}
-.tz-nutrition{padding:6px 4px 8px !important;border-radius:22px !important;box-shadow:0 1px 2px rgba(0,0,0,0.48),0 10px 24px rgba(0,0,0,0.58);margin:0 0 12px}
+.tz-nutrition{padding:6px 4px 8px !important;border-radius:22px !important;box-shadow:0 1px 2px rgba(60,60,67,.08),0 10px 24px rgba(110,95,150,.1);margin:0 0 12px}
 .tz-act-flat{box-shadow:none !important;margin:0 !important;min-height:64px !important;background:transparent !important;width:100%}
 .tz-nutrition .tz-rings{display:flex;align-items:center;gap:4px;padding:0 8px 10px 12px}
 .tz-ringcell b{font:700 13px/16px var(--font);color:var(--text)}
@@ -394,17 +394,17 @@ body.app-on #calActivity .tz-act{width:100%}
 
 /* Workouts: program, detail, set log, finish. Purple, not gold. */
 .tz-prog-title{margin:8px 0 2px;font:800 28px/34px var(--font);color:var(--text)}
-.tz-prog-kicker{margin:10px 0 0;font:700 13px/18px var(--font);color:rgba(244,241,250,0.72);letter-spacing:.04em;text-transform:uppercase}
-.tz-prog-sub{margin:2px 0 4px;color:rgba(244,241,250,0.72);font:600 14px/20px var(--font)}
+.tz-prog-kicker{margin:10px 0 0;font:700 13px/18px var(--font);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.tz-prog-sub{margin:2px 0 4px;color:var(--muted);font:600 14px/20px var(--font)}
 .tz-pgroup{margin:18px 0 8px;font:800 18px/24px var(--font);color:var(--text)}
 .tz-prow{
   width:100%;display:flex;align-items:center;gap:12px;text-align:left;
   background:var(--surface) !important;border:0 !important;border-radius:16px !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 8px 20px rgba(0,0,0,0.53);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 8px 20px rgba(110,95,150,.1);
   padding:10px !important;margin:0 0 10px;color:var(--text) !important;min-height:84px;
 }
 .tz-prow b{display:block;font:700 16px/20px var(--font)}
-.tz-prow small{display:block;color:rgba(244,241,250,0.72);font:500 13px/18px var(--font);margin-top:2px}
+.tz-prow small{display:block;color:var(--muted);font:500 13px/18px var(--font);margin-top:2px}
 .tz-wophoto{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none;background:var(--wash)}
 .tz-nophoto{display:grid;place-items:center;color:var(--accent-ink)}
 .tz-nophoto svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -428,7 +428,7 @@ body.app-on:not(.trainer-bar) #woRestBtn{order:8}
 .tz-wostats{display:flex;flex-direction:column;gap:8px;margin:2px 0 16px;color:var(--text);font:600 15px/20px var(--font)}
 .tz-wostats div{display:flex;align-items:center;gap:10px;background:transparent;padding:0}
 .tz-wostats svg{width:18px;height:18px;stroke:var(--accent-ink);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.tz-equiplabel{margin:0 0 8px;font:700 13px/18px var(--font);color:rgba(244,241,250,0.72)}
+.tz-equiplabel{margin:0 0 8px;font:700 13px/18px var(--font);color:var(--muted)}
 .tz-equips{display:flex;gap:10px;overflow:auto;margin:0 0 16px;padding-bottom:2px}
 .tz-equip{
   min-width:78px;height:74px;padding:8px;border-radius:16px;background:var(--field);color:var(--text);
@@ -438,12 +438,12 @@ body.app-on:not(.trainer-bar) #woRestBtn{order:8}
 .tz-equip small{font:600 11px/14px var(--font)}
 .tz-move{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .tz-move b{display:block;font:700 16px/20px var(--font);color:var(--text)}
-.tz-move small{display:block;color:rgba(244,241,250,0.72);font:500 13px/18px var(--font);margin-top:2px}
-.tz-setblock{background:var(--surface);border-radius:18px;padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(0,0,0,0.48)}
-.tz-weight{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font:600 13px/18px var(--font);color:rgba(244,241,250,0.62)}
+.tz-move small{display:block;color:var(--muted);font:500 13px/18px var(--font);margin-top:2px}
+.tz-setblock{background:var(--surface);border-radius:18px;padding:12px;margin:0 0 12px;box-shadow:0 1px 2px rgba(60,60,67,.08)}
+.tz-weight{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font:600 13px/18px var(--font);color:var(--muted)}
 .tz-weight input{width:96px !important;min-height:40px !important;text-align:center}
 .tz-sethead,.tz-setrow{display:grid;grid-template-columns:48px 1fr 88px;gap:8px;align-items:center}
-.tz-sethead{color:rgba(244,241,250,0.72);font:700 12px/16px var(--font);padding:4px 0}
+.tz-sethead{color:var(--muted);font:700 12px/16px var(--font);padding:4px 0}
 .tz-setrow{min-height:44px;border-top:1px solid var(--line)}
 .tz-setrow input{min-height:40px !important;text-align:center}
 .tz-addset{background:transparent !important;border:0 !important;color:var(--accent-ink) !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
@@ -508,7 +508,7 @@ body.welcome-on #welcomeLogin .card,
 body.welcome-on #welcomeSignup .card,
 body.welcome-on #welcomeSide .card{
   border:0 !important;border-radius:22px !important;margin-top:8px;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 10px 24px rgba(0,0,0,0.58);background:var(--surface);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 10px 24px rgba(110,95,150,.1);background:var(--surface);
 }
 body.welcome-on #welcomeLogin button.primary,
 body.welcome-on #welcomeSignup button.primary{border-radius:8px !important;background:var(--btn) !important;color:var(--on-accent) !important}
@@ -549,26 +549,26 @@ body.trainer-bar #page-overview .card__meta{display:none !important}
 body.trainer-bar #page-overview .ovcard{
   background:transparent !important;border:0 !important;box-shadow:none !important;padding:0 !important;
 }
-.tz-tr h2{margin:18px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:rgba(244,241,250,0.72)}
+.tz-tr h2{margin:18px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .tz-trhead{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .tz-trhead h2{margin:0}
 .tz-tradd{background:transparent !important;border:0 !important;color:var(--accent-ink) !important;font:700 15px/20px var(--font) !important;min-height:44px}
 .tz-trtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tz-trtile{
   text-align:left;background:var(--surface) !important;border:0 !important;border-radius:18px !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 8px 20px rgba(0,0,0,0.53);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 8px 20px rgba(110,95,150,.1);
   padding:14px !important;min-height:84px;color:var(--text) !important;
 }
 .tz-trtile b{display:block;font:700 16px/20px var(--font)}
-.tz-trtile small{display:block;margin-top:4px;color:rgba(244,241,250,0.72);font:500 13px/18px var(--font)}
-.tz-trempty{margin:0 0 8px;color:rgba(244,241,250,0.72);font:500 15px/22px var(--font)}
+.tz-trtile small{display:block;margin-top:4px;color:var(--muted);font:500 13px/18px var(--font)}
+.tz-trempty{margin:0 0 8px;color:var(--muted);font:500 15px/22px var(--font)}
 .tz-tract{
   width:100%;display:block;text-align:left;background:var(--surface) !important;border:0 !important;
   border-radius:16px !important;padding:12px 14px !important;margin:0 0 8px;color:var(--text) !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48);
+  box-shadow:0 1px 2px rgba(60,60,67,.08);
 }
 .tz-tract b{display:block;font:700 15px/20px var(--font)}
-.tz-tract span{display:block;margin-top:2px;color:rgba(244,241,250,0.72);font:500 13px/18px var(--font)}
+.tz-tract span{display:block;margin-top:2px;color:var(--muted);font:500 13px/18px var(--font)}
 .tz-trlink{background:transparent !important;border:0 !important;color:var(--accent-ink) !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
 body.trainer-bar #page-clients .cgrow{
   width:100%;display:flex;align-items:center;gap:10px;text-align:left;
@@ -577,10 +577,10 @@ body.trainer-bar #page-clients .cgrow{
 }
 body.trainer-bar #page-clients .cgrow.sel{background:var(--wash) !important;color:var(--accent-ink) !important}
 body.trainer-bar #page-clients .cgrow svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
-.tz-client{background:var(--surface);border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(0,0,0,0.48),0 8px 20px rgba(0,0,0,0.53)}
+.tz-client{background:var(--surface);border-radius:18px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(60,60,67,.08),0 8px 20px rgba(110,95,150,.1)}
 .tz-client .cgclient{background:transparent !important;border:0 !important;padding:0 !important;text-align:left;width:100%;color:var(--text) !important}
 .tz-client .cgclient b{display:block;font:700 16px/22px var(--font)}
-.tz-client .cgclient small{display:block;margin-top:2px;color:rgba(244,241,250,0.72);font:500 13px/18px var(--font)}
+.tz-client .cgclient small{display:block;margin-top:2px;color:var(--muted);font:500 13px/18px var(--font)}
 .tz-crowline{display:flex;align-items:center;gap:8px}
 .tz-crowline .tz-crow{flex:1;min-width:0}
 .tz-cremove{
@@ -648,7 +648,7 @@ body.app-on.trainer-bar header .screentitle{
 }
 body.trainer-bar #navMenu{
   background:#1C1C1F !important;
-  color:var(--text) !important;
+  color:#F5F5F7 !important;
   align-items:stretch;
 }
 body.trainer-bar #navMenu .sheetbar,
@@ -664,7 +664,7 @@ body.trainer-bar #navMenu .menulabel,
 body.trainer-bar #navMenu .mltitle,
 body.trainer-bar #navMenu .mlsec,
 body.trainer-bar #navMenu .menulogout,
-body.trainer-bar #menuClose{color:var(--text) !important;background:transparent}
+body.trainer-bar #menuClose{color:#F5F5F7 !important;background:transparent}
 body.trainer-bar #navMenu .navitem.active,
 body.trainer-bar #navMenu .mlrow.sel{background:var(--btn) !important;color:var(--on-accent) !important}
 body.trainer-bar #navMenu .menugroup:not(#trainerMenu):not(#masterLib):not(#menuAccount){display:none !important}
@@ -672,28 +672,28 @@ body.app-on:not(.welcome-on) #menuBtn{display:inline-grid !important}
 body.trainer-bar #menuRoles,
 body.trainer-bar #menuRoleLabel{display:block !important}
 body.trainer-bar #menuRoles{display:flex !important}
-body.trainer-bar .rolepick button{color:var(--text) !important;border-color:#C4B6E8 !important}
-body.trainer-bar .rolepick button.sel{background:var(--btn) !important;color:var(--on-accent) !important;border-color:var(--btn) !important}
-body.trainer-bar #menuFind input{background:#2A2A2E;color:var(--text);border-color:#3A3A3E}
+body.trainer-bar #navMenu .rolepick button{color:#F5F5F7 !important;border-color:var(--accent) !important}
+body.trainer-bar #navMenu .rolepick button.sel{background:var(--btn) !important;color:var(--on-accent) !important;border-color:var(--btn) !important}
+body.trainer-bar #menuFind input{background:#2A2A2E;color:#F5F5F7;border-color:#3A3A3E}
 .tz-dash h2{margin:8px 0 14px;font:700 22px/28px var(--font);color:var(--text)}
-.tz-dash h3{margin:22px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:rgba(244,241,250,0.72)}
+.tz-dash h3{margin:22px 0 8px;font:800 13px/18px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .tz-need{
   width:100%;display:block;text-align:left;background:var(--surface) !important;border:0 !important;
   border-radius:16px !important;padding:14px !important;margin:0 0 8px;color:var(--text) !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 8px 20px rgba(0,0,0,0.53);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 8px 20px rgba(110,95,150,.1);
 }
 .tz-need b{display:block;font:700 16px/22px var(--font)}
-.tz-need small{display:block;margin-top:4px;color:rgba(244,241,250,0.72);font:500 13px/18px var(--font)}
+.tz-need small{display:block;margin-top:4px;color:var(--muted);font:500 13px/18px var(--font)}
 .tz-dashlinks{display:flex;justify-content:space-between;gap:8px;margin:8px 0 4px}
 .tz-dashlinks button{background:transparent !important;border:0 !important;color:var(--accent-ink) !important;font:700 14px/20px var(--font) !important;padding:8px 0 !important}
-.tz-dashempty{margin:0;color:rgba(244,241,250,0.72);font:500 15px/22px var(--font)}
+.tz-dashempty{margin:0;color:var(--muted);font:500 15px/22px var(--font)}
 .tz-ctable,.tz-crow{display:grid;grid-template-columns:1.2fr 1fr .8fr;gap:8px;align-items:center}
-.tz-ctable{padding:0 4px 6px;color:rgba(244,241,250,0.72);font:700 11px/14px var(--font);text-transform:uppercase;letter-spacing:.03em}
+.tz-ctable{padding:0 4px 6px;color:var(--muted);font:700 11px/14px var(--font);text-transform:uppercase;letter-spacing:.03em}
 .tz-crow{width:100%;text-align:left;background:transparent !important;border:0 !important;padding:0 !important;color:var(--text) !important}
 .tz-crow b{font:700 15px/20px var(--font)}
-.tz-crow span{color:rgba(244,241,250,0.62);font:500 13px/18px var(--font)}
+.tz-crow span{color:var(--muted);font:500 13px/18px var(--font)}
 
-/* Logged-out login card. Sunset page, plum card, Curly logo, no client tabs. */
+/* Logged-out login card. Berry Pop page, pink-tinted card, Curly logo, no client tabs. */
 body.welcome-on header,
 body.welcome-on #welcomeTabs,
 body.welcome-on #welcomePlus,
@@ -704,11 +704,11 @@ body.welcome-on #welcomeLogin,
 body.welcome-on #welcomeSignup,
 body.welcome-on #welcomeSide{width:100%}
 body.welcome-on .tzlogin{
-  background:#2A1238 !important;color:var(--text) !important;border:1px solid rgba(255,122,106,.45) !important;border-radius:18px !important;
-  padding:0 20px 22px !important;box-shadow:0 16px 40px rgba(58,13,92,.45) !important;margin:0 0 28px !important;
+  background:rgba(255,248,250,.92) !important;color:var(--text) !important;border:1px solid rgba(224,75,124,.22) !important;border-radius:18px !important;
+  padding:0 20px 22px !important;box-shadow:0 16px 40px rgba(110,95,150,.12) !important;margin:0 0 28px !important;
 }
 body.welcome-on .tzlogin-banner{
-  margin:0 -20px 18px;padding:22px 16px;background:#3A0D5C;border-radius:18px 18px 0 0;
+  margin:0 -20px 18px;padding:22px 16px;background:#FFE8F0;border-radius:18px 18px 0 0;
   display:flex;align-items:center;justify-content:center;
 }
 body.welcome-on .tzlogin-banner img{width:min(100%,280px);height:auto;max-height:88px;object-fit:contain;display:block}
@@ -727,7 +727,7 @@ body.welcome-on .tzlogin input::placeholder{color:var(--text-3);opacity:1}
 body.welcome-on .tzlogin .eye{color:var(--accent-ink) !important}
 body.welcome-on .tzlogin-link{
   display:block;width:100%;margin:4px 0 14px;padding:8px 0 !important;background:transparent !important;border:0 !important;
-  color:#C4B6E8 !important;font:700 15px/20px var(--font) !important;text-align:center;text-decoration:none;
+  color:var(--accent-ink) !important;font:700 15px/20px var(--font) !important;text-align:center;text-decoration:none;
 }
 body.welcome-on .tzlogin button.primary{
   border-radius:8px !important;background:var(--btn) !important;color:var(--on-accent) !important;border:0 !important;
@@ -742,10 +742,10 @@ body.welcome-on .tzstay input{
 body.welcome-on #loginCard button.primary,
 body.welcome-on #signupForm button.primary{border-radius:8px !important}
 body.welcome-on .tzlogin .sidebtn{
-  background:transparent !important;color:var(--text) !important;border:1.5px solid #C4B6E8 !important;border-radius:8px !important;
+  background:transparent !important;color:var(--text) !important;border:1.5px solid var(--accent) !important;border-radius:8px !important;
 }
 body.welcome-on .tzlogin .sidebtn:active{background:var(--accent-press) !important;color:var(--on-accent) !important;border-color:var(--accent) !important}
-body.welcome-on .sideclear{color:#C4B6E8 !important}
+body.welcome-on .sideclear{color:var(--accent-ink) !important}
 body.welcome-on .front-creator{margin-top:8px}
 #navMenu .menugroup:not(#menuAccount) [data-tab="settings"]{display:none !important}
 #page-plans .card{margin:0 0 12px}
