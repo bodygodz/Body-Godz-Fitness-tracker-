@@ -1,7 +1,7 @@
 /* Lets Android Chrome offer Install. Requests stay on the network.
-   Shell v11. A new worker takes over so an older worker cannot keep serving a cached copy.
-   Activating drops older caches so a refresh picks up Alex Brush and the Berry Pop background. */
-var CGF_SHELL = "cgf-shell-v11";
+   Shell v12. A new worker takes over so an older worker cannot keep serving a cached copy.
+   Activating drops older caches so a refresh picks up video calls. */
+var CGF_SHELL = "cgf-shell-v12";
 self.addEventListener("install", function () {
   self.skipWaiting();
 });
@@ -19,9 +19,10 @@ self.addEventListener("activate", function (event) {
 });
 self.addEventListener("fetch", function () {});
 
-/* Message alerts. The edge function notify-new-message sends
-   { title, body, tag, url }. One tag per conversation, so a newer
-   message replaces the older alert instead of stacking. */
+/* Message and call alerts. The edge function notify-new-message sends
+   { title, body, tag, url } (calls add kind: "call", requireInteraction).
+   One tag per conversation, so a newer alert replaces the older one
+   instead of stacking. */
 self.addEventListener("push", function (event) {
   var data = {};
   try { data = event.data ? event.data.json() : {}; } catch (e) { data = { body: event.data ? event.data.text() : "" }; }
@@ -30,6 +31,8 @@ self.addEventListener("push", function (event) {
     body: data.body || "You have a new message.",
     tag: data.tag || "cgf-chat",
     renotify: true,
+    requireInteraction: !!data.requireInteraction,
+    vibrate: data.kind === "call" ? [400, 200, 400, 200, 400] : undefined,
     icon: "icons/icon-192.png",
     badge: "icons/icon-192.png",
     data: { url: data.url || "./#coach" }

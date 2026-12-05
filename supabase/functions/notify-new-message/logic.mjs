@@ -133,3 +133,101 @@ export function vapidFromJwk(jwk) {
   const publicKey = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return { publicKey: publicKey, privateKey: b64(jwk.d) };
 }
+
+// ---- Video calls --------------------------------------------------------
+// One call email per caller -> callee every 2 minutes (redials ring the
+// phone again, but do not flood the inbox).
+export const CALL_EMAIL_WINDOW_SECONDS = 120;
+
+// Call alerts follow the same Email / Phone switches, plus the Video calls
+// switch. Missing row or missing column = on.
+export function callChannelsFor(prefs) {
+  const p = prefs || {};
+  const calls = p.calls_enabled !== false;
+  return {
+    email: calls && p.email_enabled !== false,
+    push: calls && p.push_enabled !== false
+  };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function callLink(callId) {
+  const id = String(callId || "");
+  return UUID_RE.test(id) ? APP_URL + "?call=" + id + "#coach" : CHAT_URL;
+}
+
+export function callPushPayload(input) {
+  const convo = String(input.conversationId || "");
+  const who = senderLabel(input.callerName, input.callerRole);
+  return {
+    title: "Incoming video call",
+    body: who + " is video calling you. Tap to join.",
+    tag: "cgf-call-" + convo,
+    url: callLink(input.callId),
+    conversationId: convo,
+    callId: String(input.callId || ""),
+    kind: "call",
+    requireInteraction: true
+  };
+}
+
+export function buildCallEmail(input) {
+  const from = senderLabel(input.callerName, input.callerRole);
+  const hello = oneLine(input.recipientName, 80);
+  const link = callLink(input.callId);
+  const subject = from + " is video calling you";
+  const html = [
+    '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+    "<title>" + escapeHtml(subject) + "</title></head>",
+    '<body style="margin:0;padding:0;background:#f4f1f8;font-family:Helvetica,Arial,sans-serif;color:#2b2536">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1f8;padding:24px 12px"><tr><td align="center">',
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 2px 10px rgba(60,40,90,.08)">',
+    '<tr><td style="background:' + PURPLE + ';padding:22px 28px;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:.3px">Curly Gurl Fitness</td></tr>',
+    '<tr><td style="padding:28px">',
+    '<p style="margin:0 0 6px;font-size:15px;color:#6b6478">' + (hello ? "Hi " + escapeHtml(hello) + "," : "Hi,") + "</p>",
+    '<p style="margin:0 0 12px;font-size:18px;font-weight:700">' + escapeHtml(from) + " is video calling you</p>",
+    '<p style="margin:0 0 4px;font-size:15px;line-height:1.5">Open the app to join. If you missed it, call back from your chat.</p>',
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 8px"><tr><td style="background:' + PURPLE + ';border-radius:999px">',
+    '<a href="' + escapeHtml(link) + '" style="display:inline-block;padding:13px 26px;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px">Join the call</a>',
+    "</td></tr></table>",
+    "</td></tr>",
+    '<tr><td style="padding:16px 28px 24px;font-size:12px;color:#8d869a;border-top:1px solid #eee8f3">You get this because call alerts are on. Turn them off in the app under Notifications.</td></tr>',
+    "</table></td></tr></table></body></html>"
+  ].join("");
+  const plain = (hello ? "Hi " + hello + ",\n\n" : "") + from + " is video calling you on Curly Gurl Fitness.\n\nJoin the call: " + link
+    + "\n\nIf you missed it, call back from your chat. Turn call alerts off in the app under Notifications.";
+  return { subject: subject, html: html, text: plain };
+}
+
+
+// Phone "ring": re-send the same call push every 5 seconds for 30 seconds,
+// then a final missed-call alert. Email is never part of the repeats.
+export const RING_INTERVAL_MS = 5000;
+export const RING_FOR_MS = 30000;
+
+// elapsed is time since the first (t=0) alert.
+//   5,10,15,20,25 -> another ring push
+//   30            -> mark missed + missed-call push
+//   past 30       -> stop (should not be called)
+export function nextRingAction(elapsedMs) {
+  const t = Number(elapsedMs) || 0;
+  if (t < RING_INTERVAL_MS) return "wait";
+  if (t < RING_FOR_MS) return "push";
+  return "miss";
+}
+
+export function missedPushPayload(input) {
+  const convo = String(input.conversationId || "");
+  const who = senderLabel(input.callerName, input.callerRole);
+  return {
+    title: "Missed video call",
+    body: who + " tried to video call you.",
+    tag: "cgf-call-" + convo,
+    url: callLink(input.callId),
+    conversationId: convo,
+    callId: String(input.callId || ""),
+    kind: "missed",
+    requireInteraction: false
+  };
+}

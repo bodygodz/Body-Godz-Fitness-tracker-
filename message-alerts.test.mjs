@@ -64,3 +64,51 @@ test("VAPID keys from a WebCrypto JWK", async () => {
   assert.strictEqual(Buffer.from(k.publicKey, "base64url").length, 65);
   assert.strictEqual(Buffer.from(k.privateKey, "base64url").length, 32);
 });
+
+test("call alerts follow Email / Phone and the Video calls switch", () => {
+  assert.deepStrictEqual(L.callChannelsFor(undefined), { email: true, push: true });
+  assert.deepStrictEqual(L.callChannelsFor({ calls_enabled: false }), { email: false, push: false });
+  assert.deepStrictEqual(L.callChannelsFor({ email_enabled: false, calls_enabled: true }), { email: false, push: true });
+  assert.deepStrictEqual(L.callChannelsFor({ push_enabled: false }), { email: true, push: false });
+});
+
+test("call push opens the call and stays on screen", () => {
+  const id = "4d5c2a8e-1111-4222-8333-444455556666";
+  const p = L.callPushPayload({ callerName: "Kita", callerRole: "trainer", callId: id, conversationId: "c1" });
+  assert.strictEqual(p.title, "Incoming video call");
+  assert.strictEqual(p.body, "Kita is video calling you. Tap to join.");
+  assert.strictEqual(p.url, "https://curlygurlfitness.app/?call=" + id + "#coach");
+  assert.strictEqual(p.kind, "call");
+  assert.strictEqual(p.requireInteraction, true);
+  assert.strictEqual(L.callLink("not-a-uuid"), L.CHAT_URL);
+});
+
+test("call email escapes names and links to the call", () => {
+  const id = "4d5c2a8e-1111-4222-8333-444455556666";
+  const mail = L.buildCallEmail({ callerName: "Kita <b>", callerRole: "trainer", recipientName: "Nic", callId: id });
+  assert.strictEqual(mail.subject, "Kita <b> is video calling you");
+  assert.ok(!mail.html.includes("Kita <b>"));
+  assert.ok(mail.html.includes("Kita &lt;b&gt;"));
+  assert.ok(mail.html.includes("?call=" + id + "#coach"));
+  assert.ok(mail.html.includes(L.PURPLE));
+  assert.ok(mail.text.includes("Join the call"));
+});
+
+test("the phone re-rings every 5 seconds for 30 seconds, then a missed-call alert", () => {
+  assert.strictEqual(L.nextRingAction(0), "wait");
+  assert.strictEqual(L.nextRingAction(4999), "wait");
+  [5, 10, 15, 20, 25].forEach((s) => assert.strictEqual(L.nextRingAction(s * 1000), "push", String(s)));
+  assert.strictEqual(L.nextRingAction(L.RING_FOR_MS), "miss");
+  assert.strictEqual(L.nextRingAction(L.RING_FOR_MS + 1), "miss");
+});
+
+test("the missed-call push replaces the ringing one and is a one-shot", () => {
+  const id = "4d5c2a8e-1111-4222-8333-444455556666";
+  const p = L.missedPushPayload({ callerName: "Kita", callerRole: "trainer", callId: id, conversationId: "c1" });
+  const ring = L.callPushPayload({ callerName: "Kita", callerRole: "trainer", callId: id, conversationId: "c1" });
+  assert.strictEqual(p.title, "Missed video call");
+  assert.strictEqual(p.body, "Kita tried to video call you.");
+  assert.strictEqual(p.tag, ring.tag, "same tag, so it replaces the ringing alert");
+  assert.strictEqual(p.kind, "missed");
+  assert.strictEqual(p.requireInteraction, false);
+});
