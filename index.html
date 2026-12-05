@@ -15,7 +15,7 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=11");
+    navigator.serviceWorker.register("sw.js?v=12");
   });
 }
 </script>
@@ -1784,6 +1784,48 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 .tz-avatar-btn .pbubble{width:104px;height:104px;font-size:32px;border-width:4px}
 </style>
 <link rel="stylesheet" href="marketing-chrome.css?v=3">
+<style id="video-calls">
+/* Video calls: chat button, incoming-call banner, in-call screen. */
+#pairPanel .chathead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+#pairPanel .chathead h2{margin:0}
+#pairPanel .chathead .callbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:#8A7BB0;color:#fff;font:700 14px/18px var(--font);cursor:pointer;box-shadow:0 2px 8px rgba(138,123,176,.35)}
+#pairPanel .chathead .callbtn[hidden]{display:none !important}
+#pairPanel .chathead .callbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#pairPanel .chathead .callbtn:disabled{opacity:.6}
+.callring{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:95;display:flex;align-items:center;gap:12px;flex-wrap:wrap;max-width:520px;margin:0 auto;padding:14px;border-radius:20px;background:#FFFFFF;border:2px solid #8A7BB0;box-shadow:0 12px 32px rgba(60,40,90,.28);color:#1C1C1E;animation:cgfRingIn .25s ease-out}
+.callring[hidden]{display:none !important}
+.callring .callringface{flex:none;border-radius:50%;box-shadow:0 0 0 0 rgba(138,123,176,.6);animation:cgfRingPulse 1.4s ease-out infinite}
+.callring .callringtext{flex:1 1 140px;min-width:0}
+.callring .callringtext b{display:block;font:700 16px/21px var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callring .callringtext span{display:block;font:500 14px/19px var(--font);color:#3A3A3C}
+.callring .callringbtns{display:flex;gap:8px;flex:none;margin-left:auto}
+.callring button.callringno,.callring button.callringyes{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:92px;padding:0 16px;border-radius:999px;font:700 15px/20px var(--font);cursor:pointer}
+.callring button.callringno{background:#FFFFFF;color:#C0174A;border:1.5px solid rgba(192,23,74,.45)}
+.callring button.callringyes{background:#1B7A4A;color:#FFFFFF;border:0}
+.callring button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes cgfRingIn{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes cgfRingPulse{0%{box-shadow:0 0 0 0 rgba(138,123,176,.55)}100%{box-shadow:0 0 0 14px rgba(138,123,176,0)}}
+.rtclayer{position:fixed;inset:0;z-index:96;background:#1C1726;color:#FFFFFF;height:100dvh;overflow:hidden}
+.rtclayer[hidden]{display:none !important}
+.rtclayer .rtcremote{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#1C1726}
+.rtclayer .rtcwait{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 38%,#5C4D82 0%,#2A2238 62%,#1C1726 100%)}
+.rtclayer .rtcwait[hidden]{display:none !important}
+.rtclayer .rtcwait .avatar,.rtclayer .rtcwait img,.rtclayer .rtcwait span{box-shadow:0 0 0 6px rgba(196,182,232,.25)}
+.rtclayer .rtctop{position:absolute;left:0;right:0;top:0;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 28px;text-align:center;background:linear-gradient(rgba(20,14,30,.6),rgba(20,14,30,0));pointer-events:none}
+.rtclayer .rtctop b{display:block;font:700 20px/26px var(--font);text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.rtclayer .rtctop span{display:block;margin-top:2px;font:500 15px/20px var(--font);color:#E8E1F7;font-variant-numeric:tabular-nums}
+.rtclayer .rtclocal{position:absolute;right:14px;top:calc(92px + env(safe-area-inset-top,0px));width:104px;height:148px;object-fit:cover;border-radius:16px;border:2px solid rgba(255,255,255,.85);background:#2A2238;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:scaleX(-1)}
+.rtclayer .rtclocal.back{transform:none}
+.rtclayer .rtclocal.off{visibility:hidden}
+@media (min-width:760px){.rtclayer .rtclocal{width:200px;height:132px}}
+.rtclayer .rtcctl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:18px;padding:28px 16px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(20,14,30,0),rgba(20,14,30,.7))}
+.rtclayer button.rtcbtn{display:flex;flex-direction:column;align-items:center;gap:6px;width:auto;min-width:64px;min-height:0;padding:0;border:0;background:transparent;color:#FFFFFF;font:600 12px/16px var(--font);cursor:pointer}
+.rtclayer button.rtcbtn[hidden]{display:none !important}
+.rtclayer button.rtcbtn i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rtclayer button.rtcbtn[aria-pressed="true"] i{background:#FFFFFF;color:#5C4D82}
+.rtclayer button.rtcbtn.end i{background:#C0174A}
+.rtclayer button.rtcbtn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
 </head>
 <body class="welcome-on front-on">
 <div class="live-backdrop" id="liveBackdrop" aria-hidden="true">
@@ -3202,7 +3244,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       <div id="pairPhotos"></div>
     </div>
     <div class="card">
-      <h2>Messages</h2>
+      <div class="chathead"><h2>Messages</h2><button class="callbtn" id="chatCall" type="button" hidden aria-label="Start a video call"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg><span>Video call</span></button></div>
       <div class="pushprompt" id="chatPushPrompt" hidden></div>
       <div class="thread" id="pairThread"></div>
       <div class="row chatcompose">
@@ -3791,6 +3833,26 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <button class="full" id="pickSolo" type="button">Just me — personal tracker</button>
   </div>
 </div>
+<div class="callring" id="callRing" hidden role="alertdialog" aria-live="assertive" aria-labelledby="callRingName">
+  <div class="callringface" id="callRingFace"></div>
+  <div class="callringtext"><b id="callRingName">Video call</b><span>is video calling you</span></div>
+  <div class="callringbtns">
+    <button type="button" class="callringno" id="callRingNo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Decline</span></button>
+    <button type="button" class="callringyes" id="callRingYes"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg><span>Join</span></button>
+  </div>
+</div>
+<div class="rtclayer" id="rtcLayer" hidden role="dialog" aria-modal="true" aria-label="Video call">
+  <video id="rtcRemote" class="rtcremote" autoplay playsinline></video>
+  <div class="rtcwait" id="rtcWait"><div id="rtcFace"></div></div>
+  <div class="rtctop"><b id="rtcName">Video call</b><span id="rtcStatus" aria-live="polite"></span></div>
+  <video id="rtcLocal" class="rtclocal" autoplay playsinline muted></video>
+  <div class="rtcctl">
+    <button type="button" class="rtcbtn" id="rtcMute" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><span>Mute</span></button>
+    <button type="button" class="rtcbtn" id="rtcCam" aria-pressed="false"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg></i><span>Camera off</span></button>
+    <button type="button" class="rtcbtn" id="rtcFlip" hidden><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7h-3l-2-2.5H9L7 7H4a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 4 19h16a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 20 7z"/><path d="M9 13a3 3 0 0 1 5.2-2.1M15 13a3 3 0 0 1-5.2 2.1"/></svg></i><span>Flip</span></button>
+    <button type="button" class="rtcbtn end" id="rtcEnd"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.5c5-4.7 13-4.7 18 0l-2.3 2.6-3.6-1.6v-2.7a10.5 10.5 0 0 0-6.2 0v2.7l-3.6 1.6z" fill="currentColor" stroke="none"/></svg></i><span>End</span></button>
+  </div>
+</div>
 <div class="calllayer" id="callLayer" hidden>
   <div class="callbar">
     <b id="callTitle">Video call</b>
@@ -3915,7 +3977,8 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="notify-feed.js?v=2"></script>
 <script src="account-sync.js"></script>
 <script src="avatar.js?v=2"></script>
-<script src="push-alerts.js?v=1"></script>
+<script src="push-alerts.js?v=2"></script>
+<script src="video-call.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -12264,6 +12327,7 @@ async function paintPair(){
     $("chatBlock").textContent = blocked ? chatCopy("notReady", "Chat is not ready on the server yet.") : "";
   }
   if($("chatVideoLabel")) $("chatVideoLabel").hidden = !(pair.accountChat && ID.role==="trainer");
+  if($("chatCall")) $("chatCall").hidden = !(window.VideoCall && pair.accountChat && pair.conversationId && !viewingAsClient());
   ["pairWeighForm","pairPhotoForm","pairCall"].forEach(id=>{
     const el = $(id);
     const card = el && el.closest ? el.closest(".card") : null;
@@ -16697,7 +16761,7 @@ var PUSH_PROMPT_KEY = "curlyGirlFitness.pushPromptSeen.v1";
 var msgAlertPrefs = window.PushAlerts ? PushAlerts.defaultPrefs() : {email_enabled:true, push_enabled:true};
 var pushStateNow = "ready";
 var pushNote = "";
-function normalizeMsgAlertPrefs(raw){ return window.PushAlerts ? PushAlerts.normalizePrefs(raw) : {email_enabled:!(raw&&raw.email_enabled===false), push_enabled:!(raw&&raw.push_enabled===false)}; }
+function normalizeMsgAlertPrefs(raw){ return window.PushAlerts ? PushAlerts.normalizePrefs(raw) : {email_enabled:!(raw&&raw.email_enabled===false), push_enabled:!(raw&&raw.push_enabled===false), calls_enabled:!(raw&&raw.calls_enabled===false)}; }
 function readLocalMsgAlertPrefs(){
   try {
     const bag = JSON.parse(localStorage.getItem(MSG_ALERT_KEY) || "{}");
@@ -16718,7 +16782,7 @@ async function loadMsgAlertPrefs(){
   try {
     const session = await authSession();
     if(!session) return msgAlertPrefs;
-    const rows = await sbAuth("message_alert_prefs?user_id=eq."+encodeURIComponent(session.user.id)+"&select=email_enabled,push_enabled");
+    const rows = await sbAuth("message_alert_prefs?user_id=eq."+encodeURIComponent(session.user.id)+"&select=email_enabled,push_enabled,calls_enabled");
     if(Array.isArray(rows) && rows[0]){
       msgAlertPrefs = normalizeMsgAlertPrefs(rows[0]);
       writeLocalMsgAlertPrefs(msgAlertPrefs);
@@ -16731,7 +16795,7 @@ async function saveMsgAlertPrefs(next){
   writeLocalMsgAlertPrefs(msgAlertPrefs);
   try {
     const session = await authSession();
-    if(session) await sbAuth("message_alert_prefs?on_conflict=user_id", {method:"POST", prefer:"resolution=merge-duplicates,return=minimal", body:{user_id:session.user.id, email_enabled:msgAlertPrefs.email_enabled, push_enabled:msgAlertPrefs.push_enabled, updated_at:new Date().toISOString()}});
+    if(session) await sbAuth("message_alert_prefs?on_conflict=user_id", {method:"POST", prefer:"resolution=merge-duplicates,return=minimal", body:{user_id:session.user.id, email_enabled:msgAlertPrefs.email_enabled, push_enabled:msgAlertPrefs.push_enabled, calls_enabled:msgAlertPrefs.calls_enabled!==false, updated_at:new Date().toISOString()}});
   } catch(e){}
 }
 function pushEnv(){
@@ -16766,7 +16830,7 @@ async function enablePhoneAlerts(){
   try {
     const perm = await Notification.requestPermission();
     if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
-    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=11")));
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=12")));
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
@@ -16800,7 +16864,8 @@ function paintMsgAlertSettings(){
   host.innerHTML = '<p class="menulabel">'+esc(C.groupTitle)+'</p>'
     + row("email_enabled", C.email, "Email me when I get a new message", msgAlertPrefs.email_enabled)
     + row("push_enabled", C.phone, "Notify this phone when I get a new message", msgAlertPrefs.push_enabled)
-    + (msgAlertPrefs.push_enabled ? pushControlsHtml() : "");
+    + (msgAlertPrefs.push_enabled ? pushControlsHtml() : "")
+    + (window.VideoCall ? row("calls_enabled", VideoCall.copy.callsToggle, VideoCall.copy.callsHint, msgAlertPrefs.calls_enabled!==false) : "");
 }
 function handleMsgAlertClick(e){
   const sw = e.target.closest("[data-msgalert]");
@@ -16859,11 +16924,430 @@ if($("chatPushPrompt")) $("chatPushPrompt").addEventListener("click", e=>{
 });
 if(navigator.serviceWorker && navigator.serviceWorker.addEventListener){
   navigator.serviceWorker.addEventListener("message", e=>{
-    if(e.data && e.data.type==="cgf-open" && currentAuth()) go("coach");
+    if(e.data && e.data.type==="cgf-open" && currentAuth()){
+      const callId = window.VideoCall ? VideoCall.callIdFromUrl(e.data.url) : "";
+      if(callId) openCallFromLink(callId);
+      else go("coach");
+    }
   });
 }
 loadMsgAlertPrefs().catch(()=>{});
 refreshPushState().catch(()=>{});
+
+/* ---------- Video calls (WebRTC, peer to peer) ----------
+   Ring: a row in public.video_calls (RLS: only the trainer and client of
+   that conversation). Setup messages: private Realtime channel
+   "call:<id>" (realtime.messages policies: only those two). Media: browser
+   to browser, encrypted, never recorded. Rules + engine: video-call.js. */
+const CallBackend = {
+  async me(){ const s = await authSession(); return s && s.user ? s.user.id : ""; },
+  async create(pair, calleeId){
+    const rows = await sbAuth("video_calls", {method:"POST", body:{conversation_id:pair.conversationId, callee_id:calleeId}});
+    return Array.isArray(rows) ? rows[0] : rows;
+  },
+  async setStatus(id, status){
+    try { return await sbAuth("rpc/cgf_set_call_status", {method:"POST", body:{p_call:id, p_status:status}}); }
+    catch(e){ return ""; }
+  },
+  async get(id){
+    const rows = await sbAuth("video_calls?id=eq."+encodeURIComponent(id)+"&select=id,conversation_id,caller_id,callee_id,status,created_at");
+    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+  },
+  async ringing(me){
+    const since = new Date(Date.now()-VideoCall.RING_MS).toISOString();
+    const rows = await sbAuth("video_calls?callee_id=eq."+encodeURIComponent(me)+"&status=eq.ringing&created_at=gt."+encodeURIComponent(since)+"&select=id,conversation_id,caller_id,callee_id,status,created_at&order=created_at.desc&limit=1");
+    return Array.isArray(rows) ? rows : [];
+  },
+  async name(id){
+    try {
+      const rows = await sbAuth("profiles?id=eq."+encodeURIComponent(id)+"&select=name");
+      return rows && rows[0] && rows[0].name ? String(rows[0].name).trim() : "";
+    } catch(e){ return ""; }
+  },
+  async watch(me, onRow){
+    const client = await authClient();
+    const ch = client.channel("cgf-calls-"+me)
+      .on("postgres_changes", {event:"*", schema:"public", table:"video_calls", filter:"callee_id=eq."+me}, p => onRow(p && p.new))
+      .on("postgres_changes", {event:"UPDATE", schema:"public", table:"video_calls", filter:"caller_id=eq."+me}, p => onRow(p && p.new));
+    ch.subscribe();
+    return () => { try { client.removeChannel(ch); } catch(e){} };
+  },
+  async transport(callId, me, onMessage){
+    const topic = VideoCall.topicFor(callId);
+    if(!topic) throw new Error(VideoCall.copy.failed);
+    const client = await authClient();
+    const session = await authSession();
+    if(!session) throw new Error("Sign in to continue.");
+    try { await client.realtime.setAuth(session.access_token); } catch(e){}
+    const ch = client.channel(topic, {config:{private:true, broadcast:{self:false}}});
+    ch.on("broadcast", {event:"signal"}, msg => {
+      const p = msg && msg.payload;
+      if(p && p.from!==me) onMessage(p);
+    });
+    await new Promise((resolve, reject)=>{
+      let done = false;
+      const fail = () => { if(done) return; done = true; clearTimeout(t); reject(new Error(VideoCall.copy.failed)); };
+      const t = setTimeout(fail, 15000);
+      ch.subscribe(status => {
+        if(done) return;
+        if(status==="SUBSCRIBED"){ done = true; clearTimeout(t); resolve(); }
+        else if(status==="CHANNEL_ERROR" || status==="TIMED_OUT" || status==="CLOSED") fail();
+      });
+    });
+    return {
+      send: m => Promise.resolve(ch.send({type:"broadcast", event:"signal", payload:Object.assign({}, m, {from:me})})).catch(()=>{}),
+      close: () => { try { client.removeChannel(ch); } catch(e){} }
+    };
+  }
+};
+const rtc = {call:null, role:"", me:"", peerId:"", peerName:"", status:"", engine:null, transport:null, local:null, facing:"user",
+  muted:false, camOff:false, connected:false, startedAt:0, ending:false, timers:[]};
+let ringing = null;
+let ringTimer = null;
+let callWatchStop = null;
+let callWatchUser = "";
+function callSupport(){
+  return VideoCall.support({
+    secure: !!window.isSecureContext,
+    hasMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+    hasRtc: typeof window.RTCPeerConnection==="function"
+  });
+}
+function stopStream(stream){
+  if(!stream) return;
+  try { stream.getTracks().forEach(t=>t.stop()); } catch(e){}
+}
+async function getCallMedia(facing){
+  try { return await navigator.mediaDevices.getUserMedia(VideoCall.mediaConstraints(facing)); }
+  catch(err){
+    // A phone without a camera can still talk.
+    if(err && (err.name==="NotFoundError" || err.name==="OverconstrainedError")){
+      try { return await navigator.mediaDevices.getUserMedia({audio:true, video:false}); } catch(e){}
+    }
+    throw new Error(VideoCall.mediaErrorMessage(err));
+  }
+}
+function playVideo(el){
+  if(!el) return;
+  const p = el.play && el.play();
+  if(p && p.catch) p.catch(()=>{});
+}
+function setCallStatus(text){
+  if($("rtcStatus")) $("rtcStatus").textContent = text || "";
+}
+function callLater(fn, ms, every){
+  const id = every ? setInterval(fn, ms) : setTimeout(fn, ms);
+  rtc.timers.push({id, every});
+  return id;
+}
+function clearCallTimers(){
+  rtc.timers.forEach(t => (t.every ? clearInterval(t.id) : clearTimeout(t.id)));
+  rtc.timers = [];
+}
+function paintCallControls(){
+  const mute = $("rtcMute"), cam = $("rtcCam");
+  if(mute){
+    mute.setAttribute("aria-pressed", rtc.muted ? "true" : "false");
+    mute.querySelector("span").textContent = rtc.muted ? VideoCall.copy.unmute : VideoCall.copy.mute;
+  }
+  if(cam){
+    const hasVideo = !!(rtc.local && rtc.local.getVideoTracks().length);
+    cam.hidden = !hasVideo;
+    cam.setAttribute("aria-pressed", rtc.camOff ? "true" : "false");
+    cam.querySelector("span").textContent = rtc.camOff ? VideoCall.copy.camOn : VideoCall.copy.camOff;
+  }
+  const local = $("rtcLocal");
+  if(local){
+    local.classList.toggle("off", rtc.camOff || !(rtc.local && rtc.local.getVideoTracks().length));
+    local.classList.toggle("back", rtc.facing==="environment");
+  }
+}
+function openCallScreen(opts){
+  rtc.call = opts.call; rtc.role = opts.role; rtc.me = opts.me; rtc.peerId = opts.peerId; rtc.peerName = opts.peerName || "";
+  rtc.status = opts.call.status || "ringing"; rtc.local = opts.local; rtc.facing = "user";
+  rtc.muted = false; rtc.camOff = false; rtc.connected = false; rtc.startedAt = 0; rtc.ending = false;
+  $("rtcName").textContent = rtc.peerName || "Video call";
+  $("rtcFace").innerHTML = faceHtml(rtc.peerName || "?", avatarUrlFor(rtc.peerId), 112);
+  $("rtcWait").hidden = false;
+  const remote = $("rtcRemote");
+  remote.srcObject = null;
+  const local = $("rtcLocal");
+  local.srcObject = rtc.local;
+  playVideo(local);
+  $("rtcFlip").hidden = true;
+  if(navigator.mediaDevices && navigator.mediaDevices.enumerateDevices){
+    navigator.mediaDevices.enumerateDevices().then(list => {
+      const cams = list.filter(d => d.kind==="videoinput").length;
+      if($("rtcFlip")) $("rtcFlip").hidden = cams < 2;
+    }).catch(()=>{});
+  }
+  paintCallControls();
+  document.body.style.overflow = "hidden";
+  $("rtcLayer").hidden = false;
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => { rtc.wake = l; }).catch(()=>{}); } catch(e){}
+}
+function makeCallEngine(){
+  rtc.engine = new VideoCall.Engine({
+    role: rtc.role,
+    localStream: rtc.local,
+    send: m => rtc.transport && rtc.transport.send(m),
+    onRemote: stream => {
+      const remote = $("rtcRemote");
+      if(remote.srcObject!==stream) remote.srcObject = stream;
+      playVideo(remote);
+    },
+    onState: onCallConnState
+  });
+}
+function onCallConnState(state){
+  if(!rtc.call || rtc.ending) return;
+  if(state==="connected"){
+    if(rtc.lostTimer){ clearTimeout(rtc.lostTimer); rtc.lostTimer = null; }
+    $("rtcWait").hidden = true;
+    playVideo($("rtcRemote"));
+    if(!rtc.connected){
+      rtc.connected = true;
+      rtc.startedAt = Date.now();
+      const tick = () => setCallStatus(VideoCall.fmtDuration(Date.now()-rtc.startedAt));
+      tick();
+      callLater(tick, 1000, true);
+    }
+    return;
+  }
+  if(state==="disconnected" || state==="failed"){
+    if(rtc.connected) setCallStatus(VideoCall.copy.reconnecting);
+    if(!rtc.lostTimer) rtc.lostTimer = setTimeout(() => {
+      rtc.lostTimer = null;
+      if(rtc.call && rtc.engine && rtc.engine.pc.connectionState!=="connected") finishCall("ended", VideoCall.copy.failed);
+    }, rtc.connected ? 20000 : 25000);
+  }
+}
+function onCallSignal(msg){
+  if(!rtc.call || rtc.ending) return;
+  if(msg && msg.type==="bye"){ finishCall("ended", "", true); return; }
+  if(msg && msg.type==="ready" && rtc.role==="caller" && rtc.status==="ringing"){
+    rtc.status = "active";
+    setCallStatus(VideoCall.copy.connecting);
+  }
+  if(rtc.engine) rtc.engine.handle(msg).catch(()=>{});
+}
+async function checkCallRow(){
+  if(!rtc.call || rtc.ending) return;
+  const row = await CallBackend.get(rtc.call.id).catch(()=>null);
+  if(row) onCallRow(row);
+}
+function onCallRow(row){
+  if(!row || !row.id) return;
+  if(rtc.call && row.id===rtc.call.id){
+    if(VideoCall.isDone(row.status)){ finishCall(row.status, "", true); return; }
+    if(row.status==="active" && rtc.status==="ringing"){
+      rtc.status = "active";
+      if(!rtc.connected) setCallStatus(VideoCall.copy.connecting);
+    }
+    return;
+  }
+  if(ringing && ringing.call.id===row.id && row.status!=="ringing"){ hideCallRing(); return; }
+  if(rtc.call) return;
+  if(callWatchUser && VideoCall.isLiveRing(row, callWatchUser, Date.now())) showCallRing(row);
+}
+async function startVideoCall(pair){
+  if(rtc.call) throw new Error("You're already on a call.");
+  if(viewingAsClient()) throw new Error("Leave the client view to make a call.");
+  const sup = callSupport();
+  if(!sup.ok) throw new Error(sup.message);
+  const me = await CallBackend.me();
+  if(!me) throw new Error("Sign in to continue.");
+  const peer = VideoCall.peerFor(pair, me);
+  if(!peer) throw new Error(chatCopy("connectFirst", "Connect with your trainer first."));
+  const local = await getCallMedia("user");
+  let call = null;
+  try { call = await CallBackend.create(pair, peer.id); }
+  catch(e){ stopStream(local); throw (e && e.code==="missing") ? new Error("Video calls are not ready on the server yet.") : e; }
+  if(!call || !call.id){ stopStream(local); throw new Error("Couldn't start the call. Try again."); }
+  const name = peer.peerRole==="client" ? (pair.clientName || "Your client") : (pair.trainerName || "Your trainer");
+  openCallScreen({call, role:"caller", me, local, peerId:peer.id, peerName:name});
+  setCallStatus(VideoCall.copy.calling);
+  try { rtc.transport = await CallBackend.transport(call.id, me, onCallSignal); }
+  catch(e){ await finishCall("ended", e.message); return; }
+  if(!rtc.call || rtc.call.id!==call.id) return;
+  makeCallEngine();
+  callLater(() => { if(rtc.call && rtc.call.id===call.id && rtc.status==="ringing") finishCall("missed"); }, VideoCall.RING_MS);
+  callLater(checkCallRow, 3000, true);
+}
+async function answerVideoCall(call, name){
+  if(rtc.call) throw new Error("You're already on a call.");
+  const sup = callSupport();
+  if(!sup.ok) throw new Error(sup.message);
+  const me = await CallBackend.me();
+  if(!me || call.callee_id!==me) throw new Error("Sign in to continue.");
+  const local = await getCallMedia("user");
+  const st = await CallBackend.setStatus(call.id, "active");
+  if(st!=="active"){
+    stopStream(local);
+    throw new Error(st ? VideoCall.endCopy(st, false) : "That call has ended.");
+  }
+  openCallScreen({call:Object.assign({}, call, {status:"active"}), role:"callee", me, local, peerId:call.caller_id, peerName:name});
+  setCallStatus(VideoCall.copy.connecting);
+  try { rtc.transport = await CallBackend.transport(call.id, me, onCallSignal); }
+  catch(e){ await finishCall("ended", e.message); return; }
+  if(!rtc.call || rtc.call.id!==call.id) return;
+  makeCallEngine();
+  // Say "ready" until the caller's offer lands (covers a slow join).
+  let tries = 0;
+  const ready = () => {
+    if(!rtc.call || rtc.ending || !rtc.engine) return;
+    const pc = rtc.engine.pc;
+    if((pc.remoteDescription && pc.remoteDescription.type) || tries>=15) return;
+    tries++;
+    rtc.transport.send({type:"ready"});
+    callLater(ready, 1500);
+  };
+  ready();
+  callLater(checkCallRow, 4000, true);
+}
+async function finishCall(status, message, remote){
+  if(!rtc.call || rtc.ending) return;
+  rtc.ending = true;
+  const call = rtc.call;
+  const talked = rtc.connected ? Date.now()-rtc.startedAt : 0;
+  let final = status;
+  if(!remote){
+    if(rtc.status==="ringing" && status==="ended") final = rtc.role==="caller" ? "cancelled" : "declined";
+    if(rtc.transport) rtc.transport.send({type:"bye"});
+    CallBackend.setStatus(call.id, final).catch(()=>{});
+  }
+  clearCallTimers();
+  if(rtc.lostTimer){ clearTimeout(rtc.lostTimer); rtc.lostTimer = null; }
+  if(rtc.engine){ rtc.engine.close(); rtc.engine = null; }
+  const t = rtc.transport; rtc.transport = null;
+  if(t) setTimeout(() => t.close(), 400);
+  stopStream(rtc.local); rtc.local = null;
+  try { rtc.wake && rtc.wake.release(); } catch(e){} rtc.wake = null;
+  $("rtcRemote").srcObject = null;
+  $("rtcLocal").srcObject = null;
+  $("rtcLayer").hidden = true;
+  document.body.style.overflow = "";
+  rtc.call = null; rtc.status = ""; rtc.connected = false;
+  const note = message || (VideoCall.endCopy(final, !remote) + (talked>=1000 ? " \u00b7 "+VideoCall.fmtDuration(talked) : ""));
+  toast(note);
+  rtc.ending = false;
+}
+async function showCallRing(call){
+  if(rtc.call || !call) return;
+  if(ringing && ringing.call.id===call.id) return;
+  ringing = {call, name:""};
+  const name = await CallBackend.name(call.caller_id) || "Your trainer";
+  if(!ringing || ringing.call.id!==call.id) return;
+  ringing.name = name;
+  $("callRingName").textContent = name;
+  $("callRingFace").innerHTML = faceHtml(name, avatarUrlFor(call.caller_id), 48);
+  $("callRing").hidden = false;
+  try { navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]); } catch(e){}
+  if(ringTimer) clearTimeout(ringTimer);
+  const left = Math.max(1000, VideoCall.RING_MS - (Date.now() - (Date.parse(call.created_at) || Date.now())));
+  ringTimer = setTimeout(() => {
+    if(ringing && ringing.call.id===call.id){ hideCallRing(); toast("Missed video call from "+name); }
+  }, left);
+}
+function hideCallRing(){
+  const was = !!ringing;
+  ringing = null;
+  if(ringTimer){ clearTimeout(ringTimer); ringTimer = null; }
+  if($("callRing")) $("callRing").hidden = true;
+  if(was){ try { navigator.vibrate && navigator.vibrate(0); } catch(e){} }
+}
+async function ensureCallWatch(){
+  if(!window.VideoCall || !authKeyReady()) return;
+  const me = await CallBackend.me().catch(()=> "");
+  if(me===callWatchUser && (callWatchStop || !me)) return;
+  if(callWatchStop){ callWatchStop(); callWatchStop = null; }
+  callWatchUser = me;
+  hideCallRing();
+  if(!me) return;
+  try { callWatchStop = await CallBackend.watch(me, onCallRow); } catch(e){ callWatchStop = null; }
+  checkRingingNow();
+}
+async function checkRingingNow(){
+  if(!callWatchUser || rtc.call) return;
+  try {
+    const rows = await CallBackend.ringing(callWatchUser);
+    if(rows[0]) onCallRow(rows[0]);
+  } catch(e){}
+}
+async function openCallFromLink(callId){
+  await ensureCallWatch();
+  if(!callWatchUser || rtc.call) return;
+  const row = await CallBackend.get(callId).catch(()=>null);
+  if(!row) return;
+  if(VideoCall.isLiveRing(row, callWatchUser, Date.now())){ showCallRing(row); return; }
+  if(row.callee_id===callWatchUser && (row.status==="ringing" || row.status==="missed" || row.status==="cancelled")){
+    const name = await CallBackend.name(row.caller_id) || "your trainer";
+    toast("Missed video call from "+name);
+  }
+  go("coach");
+}
+if($("chatCall")) $("chatCall").onclick = () => runBusy($("chatCall"), async ()=>{
+  const pair = openPair && openPair.accountChat ? openPair : await Link.loadPair(ID.activePairId);
+  if(!pair || !pair.accountChat || !pair.conversationId) throw new Error(chatCopy("notReady", "Chat is not ready on the server yet."));
+  await startVideoCall(pair);
+});
+if($("callRingYes")) $("callRingYes").onclick = () => {
+  const r = ringing;
+  if(!r) return;
+  hideCallRing();
+  run(() => answerVideoCall(r.call, r.name));
+};
+if($("callRingNo")) $("callRingNo").onclick = () => {
+  const r = ringing;
+  hideCallRing();
+  if(r) CallBackend.setStatus(r.call.id, "declined").catch(()=>{});
+};
+if($("rtcEnd")) $("rtcEnd").onclick = () => finishCall("ended");
+if($("rtcMute")) $("rtcMute").onclick = () => {
+  if(!rtc.local) return;
+  rtc.muted = !rtc.muted;
+  rtc.local.getAudioTracks().forEach(t => { t.enabled = !rtc.muted; });
+  paintCallControls();
+};
+if($("rtcCam")) $("rtcCam").onclick = () => {
+  if(!rtc.local) return;
+  rtc.camOff = !rtc.camOff;
+  rtc.local.getVideoTracks().forEach(t => { t.enabled = !rtc.camOff; });
+  paintCallControls();
+};
+if($("rtcFlip")) $("rtcFlip").onclick = () => run(async ()=>{
+  if(!rtc.local || !rtc.engine) return;
+  const facing = rtc.facing==="user" ? "environment" : "user";
+  const fresh = await navigator.mediaDevices.getUserMedia({video:VideoCall.mediaConstraints(facing).video, audio:false});
+  const track = fresh.getVideoTracks()[0];
+  if(!track) return;
+  await rtc.engine.replaceVideo(track);
+  rtc.local.getVideoTracks().forEach(t => { rtc.local.removeTrack(t); t.stop(); });
+  track.enabled = !rtc.camOff;
+  rtc.local.addTrack(track);
+  rtc.facing = facing;
+  $("rtcLocal").srcObject = rtc.local;
+  playVideo($("rtcLocal"));
+  paintCallControls();
+});
+window.addEventListener("pagehide", () => {
+  if(rtc.call && rtc.transport) rtc.transport.send({type:"bye"});
+});
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState==="visible"){ ensureCallWatch().then(checkRingingNow).catch(()=>{}); }
+});
+setInterval(() => { ensureCallWatch().catch(()=>{}); }, 20000);
+(function(){
+  const callId = window.VideoCall ? VideoCall.callIdFromUrl(location.href) : "";
+  if(callId){
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("call");
+      history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    } catch(e){}
+    setTimeout(() => openCallFromLink(callId).catch(()=>{}), 800);
+  } else setTimeout(() => ensureCallWatch().catch(()=>{}), 800);
+})();
 if($("noteSettingsBtn")) $("noteSettingsBtn").onclick = () => {
   const panel = $("noteSettings");
   if(!panel || !currentAuth() || viewingAsClient()) return;

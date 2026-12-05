@@ -27,12 +27,12 @@
   };
 
   function defaultPrefs() {
-    return { email_enabled: true, push_enabled: true };
+    return { email_enabled: true, push_enabled: true, calls_enabled: true };
   }
 
   function normalizePrefs(raw) {
     var p = raw && typeof raw === "object" ? raw : {};
-    return { email_enabled: p.email_enabled !== false, push_enabled: p.push_enabled !== false };
+    return { email_enabled: p.email_enabled !== false, push_enabled: p.push_enabled !== false, calls_enabled: p.calls_enabled !== false };
   }
 
   function isIos(ua, maxTouchPoints) {

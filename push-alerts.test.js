@@ -7,9 +7,10 @@ const ANDROID = "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131 M
 const full = { hasNotification: true, hasPushManager: true, hasServiceWorker: true };
 
 test("prefs default on and only false turns one off", () => {
-  assert.deepStrictEqual(P.normalizePrefs(null), { email_enabled: true, push_enabled: true });
-  assert.deepStrictEqual(P.normalizePrefs({ email_enabled: false }), { email_enabled: false, push_enabled: true });
-  assert.deepStrictEqual(P.normalizePrefs({ push_enabled: "no" }), { email_enabled: true, push_enabled: true });
+  assert.deepStrictEqual(P.normalizePrefs(null), { email_enabled: true, push_enabled: true, calls_enabled: true });
+  assert.deepStrictEqual(P.normalizePrefs({ email_enabled: false }), { email_enabled: false, push_enabled: true, calls_enabled: true });
+  assert.deepStrictEqual(P.normalizePrefs({ push_enabled: "no" }), { email_enabled: true, push_enabled: true, calls_enabled: true });
+  assert.deepStrictEqual(P.normalizePrefs({ calls_enabled: false }), { email_enabled: true, push_enabled: true, calls_enabled: false });
 });
 
 test("iPhone in Safari gets the Add to Home Screen tip", () => {

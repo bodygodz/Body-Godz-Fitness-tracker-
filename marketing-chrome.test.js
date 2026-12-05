@@ -58,9 +58,9 @@ test("the logged-out footer keeps the five columns and the signature", function 
 test("the service worker version is bumped and still stays on the network", function () {
   const html = read("index.html");
   const sw = read("sw.js");
-  assert.equal(html.indexOf('register("sw.js?v=11")') >= 0, true);
+  assert.equal(html.indexOf('register("sw.js?v=12")') >= 0, true);
   assert.equal(html.indexOf('href="trainerize.css?v=7"') >= 0, true);
-  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v11"') >= 0, true);
+  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v12"') >= 0, true);
   const tz = read("trainerize.css");
   assert.equal(tz.indexOf('font-family:"Alex Brush"') >= 0, true);
   assert.equal(tz.indexOf("fonts/AlexBrush-Regular.woff2") >= 0, true);

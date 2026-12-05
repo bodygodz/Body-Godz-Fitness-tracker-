@@ -1,5 +1,6 @@
 // notify-new-message: email + phone push when a trainer or client sends a
-// chat message. Called by the public.cgf_message_alert_hook trigger on
+// chat message, or starts a video call (public.video_calls insert, via the
+// public.cgf_video_call_alert_hook trigger). Called by the public.cgf_message_alert_hook trigger on
 // public.direct_messages (pg_net). Deployed with verify_jwt = false; the
 // trigger proves itself with the x-cgf-hook header (a Vault secret).
 //
@@ -15,7 +16,11 @@
 
 import webpush from "npm:web-push@3.6.7";
 import {
+  buildCallEmail,
   buildEmail,
+  CALL_EMAIL_WINDOW_SECONDS,
+  callChannelsFor,
+  callPushPayload,
   channelsFor,
   DEFAULT_FROM,
   EMAIL_WINDOW_SECONDS,
@@ -164,6 +169,59 @@ async function handleMessage(record: Json) {
   return out;
 }
 
+async function handleCall(record: Json) {
+  const callId = String(record.id || "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(callId)) return { skipped: "bad-call" };
+  // Re-read the row with the service role: trust the database, not the body.
+  const calls = await rest("video_calls?select=id,conversation_id,caller_id,callee_id,status,created_at&id=eq." + callId) as Json[];
+  const call = calls && calls[0];
+  if (!call) return { skipped: "no-call" };
+  if (call.status !== "ringing") return { skipped: "not-ringing" };
+  const callerId = String(call.caller_id);
+  const calleeId = String(call.callee_id);
+  const convoId = String(call.conversation_id);
+  const convos = await rest("conversations?select=trainer_id,client_id&id=eq." + convoId) as Json[];
+  const who = recipientFor(convos && convos[0], callerId);
+  if (!who || who.id !== calleeId) return { skipped: "not-a-pair" };
+
+  const people = await rest("profiles?select=id,name,email&id=in.(" + callerId + "," + calleeId + ")") as Json[];
+  const caller = (people || []).find((p) => p.id === callerId) || {};
+  const callee = (people || []).find((p) => p.id === calleeId) || {};
+  let prefRows: Json[] = [];
+  try {
+    prefRows = await rest("message_alert_prefs?select=email_enabled,push_enabled,calls_enabled&user_id=eq." + calleeId) as Json[];
+  } catch (_e) {
+    prefRows = await rest("message_alert_prefs?select=email_enabled,push_enabled&user_id=eq." + calleeId) as Json[];
+  }
+  const want = callChannelsFor(prefRows && prefRows[0]);
+  const cfg = await config();
+  const out: Json = { email: "off", push: "off" };
+
+  if (want.push) {
+    const subs = await rest("push_subscriptions?select=id,endpoint,keys&user_id=eq." + calleeId) as Sub[];
+    if (!subs || !subs.length) out.push = "no-devices";
+    else {
+      const payload = callPushPayload({ callerName: caller.name, callerRole: who.senderRole, callId, conversationId: convoId });
+      out.push = await sendPushes(cfg, subs, payload, pushTopic(convoId));
+    }
+  }
+
+  if (want.email) {
+    const to = String(callee.email || "");
+    const since = new Date(Date.now() - CALL_EMAIL_WINDOW_SECONDS * 1000).toISOString();
+    const recent = await rest("video_calls?select=id&caller_id=eq." + callerId + "&callee_id=eq." + calleeId
+      + "&id=neq." + callId + "&created_at=gt." + encodeURIComponent(since) + "&limit=1") as Json[];
+    if (!emailOk(to)) out.email = "no-address";
+    else if (recent && recent.length) out.email = "throttled";
+    else {
+      const mail = buildCallEmail({ callerName: caller.name, callerRole: who.senderRole, recipientName: callee.name, callId });
+      const sent = await sendEmail(cfg, to, mail);
+      out.email = sent.sent ? "sent" : sent;
+    }
+  }
+  return out;
+}
+
 // Secret-gated test hook: email only to TEST_EMAILS, push only to a
 // supplied subscription (nothing is saved).
 async function handleTest(p: Json) {
@@ -178,6 +236,11 @@ async function handleTest(p: Json) {
     const payload = pushPayload({ senderName: p.sender_name, senderRole: "trainer", body: String(p.body || ""), conversationId: "test" });
     out.push = await sendPushes(cfg, [p.subscription as Sub], payload, pushTopic("test"));
   }
+  if (p.call_email_to) {
+    const callTo = String(p.call_email_to || "");
+    if (TEST_EMAILS.indexOf(callTo.toLowerCase()) < 0) out.call_email = "not-allowed";
+    else out.call_email = await sendEmail(cfg, callTo, buildCallEmail({ callerName: p.sender_name, callerRole: "trainer", recipientName: p.recipient_name, callId: "00000000-0000-4000-8000-000000000000" }));
+  }
   return out;
 }
 
@@ -191,6 +254,10 @@ Deno.serve(async (req) => {
   try {
     if (payload.type === "TEST") return json(200, { ok: true, test: await handleTest(payload) });
     if (payload.type && payload.type !== "INSERT") return json(200, { skipped: "not-insert" });
+    if (payload.table === "video_calls") {
+      const rec = (payload.record && typeof payload.record === "object" ? payload.record : {}) as Json;
+      return json(200, { ok: true, call: await handleCall(rec) });
+    }
     if (payload.table && payload.table !== "direct_messages") return json(200, { skipped: "other-table" });
     const record = (payload.record && typeof payload.record === "object" ? payload.record : payload) as Json;
     return json(200, { ok: true, result: await handleMessage(record) });
