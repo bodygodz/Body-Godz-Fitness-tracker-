@@ -751,3 +751,11 @@ body.welcome-on .front-creator{margin-top:8px}
 #page-plans .card{margin:0 0 12px}
 #page-plans h2{margin:0 0 8px;font:700 20px/26px var(--font);color:var(--text)}
 #page-plans p{margin:0 0 8px;color:var(--text)}
+
+/* Trainer header: the menu button was absolutely placed inside .headside, so it sat on top of the
+   profile bubble. Keep all four items in the row: role chip, bell, profile bubble, menu button. */
+body.app-on.trainer-bar .headside{justify-content:flex-end;gap:6px}
+body.app-on.trainer-bar #roleChip:not([hidden]){order:0;margin-left:0}
+body.app-on.trainer-bar #noteBell{order:1;margin-left:0}
+body.app-on.trainer-bar #profileBtn{order:2;margin-left:0}
+body.app-on.trainer-bar #menuBtn{position:static;left:auto;top:auto;transform:none;order:3;margin:0}
