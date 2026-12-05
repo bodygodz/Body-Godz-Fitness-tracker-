@@ -4,19 +4,21 @@
 body.app-on [hidden]{display:none !important}
 
 body.app-on{
-  --accent:#8A7BB0;
-  --accent2:#8A7BB0;
+  --accent:#C4B6E8;
+  --accent2:#C4B6E8;
   --btn:#796C9B;
   --accent-press:#6E5F96;
-  --accent-08:rgba(138,123,176,.18);
-  --accent-16:rgba(138,123,176,.32);
-  --accent-ink:#C4B6E8;
-  --focus:0 0 0 3px #07070A,0 0 0 5px #C4B6E8;
-  --tz:#8A7BB0;
-  --tz-ink:#F4F1FA;
-  --tz-muted:#C8C2D6;
-  --tz-bg:#07070A;
-  --tz-line:rgba(196,182,232,.32);
+  --accent-08:rgba(196,182,232,.22);
+  --accent-16:rgba(196,182,232,.36);
+  --accent-ink:#E7D4FF;
+  --coral:#FF7A6A;
+  --orange:#FF9A3C;
+  --focus:0 0 0 3px #3A0D5C,0 0 0 5px #E7D4FF;
+  --tz:#C4B6E8;
+  --tz-ink:#FFF7F4;
+  --tz-muted:#E6D4EA;
+  --tz-bg:#3A0D5C;
+  --tz-line:rgba(255,154,140,.38);
   background:transparent !important;
   color:var(--text);
   padding-bottom:calc(176px + var(--safe-b)) !important;
@@ -677,7 +679,7 @@ body.trainer-bar #menuFind input{background:#2A2A2E;color:var(--text);border-col
 .tz-crow b{font:700 15px/20px var(--font)}
 .tz-crow span{color:rgba(244,241,250,0.62);font:500 13px/18px var(--font)}
 
-/* Logged-out login card. Plain white page, dark card, Curly logo, no client tabs. */
+/* Logged-out login card. Sunset page, plum card, Curly logo, no client tabs. */
 body.welcome-on header,
 body.welcome-on #welcomeTabs,
 body.welcome-on #welcomePlus,
@@ -688,11 +690,11 @@ body.welcome-on #welcomeLogin,
 body.welcome-on #welcomeSignup,
 body.welcome-on #welcomeSide{width:100%}
 body.welcome-on .tzlogin{
-  background:#1C1C1F !important;color:var(--text) !important;border:0 !important;border-radius:18px !important;
-  padding:0 20px 22px !important;box-shadow:0 16px 40px rgba(0,0,0,0.72) !important;margin:0 0 28px !important;
+  background:#2A1238 !important;color:var(--text) !important;border:1px solid rgba(255,122,106,.45) !important;border-radius:18px !important;
+  padding:0 20px 22px !important;box-shadow:0 16px 40px rgba(58,13,92,.45) !important;margin:0 0 28px !important;
 }
 body.welcome-on .tzlogin-banner{
-  margin:0 -20px 18px;padding:22px 16px;background:#111114;border-radius:18px 18px 0 0;
+  margin:0 -20px 18px;padding:22px 16px;background:#3A0D5C;border-radius:18px 18px 0 0;
   display:flex;align-items:center;justify-content:center;
 }
 body.welcome-on .tzlogin-banner img{width:min(100%,280px);height:auto;max-height:88px;object-fit:contain;display:block}
