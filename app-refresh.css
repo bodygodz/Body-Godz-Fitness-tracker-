@@ -23,9 +23,9 @@ body.app-on:not(.welcome-on) main{
 }
 body.app-on:not(.welcome-on):not(.trainer-bar) header,
 body.app-on.member-look:not(.welcome-on):not(.trainer-bar) header{
-  background:var(--surface) !important;
-  background-color:var(--surface) !important;
-  box-shadow:0 1px 0 rgba(138,123,176,.22);
+  background:var(--chrome) !important;
+  background-color:var(--chrome) !important;
+  box-shadow:0 1px 0 rgba(60,60,67,.1);
 }
 
 /* Greeting */
@@ -35,7 +35,7 @@ body.app-on:not(.welcome-on) .tz-hello{
   border-radius:22px;
   padding:18px 14px 14px;
   margin:2px 0 14px;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 12px 28px rgba(0,0,0,0.58);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 10px 24px rgba(110,95,150,.1);
 }
 body.app-on:not(.welcome-on) .tz-lets{
   color:var(--accent-ink);
@@ -70,7 +70,7 @@ body.app-on:not(.welcome-on) .tz-days{
 body.app-on:not(.welcome-on) .tz-days button{
   background:var(--surface) !important;
   border:1px solid rgba(138,123,176,.32) !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 8px 16px rgba(0,0,0,0.53) !important;
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 8px 16px rgba(110,95,150,.1) !important;
 }
 body.app-on:not(.welcome-on) .tz-days button.sel{
   background:var(--wash) !important;
@@ -126,7 +126,7 @@ body.app-on:not(.welcome-on) .tz-prow{
   background:var(--surface) !important;
   border:1px solid rgba(138,123,176,.24) !important;
   border-radius:20px !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 12px 28px rgba(0,0,0,0.63) !important;
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 12px 28px rgba(110,95,150,.12) !important;
 }
 body.app-on:not(.welcome-on) #nutritionCard{
   margin-bottom:14px !important;
@@ -135,7 +135,7 @@ body.app-on:not(.welcome-on) #nutritionCard{
 body.app-on:not(.welcome-on) .tz-stats div{
   background:var(--surface);
   border:1px solid rgba(138,123,176,.24);
-  box-shadow:0 8px 18px rgba(0,0,0,0.53);
+  box-shadow:0 8px 18px rgba(110,95,150,.1);
 }
 body.app-on:not(.welcome-on) .stat{
   position:relative;
@@ -150,7 +150,7 @@ body.app-on:not(.welcome-on) .stat::before{
 }
 body.app-on:not(.welcome-on) .bubble{
   border:1px solid rgba(138,123,176,.22);
-  box-shadow:0 4px 12px rgba(0,0,0,0.53);
+  box-shadow:0 4px 12px rgba(110,95,150,.1);
 }
 body.app-on:not(.welcome-on) .bubble.me{
   background:var(--wash);
@@ -200,7 +200,7 @@ body.app-on:not(.welcome-on) .tz-prog-kicker,
 body.app-on:not(.welcome-on) .tz-prog-sub,
 body.app-on:not(.welcome-on) .asktitle,
 body.app-on:not(.welcome-on) .tz-kicker{
-  text-shadow:0 1px 2px rgba(0,0,0,.75);
+  text-shadow:0 1px 2px rgba(60,60,67,.18);
 }
 
 /* Fields, chips, calendar days */
@@ -228,14 +228,14 @@ body.app-on:not(.welcome-on) #woStartBtn{
 body.app-on:not(.welcome-on) .calgrid button:not(.sel):not(.today):not(.out){
   background:var(--surface) !important;
   border-radius:12px !important;
-  box-shadow:0 1px 2px rgba(0,0,0,0.53);
+  box-shadow:0 1px 2px rgba(110,95,150,.1);
 }
 body.app-on:not(.welcome-on) .week div{
   background:var(--surface);
   border-color:rgba(138,123,176,.28);
 }
 body.app-on:not(.welcome-on) #mTypeStrip button{
-  box-shadow:0 1px 2px rgba(0,0,0,0.48),0 6px 14px rgba(0,0,0,0.53);
+  box-shadow:0 1px 2px rgba(60,60,67,.08),0 6px 14px rgba(110,95,150,.1);
 }
 body.app-on:not(.welcome-on) .empty{
   padding:22px 8px;
