@@ -12,10 +12,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<script src="app-update.js?v=1"></script>
 <script>
-if ("serviceWorker" in navigator) {
+/* Each deploy must bump version.json, CGF_VERSION, sw.js?v, and CGF_SHELL together. */
+var CGF_VERSION = "13";
+if (window.AppUpdate) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=12");
+    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=13" });
   });
 }
 </script>
@@ -364,6 +367,8 @@ body.theme-dark:not(.welcome-on) #masterLib .mlrow.sel{background:var(--wash)}
 .rolepick button.sel{background:var(--accent-press);color:var(--on-accent);border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:var(--surface);color:var(--text);border:1px solid var(--accent);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:90;font-size:13px;box-shadow:var(--glow)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.updatebar{position:fixed;left:12px;right:12px;bottom:calc(132px + var(--safe-b));z-index:29;display:block;max-width:536px;margin:0 auto;padding:14px 16px;min-height:44px;box-sizing:border-box;border-radius:14px;background:var(--surface);color:var(--text);border:1px solid var(--accent);box-shadow:var(--glow);font:600 14px/20px var(--font);text-align:center;cursor:pointer}
+.updatebar[hidden]{display:none !important}
 .empty{color:var(--muted);text-align:center;padding:14px 0;font-size:13px}
 .vitem{padding:12px 0;border-top:1px solid var(--line)}
 .vitem:first-child{border-top:0;padding-top:0}
@@ -3824,6 +3829,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<button type="button" class="updatebar" id="updateBar" hidden>New version available, tap to refresh</button>
 <div class="gate" id="roleGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gatebox">
     <h2 id="gateTitle">Curly Gurl Fitness</h2>
@@ -16815,7 +16821,7 @@ async function enablePhoneAlerts(){
   try {
     const perm = await Notification.requestPermission();
     if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
-    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=12")));
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=13")));
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
