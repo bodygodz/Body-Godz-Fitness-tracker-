@@ -743,7 +743,16 @@ body.welcome-on .profilepic,body.welcome-on #profileBtn,body.welcome-on #noteBel
 #noteBell{position:relative;width:44px;height:44px;min-height:44px;padding:0;border:0 !important;border-radius:50%;background:transparent !important;box-shadow:none !important;color:var(--text);display:inline-grid;place-items:center;flex:none}
 #noteBell[hidden]{display:none !important}
 #noteBell svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.bellbadge{position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--btn);color:var(--on-accent);font:700 10px/16px var(--font);text-align:center}
+.bellbadge{position:absolute;top:6px;right:4px;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--on-accent);font:700 10px/16px var(--font);text-align:center}
+.headside{position:relative}
+.notedrop{position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(320px,86vw);max-height:min(420px,70vh);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--accent);border-radius:16px;box-shadow:var(--glow);padding:8px;pointer-events:auto}
+.notedrop[hidden]{display:none !important}
+.notedrop-title{margin:4px 8px 8px;font-weight:700;color:var(--accent-ink)}
+.notedrop button{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-radius:12px;padding:10px 8px}
+.notedrop button.unread{box-shadow:inset 3px 0 0 var(--accent)}
+.notedrop button b{display:block;font-weight:700}
+.notedrop button small{display:block;color:var(--muted);font-weight:600}
+.notedrop .empty{color:var(--muted)}
 .bellbadge[hidden]{display:none !important}
 #page-notifications .chkhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #page-notifications .chkhead h2{margin:0}
@@ -1730,10 +1739,14 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <div class="streak" id="streak" aria-label="Streak"><span id="streakCount">0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
     <div class="headside">
       <span id="roleChip" class="rolechip" hidden>Trainer</span>
-      <button type="button" class="bellbtn" id="noteBell" aria-label="Notifications" hidden>
+      <button type="button" class="bellbtn" id="noteBell" aria-label="Notifications" aria-expanded="false" aria-controls="noteDrop" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
         <span class="bellbadge" id="noteBadge" hidden>0</span>
       </button>
+      <div class="notedrop" id="noteDrop" hidden>
+        <p class="notedrop-title">Notifications</p>
+        <div id="noteDropList"></div>
+      </div>
       <button type="button" class="profilebtn" id="profileBtn" aria-label="Profile" aria-haspopup="dialog">
         <img class="profilepic" id="profilePic" src="images/default-avatar.png" alt="">
         <span class="tz-person" id="profileFallback" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.2 19.2c1.3-3.2 3.4-4.8 6.8-4.8s5.5 1.6 6.8 4.8"/></svg></span>
@@ -3590,6 +3603,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="invite-link.js?v=5"></script>
 <script src="role-nav.js"></script>
 <script src="direct-chat.js"></script>
+<script src="notify-feed.js"></script>
 <script>
 (function(){
 "use strict";
@@ -12756,6 +12770,7 @@ $("calSheetClose").onclick=closeCalSheet;
 $("calSheet").addEventListener("click", e=>{ if(e.target===$("calSheet")) closeCalSheet(); });
 document.addEventListener("click", e=>{
   if(e.target.closest("#appTools") || e.target.closest("#tabPlus")) return;
+  if($("noteDrop") && !$("noteDrop").hidden && !e.target.closest("#noteDrop") && !e.target.closest("#noteBell")) closeNoteDrop();
   closeTools();
   if($("moreMenu") && !$("moreMenu").hidden && !e.target.closest("#moreMenu") && !e.target.closest(".morebtn")) $("moreMenu").hidden=true;
   if($("dayMenu") && !$("dayMenu").hidden && !e.target.closest("#dayMenu") && !e.target.closest("#todayPick") && !e.target.closest("#toolScrim")){
@@ -15382,21 +15397,16 @@ function paintNoteList(list){
 function paintNoteBadge(list){
   const n = (list||[]).filter(item=>item.unread).length;
   const btn = $("noteBell");
-  const badge = $("noteBadge");
   const ov = $("ovBell");
   const ovBadge = $("ovBadge");
   const label = n ? "Notifications, "+n+" unread" : "Notifications";
   const on = !document.body.classList.contains("welcome-on") && !!(typeof currentAuth==="function" && currentAuth());
-  if(btn){
-    btn.hidden = !on;
-    btn.setAttribute("aria-label", label);
-  }
+  if(btn) btn.hidden = !on;
   if(ov) ov.setAttribute("aria-label", label);
-  [badge, ovBadge].forEach(el=>{
-    if(!el) return;
-    el.hidden = !n;
-    el.textContent = n>9 ? "9+" : String(n);
-  });
+  if(ovBadge){
+    ovBadge.hidden = !n;
+    ovBadge.textContent = n>9 ? "9+" : String(n);
+  }
 }
 function refreshNoteBadge(){
   const token = ++noteBadgeToken;
@@ -15431,12 +15441,138 @@ function renderNotifications(){
   $("hdrTitle").textContent = "Notifications";
   if($("hdrSub")) $("hdrSub").textContent = "";
 }
+let serverNotes = [];
+let noteChannel = null;
+let notePoll = null;
+function closeNoteDrop(){
+  const drop = $("noteDrop");
+  if(drop) drop.hidden = true;
+  if($("noteBell")) $("noteBell").setAttribute("aria-expanded", "false");
+}
+function paintServerBadge(rows){
+  const n = window.NotifyFeed ? NotifyFeed.unreadCount(rows) : (rows||[]).filter(row=>row && !row.read_at).length;
+  const text = window.NotifyFeed ? NotifyFeed.badgeText(n) : (n>9?"9+":(n?String(n):""));
+  const badge = $("noteBadge");
+  const btn = $("noteBell");
+  if(badge){
+    badge.hidden = !n;
+    badge.textContent = text;
+  }
+  if(btn) btn.setAttribute("aria-label", n ? "Notifications, "+n+" unread" : "Notifications");
+}
+function paintNoteDrop(rows){
+  const host = $("noteDropList");
+  if(!host) return;
+  serverNotes = rows || [];
+  if(!serverNotes.length){
+    const empty = window.NotifyFeed ? NotifyFeed.copy.empty : "No notifications yet.";
+    host.innerHTML = '<div class="empty">'+esc(empty)+'</div>';
+    return;
+  }
+  host.innerHTML = serverNotes.map(row=>{
+    const when = row.created_at ? fmtVideoWhen(Date.parse(row.created_at)||0) : "";
+    return '<button type="button" class="'+(row.read_at?"":"unread")+'" data-server-note="'+esc(row.id)+'"><b>'+esc(row.title||"Notification")+'</b><small>'+esc(row.body||"")+'</small>'+(when?'<small>'+esc(when)+'</small>':"")+'</button>';
+  }).join("") + '<button type="button" data-server-note="activity">Today\'s activity</button>';
+}
+async function loadServerNotes(){
+  const session = await authSession();
+  if(!session) return [];
+  try {
+    const rows = await sbAuth("notifications?select=id,actor_id,kind,title,body,target,created_at,read_at&order=created_at.desc&limit=30");
+    return Array.isArray(rows) ? rows : [];
+  } catch(e){
+    if(e && e.code==="missing") return null;
+    return [];
+  }
+}
+async function refreshServerNotes(){
+  const rows = await loadServerNotes();
+  if(rows===null){
+    paintServerBadge([]);
+    const host = $("noteDropList");
+    if(host && $("noteDrop") && !$("noteDrop").hidden){
+      host.innerHTML = '<div class="empty">'+esc(window.NotifyFeed ? NotifyFeed.copy.notReady : "Notifications are not ready on the server yet.")+'</div>';
+    }
+    return;
+  }
+  paintServerBadge(rows);
+  if($("noteDrop") && !$("noteDrop").hidden) paintNoteDrop(rows);
+}
+async function markServerNotesRead(rows){
+  const ids = (rows||[]).filter(row=>row && !row.read_at && row.id).map(row=>row.id);
+  if(!ids.length) return;
+  try {
+    await sbAuth("rpc/cgf_mark_notifications_read", {method:"POST", prefer:"return=minimal", body:{ids:ids}});
+  } catch(e){}
+  ids.forEach(id=>{
+    const row = serverNotes.find(item=>item.id===id);
+    if(row) row.read_at = new Date().toISOString();
+  });
+  paintServerBadge(serverNotes);
+}
+async function openServerNote(row){
+  closeNoteDrop();
+  if(!row){ go("notifications"); return; }
+  const kind = row.kind;
+  if(kind==="message"){
+    if(ID.role==="trainer" && row.actor_id){
+      ID.activePairId = "acct:"+row.actor_id;
+      pairOpen = true;
+      clientFileMode = false;
+      persistIdentity();
+    }
+    if(ID.role==="client") await ensureClientLink();
+    go("coach");
+    return;
+  }
+  const tab = window.NotifyFeed ? NotifyFeed.screenFor(kind) : "today";
+  if(tab==="workout") woView = "home";
+  go(tab);
+}
+async function ensureNoteChannel(){
+  const session = await authSession();
+  if(!session || noteChannel) return;
+  try {
+    const client = await authClient();
+    const userId = session.user.id;
+    noteChannel = client.channel("cgf-notes-"+userId)
+      .on("postgres_changes", {event:"*", schema:"public", table:"notifications", filter:"recipient_id=eq."+userId}, () => { refreshServerNotes().catch(()=>{}); })
+      .subscribe();
+  } catch(e){}
+  if(notePoll) clearInterval(notePoll);
+  notePoll = setInterval(()=>{
+    if(!document.hidden && currentAuth()) refreshServerNotes().catch(()=>{});
+  }, 30000);
+}
 if($("noteBell")) $("noteBell").onclick = () => {
   if(typeof closeMenu==="function") closeMenu();
   if(typeof closeTools==="function") closeTools();
   if(document.body.classList.contains("welcome-on")){ showWelcome("login"); return; }
-  go("notifications");
+  const drop = $("noteDrop");
+  if(!drop){ go("notifications"); return; }
+  const opening = drop.hidden;
+  if(!opening){ closeNoteDrop(); return; }
+  drop.hidden = false;
+  $("noteBell").setAttribute("aria-expanded", "true");
+  run(async ()=>{
+    const rows = await loadServerNotes();
+    if(rows===null){
+      $("noteDropList").innerHTML = '<div class="empty">'+esc(window.NotifyFeed ? NotifyFeed.copy.notReady : "Notifications are not ready on the server yet.")+'</div>';
+      return;
+    }
+    paintNoteDrop(rows);
+    paintServerBadge(rows);
+    await markServerNotesRead(rows);
+  });
 };
+if($("noteDropList")) $("noteDropList").addEventListener("click", e=>{
+  const btn = e.target.closest("[data-server-note]");
+  if(!btn) return;
+  const id = btn.dataset.serverNote;
+  if(id==="activity"){ closeNoteDrop(); go("notifications"); return; }
+  const row = serverNotes.find(item=>item.id===id);
+  run(()=>openServerNote(row));
+});
 if($("noteList")) $("noteList").addEventListener("click", e=>{
   const btn = e.target.closest("[data-note]");
   if(!btn) return;
@@ -15560,6 +15696,8 @@ async function restoreRememberedSession(){
       if(changed) render();
     }).catch(()=>{});
   }
+  ensureNoteChannel().catch(()=>{});
+  refreshServerNotes().catch(()=>{});
   return true;
 }
 function emailOk(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
@@ -15810,6 +15948,8 @@ function enterAccount(account, remember){
   } else if(account.role!=="trainer") go("today");
   pullPrivateLog().catch(()=>{});
   pullAccountPlan().catch(()=>{});
+  ensureNoteChannel().catch(()=>{});
+  refreshServerNotes().catch(()=>{});
 }
 const ENTRY_KEY = "curlyGirlFitness.entry.v1";
 function clientRequested(){
