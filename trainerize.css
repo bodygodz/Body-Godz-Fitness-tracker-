@@ -1,17 +1,8 @@
-/* Vonca is a paid font by Bayu Noor Witarsa / Asenbayu. Licensed woff2 files
-   belong in fonts/ (see fonts/README.txt). Until those files are added, the
-   quote falls back to a geometric system sans. The signature image is unchanged. */
+/* Alex Brush (SIL Open Font License 1.1). See fonts/OFL.txt. */
 @font-face{
-  font-family:"Vonca";
-  src:url("fonts/Vonca-Regular.woff2") format("woff2");
+  font-family:"Alex Brush";
+  src:url("fonts/AlexBrush-Regular.woff2") format("woff2");
   font-weight:400;
-  font-style:normal;
-  font-display:swap;
-}
-@font-face{
-  font-family:"Vonca";
-  src:url("fonts/Vonca-Medium.woff2") format("woff2");
-  font-weight:500;
   font-style:normal;
   font-display:swap;
 }
@@ -485,7 +476,7 @@ button.tz-mealempty img{width:100%;height:180px;object-fit:cover;display:block}
 
 /* Logged-out screen uses the client shell: profile, bell, greeting, card, tab bar.
    Kita's portrait and signature stay in .front-creator at the bottom.
-   The quote beside her photo uses Vonca; the signature image is untouched. */
+   The quote beside her photo uses Alex Brush; the signature image is untouched. */
 body.welcome-on{background:var(--bg) !important;color:var(--text)}
 body.welcome-on header{background:var(--surface) !important;border-bottom:0 !important;box-shadow:none !important}
 body.welcome-on .topbar{display:flex;align-items:center;width:100%}
@@ -717,7 +708,7 @@ body.welcome-on #welcomeTabs,
 body.welcome-on #welcomePlus,
 body.welcome-on #loginHeading{display:none !important}
 body.welcome-on{background:var(--bg) !important}
-body.welcome-on .welcome{max-width:440px;margin:0 auto;padding:40px 16px 32px;background:transparent}
+body.welcome-on .welcome{max-width:440px;margin:0 auto;padding:40px 16px calc(88px + env(safe-area-inset-bottom, 0px));background:transparent}
 body.welcome-on #welcomeLogin,
 body.welcome-on #welcomeSignup,
 body.welcome-on #welcomeSide{width:100%}
@@ -764,7 +755,14 @@ body.welcome-on .tzlogin .sidebtn{
 }
 body.welcome-on .tzlogin .sidebtn:active{background:var(--accent-press) !important;color:var(--on-accent) !important;border-color:var(--accent) !important}
 body.welcome-on .sideclear{color:var(--accent-ink) !important}
-body.welcome-on .front-creator{margin-top:8px}
+body.welcome-on .front-creator{
+  margin-top:8px;
+  margin-bottom:0;
+  padding-bottom:calc(72px + env(safe-area-inset-bottom, 0px));
+  align-items:flex-start;
+  position:relative;
+  z-index:2;
+}
 #navMenu .menugroup:not(#menuAccount) [data-tab="settings"]{display:none !important}
 #page-plans .card{margin:0 0 12px}
 #page-plans h2{margin:0 0 8px;font:700 20px/26px var(--font);color:var(--text)}
@@ -778,27 +776,123 @@ body.app-on.trainer-bar #noteBell{order:1;margin-left:0}
 body.app-on.trainer-bar #profileBtn{order:2;margin-left:0}
 body.app-on.trainer-bar #menuBtn{position:static;left:auto;top:auto;transform:none;order:3;margin:0}
 
-/* Quote beside Kita's portrait: live text in Vonca. Do not restyle .welcome-sign. */
+/* Quote beside Kita's portrait: live text in Alex Brush. Do not restyle .welcome-sign.
+   Color is accent-ink so the script stays readable on the light Berry Pop background. */
 .welcome > .front-creator .welcome-script,
 .welcome-close .welcome-script{
   margin:0;
   width:100%;
   max-width:100%;
-  font-family:"Vonca","Avenir Next","Century Gothic",Futura,"Segoe UI",sans-serif;
+  font-family:"Alex Brush","Segoe Script","Apple Chancery",cursive;
   font-weight:400;
   font-style:normal;
-  font-size:14px;
-  line-height:1.3;
-  letter-spacing:.01em;
-  color:#fff;
+  font-size:24px;
+  line-height:1.28;
+  letter-spacing:.02em;
+  color:var(--accent-ink);
   text-align:left;
   text-wrap:pretty;
   -webkit-font-smoothing:antialiased;
 }
-@media (min-width:560px){
-  .welcome > .front-creator .welcome-script,
-  .welcome-close .welcome-script{
-    font-size:15px;
-    line-height:1.35;
+
+/* Wordmark in the logged-in (client and trainer) app header. */
+body:not(.welcome-on) header,
+body:not(.welcome-on) .topbar{
+  overflow:visible !important;
+}
+body:not(.welcome-on) .topbar{
+  flex-wrap:nowrap;
+  min-height:56px;
+  height:auto !important;
+}
+body:not(.welcome-on) .brandline{
+  position:relative;
+  width:auto;
+  height:auto;
+  padding:0 12px 0 0;
+  margin:0;
+  overflow:visible;
+  clip:auto;
+  clip-path:none;
+  white-space:nowrap;
+  border:0;
+  flex:0 1 auto;
+  max-width:58%;
+  color:var(--accent-ink);
+  line-height:1;
+  z-index:1;
+}
+body:not(.welcome-on) .headside{
+  margin-left:auto;
+  z-index:3;
+  flex:none;
+}
+body:not(.welcome-on) .streak{flex:none;z-index:3}
+body:not(.welcome-on) #hdrTitle,
+body:not(.welcome-on) header .screentitle{
+  flex:1;
+  min-width:0;
+  font-size:16px;
+  line-height:1.2;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.brand-wordmark{
+  font-family:"Alex Brush","Segoe Script","Apple Chancery",cursive;
+  font-weight:400;
+  font-style:normal;
+  font-size:clamp(18px, 5vw, 24px);
+  line-height:1;
+  letter-spacing:.02em;
+  white-space:nowrap;
+  display:inline-block;
+  position:relative;
+  overflow:visible;
+  padding-right:1.15em;
+  -webkit-font-smoothing:antialiased;
+}
+.brand-s{
+  position:relative;
+  display:inline-block;
+}
+.brand-s .brand-flex{
+  position:absolute;
+  display:block;
+  height:1.85em;
+  width:auto;
+  top:-0.15em;
+  left:0;
+  transform:translateX(-48%);
+  pointer-events:none;
+  user-select:none;
+  z-index:2;
+}
+.brand-s .brand-flex img{
+  display:block;
+  height:1.85em;
+  width:auto;
+  max-width:none;
+}
+
+@media (max-width:720px){
+  body:not(.welcome-on) .topbar{
+    flex-wrap:wrap !important;
+    height:auto !important;
+    min-height:56px;
+    overflow:visible !important;
+    row-gap:2px;
   }
+  body:not(.welcome-on) .brandline{max-width:calc(100% - 210px)}
+  body:not(.welcome-on) #hdrTitle,
+  body:not(.welcome-on) header .screentitle{
+    order:5;
+    flex:1 0 100% !important;
+    max-width:none;
+    font-size:18px;
+    margin:2px 0 0 !important;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  body:not(.welcome-on) .topgap{display:none}
 }
