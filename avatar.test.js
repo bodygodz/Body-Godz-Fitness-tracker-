@@ -90,7 +90,7 @@ test("a bubble is a photo or escaped initials", function () {
 test("the page shows a profile bubble and saves it through storage", function () {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   const css = fs.readFileSync(path.join(__dirname, "trainerize.css"), "utf8");
-  assert.equal(html.indexOf('src="avatar.js"') >= 0, true);
+  assert.equal(/src="avatar\.js(?:\?v=\d+)?"/.test(html), true);
   assert.equal(html.indexOf('id="profileInitials"') >= 0, true);
   assert.equal(html.indexOf('id="avatarCam"') >= 0, true);
   assert.equal(html.indexOf('id="avatarCamFile"') >= 0, true);
