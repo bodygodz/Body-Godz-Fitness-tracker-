@@ -78,7 +78,7 @@ test("duplicate and missing-rpc errors are recognized", function () {
 
 test("the page wires share, copy, and the join landing to these helpers", function () {
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
-  assert.equal(html.indexOf('src="invite-link.js?v=5"') >= 0, true);
+  assert.equal(html.indexOf('src="invite-link.js?v=6"') >= 0, true);
   assert.equal(html.indexOf("InviteLink.sharePayload") >= 0, true);
   assert.equal(html.indexOf("mintInviteCode") >= 0, true);
   assert.equal(html.indexOf("applyPendingInvite") >= 0, true);
@@ -124,4 +124,61 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
   assert.equal(/delete\s+from\s+public\.private_logs/i.test(removeSql), false);
   assert.equal(/delete\s+from\s+auth\.users/i.test(removeSql), false);
   assert.equal(removeSql.indexOf("set trainer_id = null") >= 0, true);
+});
+
+test("text invite uses a US number and the cross-platform sms body", function () {
+  const code = "TBMQ2XA8";
+  const message = InviteLink.inviteShareMessage(code, HOME);
+  assert.equal(InviteLink.formatUsPhone("4155552671"), "(415) 555-2671");
+  assert.equal(InviteLink.formatUsPhone("+1 (415) 555-2671"), "(415) 555-2671");
+  assert.equal(InviteLink.formatUsPhone("14155552671"), "(415) 555-2671");
+  assert.equal(InviteLink.formatUsPhone("415555"), "(415) 555");
+  assert.equal(InviteLink.formatUsPhone("415"), "(415");
+  assert.equal(InviteLink.formatUsPhone("1"), "+1 ");
+  assert.equal(InviteLink.formatUsPhone(""), "");
+  assert.equal(InviteLink.usPhoneE164("(415) 555-2671"), "+14155552671");
+  assert.equal(InviteLink.usPhoneE164("415555267"), "");
+  assert.equal(InviteLink.usPhoneError(""), "Enter a US phone number.");
+  assert.equal(InviteLink.usPhoneError("415"), "Enter a 10-digit US phone number.");
+  assert.equal(InviteLink.usPhoneError("(015) 555-2671"), "Enter a valid US phone number.");
+  assert.equal(InviteLink.usPhoneError("(115) 555-2671"), "Enter a valid US phone number.");
+  assert.equal(InviteLink.usPhoneError("(415) 911-2671"), "Enter a valid US phone number.");
+  assert.equal(InviteLink.usPhoneError("(211) 555-2671"), "Enter a valid US phone number.");
+  assert.equal(InviteLink.usPhoneError("(415) 555-2671"), "");
+  const href = InviteLink.smsInviteHref("(415) 555-2671", code, HOME);
+  assert.equal(href.indexOf("sms:+14155552671?&body="), 0);
+  assert.equal(InviteLink.SMS_BODY_JOIN, "?&body=");
+  assert.equal(href.indexOf("%2B"), -1);
+  const body = decodeURIComponent(href.slice(href.indexOf("?&body=") + "?&body=".length));
+  assert.equal(body, message);
+  const links = body.match(/https?:\/\/\S+/g) || [];
+  assert.deepEqual(links, [InviteLink.inviteJoinUrl(code, HOME)]);
+  assert.equal(InviteLink.smsInviteHref("nope", code, HOME), "");
+});
+
+test("the invite card keeps copy and share and adds text plus a QR", function () {
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  assert.equal(html.indexOf(">Create and copy invite<") >= 0, true);
+  assert.equal(html.indexOf('id="inviteCopy"') >= 0, true);
+  assert.equal(html.indexOf(">Copy code<") >= 0, true);
+  assert.equal(html.indexOf('id="inviteShare"') >= 0, true);
+  assert.equal(html.indexOf(">Share<") >= 0, true);
+  assert.equal(html.indexOf('id="invitePhone"') >= 0, true);
+  assert.equal(html.indexOf('type="tel"') >= 0, true);
+  assert.equal(html.indexOf('id="inviteText"') >= 0, true);
+  assert.equal(html.indexOf(">Text invite<") >= 0, true);
+  assert.equal(html.indexOf("InviteLink.smsInviteHref") >= 0, true);
+  assert.equal(html.indexOf("Scan with your phone") >= 0, true);
+  assert.equal(html.indexOf('id="inviteQr"') >= 0, true);
+  assert.equal(html.indexOf("InviteQr.draw") >= 0, true);
+  assert.equal(html.indexOf('src="qrcode.js?v=1"') >= 0, true);
+  assert.equal(html.indexOf('src="invite-qr.js?v=1"') >= 0, true);
+  const help = "Text invite opens this computer's texting app (Phone Link on Windows). The QR code is the backup.";
+  assert.equal(html.indexOf(help) >= 0, true);
+  assert.equal(html.indexOf("invite-deskhelp") >= 0, true);
+  assert.equal(/\.invite-deskhelp\{display:none/.test(html), true);
+  assert.equal(/@media \(min-width:1024px\)\{\s*\.invite-deskhelp\{display:block/.test(html), true);
+  const qr = fs.readFileSync(path.join(__dirname, "qrcode.js"), "utf8");
+  assert.equal(qr.indexOf("Copyright (c) 2009 Kazuhiko Arase") >= 0, true);
+  assert.equal(qr.indexOf("MIT") >= 0, true);
 });
