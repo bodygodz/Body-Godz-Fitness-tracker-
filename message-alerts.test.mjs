@@ -1,0 +1,66 @@
+// Checks the pure logic of supabase/functions/notify-new-message.
+import test from "node:test";
+import assert from "node:assert";
+import * as L from "./supabase/functions/notify-new-message/logic.mjs";
+
+test("email escapes HTML and caps the preview near 300 chars", () => {
+  const body = "<script>alert(1)</script> & \"quotes\" " + "x".repeat(400);
+  const mail = L.buildEmail({ senderName: "Kita <b>", senderRole: "trainer", recipientName: "Nic", body });
+  assert.ok(!mail.html.includes("<script>"));
+  assert.ok(mail.html.includes("&lt;script&gt;"));
+  assert.ok(mail.html.includes("Kita &lt;b&gt;"));
+  assert.ok(mail.html.includes(L.PURPLE));
+  assert.ok(mail.html.includes('href="https://curlygurlfitness.app/#coach"'));
+  assert.ok(mail.html.includes("Curly Gurl Fitness"));
+  assert.strictEqual(mail.subject, "New message from Kita <b>");
+  assert.ok(L.preview(body).length <= 300);
+});
+
+test("recipient is the other side of the conversation", () => {
+  const c = { trainer_id: "t", client_id: "c" };
+  assert.deepStrictEqual(L.recipientFor(c, "t"), { id: "c", role: "client", senderRole: "trainer" });
+  assert.deepStrictEqual(L.recipientFor(c, "c"), { id: "t", role: "trainer", senderRole: "client" });
+  assert.strictEqual(L.recipientFor(c, "someone-else"), null);
+  assert.strictEqual(L.recipientFor(null, "t"), null);
+});
+
+test("missing name falls back to the role", () => {
+  assert.strictEqual(L.senderLabel("", "trainer"), "Your trainer");
+  assert.strictEqual(L.senderLabel(null, "client"), "Your client");
+});
+
+test("prefs default to on", () => {
+  assert.deepStrictEqual(L.channelsFor(undefined), { email: true, push: true });
+  assert.deepStrictEqual(L.channelsFor({ email_enabled: false, push_enabled: true }), { email: false, push: true });
+  assert.deepStrictEqual(L.channelsFor({ push_enabled: false }), { email: true, push: false });
+});
+
+test("push collapses per conversation", () => {
+  const id = "4d5c2a8e-1111-2222-3333-444455556666";
+  const p = L.pushPayload({ senderName: "Kita", senderRole: "trainer", body: "hello  there", conversationId: id });
+  assert.strictEqual(p.title, "Kita");
+  assert.strictEqual(p.body, "hello there");
+  assert.strictEqual(p.tag, "cgf-chat-" + id);
+  assert.strictEqual(p.url, L.CHAT_URL);
+  assert.strictEqual(L.pushTopic(id).length, 32);
+  assert.match(L.pushTopic(id), /^[A-Za-z0-9_-]+$/);
+});
+
+test("404 and 410 mean the phone unsubscribed", () => {
+  assert.ok(L.isGone(404) && L.isGone(410));
+  assert.ok(!L.isGone(429) && !L.isGone(500) && !L.isGone(201));
+});
+
+test("hook secret check is exact", () => {
+  assert.ok(L.sameSecret("abc", "abc"));
+  assert.ok(!L.sameSecret("abd", "abc"));
+  assert.ok(!L.sameSecret("", ""));
+});
+
+test("VAPID keys from a WebCrypto JWK", async () => {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const jwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+  const k = L.vapidFromJwk(jwk);
+  assert.strictEqual(Buffer.from(k.publicKey, "base64url").length, 65);
+  assert.strictEqual(Buffer.from(k.privateKey, "base64url").length, 32);
+});
