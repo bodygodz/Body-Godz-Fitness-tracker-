@@ -172,7 +172,7 @@ test("the invite card keeps copy and share and adds text plus a QR", function ()
   assert.equal(html.indexOf('id="inviteQr"') >= 0, true);
   assert.equal(html.indexOf("InviteQr.draw") >= 0, true);
   assert.equal(html.indexOf('src="qrcode.js?v=1"') >= 0, true);
-  assert.equal(html.indexOf('src="invite-qr.js?v=1"') >= 0, true);
+  assert.equal(html.indexOf('src="invite-qr.js?v=2"') >= 0, true);
   const help = "Text invite opens this computer's texting app (Phone Link on Windows). The QR code is the backup.";
   assert.equal(html.indexOf(help) >= 0, true);
   assert.equal(html.indexOf("invite-deskhelp") >= 0, true);
@@ -181,4 +181,33 @@ test("the invite card keeps copy and share and adds text plus a QR", function ()
   const qr = fs.readFileSync(path.join(__dirname, "qrcode.js"), "utf8");
   assert.equal(qr.indexOf("Copyright (c) 2009 Kazuhiko Arase") >= 0, true);
   assert.equal(qr.indexOf("MIT") >= 0, true);
+});
+
+test("quick invite is trainer-only and names the trainer on a scannable code", function () {
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const menu = html.slice(html.indexOf('id="trainerMenu"'), html.indexOf('id="menuFind"'));
+  assert.equal(menu.indexOf('id="menuQuickInvite"') >= 0, true);
+  assert.equal(menu.indexOf(">Quick invite<") >= 0, true);
+  assert.equal(html.indexOf('id="trainerMenu" hidden') >= 0, true);
+  assert.equal(/body:not\(\.trainer-bar\) #menuQuickInvite\{display:none !important\}/.test(html), true);
+  const open = html.slice(html.indexOf("async function openQuickInvite"), html.indexOf("function closeQuickInvite"));
+  assert.equal(open.indexOf("if(!signedInTrainer()) return;") >= 0, true);
+  assert.equal(open.indexOf('"Join your trainer " + name') >= 0, true);
+  const ensure = html.slice(html.indexOf("async function ensureQuickInviteCode"), html.indexOf("async function openQuickInvite"));
+  assert.equal(ensure.indexOf("mintInviteCode") >= 0, true);
+  assert.equal(html.indexOf('id="quickInviteName"') >= 0, true);
+  assert.equal(html.indexOf("Scan to join my training on Curly Gurl Fitness") >= 0, true);
+  assert.equal(html.indexOf('id="quickInviteCopy"') >= 0, true);
+  assert.equal(html.indexOf(">Copy link<") >= 0, true);
+  assert.equal(html.indexOf('id="quickInviteClose"') >= 0, true);
+  assert.equal(html.indexOf(">Close<") >= 0, true);
+  assert.equal(html.indexOf('level: "H"') >= 0, true);
+  assert.equal(html.indexOf('light: "#FFFFFF"') >= 0, true);
+  assert.equal(html.indexOf('dark: "#000000"') >= 0, true);
+  assert.equal(html.indexOf("drawCenterMark") >= 0, true);
+  assert.equal(html.indexOf("currentAvatar()") >= 0, true);
+  assert.equal(html.indexOf('color: "#8A7BB0"') >= 0, true);
+  const qr = fs.readFileSync(path.join(__dirname, "invite-qr.js"), "utf8");
+  assert.equal(qr.indexOf("drawCenterMark") >= 0, true);
+  assert.equal(qr.indexOf('level === "H"') >= 0, true);
 });
