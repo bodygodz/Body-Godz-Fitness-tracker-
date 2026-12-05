@@ -1755,7 +1755,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 .pickhit.gtile .name{color:var(--on-accent) !important}
 .pickhit.gtile .meta{color:rgba(255,255,255,.88) !important;white-space:normal}
 </style>
-<link rel="stylesheet" href="trainerize.css?v=7">
+<link rel="stylesheet" href="trainerize.css?v=8">
 <link rel="stylesheet" href="live-backdrop.css?v=7">
 <link rel="stylesheet" href="app-refresh.css?v=8">
 <link rel="stylesheet" href="theme.css?v=7">
@@ -1946,7 +1946,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
     <div class="streak" id="streak" aria-label="Streak"><span id="streakCount">0</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
     <div class="headside">
       <span id="roleChip" class="rolechip" hidden>Trainer</span>
-      <button type="button" class="bellbtn" id="noteBell" aria-label="Notifications" aria-expanded="false" aria-controls="noteDrop" hidden>
+      <button type="button" class="bellbtn" id="noteBell" aria-label="Notifications" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
         <span class="bellbadge" id="noteBadge" hidden>0</span>
       </button>
@@ -16636,25 +16636,9 @@ async function ensureNoteChannel(){
 if($("noteBell")) $("noteBell").onclick = () => {
   if(typeof closeMenu==="function") closeMenu();
   if(typeof closeTools==="function") closeTools();
+  if(typeof closeNoteDrop==="function") closeNoteDrop();
   if(document.body.classList.contains("welcome-on")){ showWelcome("login"); return; }
-  const drop = $("noteDrop");
-  if(!drop){ go("notifications"); return; }
-  const opening = drop.hidden;
-  if(!opening){ closeNoteDrop(); return; }
-  drop.hidden = false;
-  $("noteBell").setAttribute("aria-expanded", "true");
-  run(async ()=>{
-    try { await refreshTrainerActions(); } catch(e){}
-    const rows = await loadServerNotes();
-    if(rows===null && !(signedInTrainer() && trainerNoteItems.length)){
-      $("noteDropList").innerHTML = '<div class="empty">'+esc(window.NotifyFeed ? NotifyFeed.copy.notReady : "Notifications are not ready on the server yet.")+'</div>';
-      paintSharedBadges([]);
-      return;
-    }
-    await paintNoteDrop(rows || []);
-    paintServerBadge(rows || []);
-    if(rows) await markServerNotesRead(rows);
-  });
+  go("notifications");
 };
 function handleActionNoteClick(id){
   const item = (trainerNoteItems||[]).find(row=>row.id===id);
