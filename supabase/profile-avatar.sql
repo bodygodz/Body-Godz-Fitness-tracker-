@@ -1,7 +1,6 @@
--- Profile photo for the header bubble.
--- The app already saves a compressed data URL per account in local storage
--- (curlyGirlFitness.avatar.v1). When this column exists, it also writes that
--- same photo to profiles.avatar_url.
--- Safe to run more than once.
+-- Profile photo column. Storage, folder policies, and the column grant
+-- are in supabase/avatar-storage.sql. Run that file. This statement only
+-- adds the column and is safe to run more than once.
+-- This file has not been applied from the app.
 
 alter table public.profiles add column if not exists avatar_url text not null default '';

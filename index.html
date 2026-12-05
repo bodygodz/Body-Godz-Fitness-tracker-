@@ -15,7 +15,7 @@
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
-    navigator.serviceWorker.register("sw.js?v=3");
+    navigator.serviceWorker.register("sw.js?v=4");
   });
 }
 </script>
@@ -1728,10 +1728,34 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 .pickhit.gtile .name{color:var(--on-accent) !important}
 .pickhit.gtile .meta{color:rgba(255,255,255,.88) !important;white-space:normal}
 </style>
-<link rel="stylesheet" href="trainerize.css">
+<link rel="stylesheet" href="trainerize.css?v=2">
 <link rel="stylesheet" href="live-backdrop.css">
 <link rel="stylesheet" href="app-refresh.css">
 <link rel="stylesheet" href="theme.css">
+<style id="profile-bubbles">
+.pbubble{display:inline-grid;place-items:center;border-radius:50%;overflow:hidden;flex:none;background:var(--btn);color:#FFFFFF;border:2px solid var(--accent);font:700 14px/1 var(--font);padding:0;box-sizing:border-box}
+.pbubble img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.pbubble.pbubble-initials{color:#FFFFFF !important;background:var(--btn) !important}
+#avatarPreviewWrap{width:96px;height:96px;margin:8px auto 12px;font-size:28px}
+#setAvatarBtn{width:72px;height:72px;font-size:22px;cursor:pointer}
+#avatarMsg[hidden]{display:none !important}
+.mytrainer-head{display:flex;align-items:center;gap:12px;margin:0 0 8px}
+.mytrainer-head h2,.mytrainer-head p{margin:0}
+.mytrainer-head p{margin-top:2px}
+.tz-cname{display:flex;align-items:center;gap:8px;min-width:0}
+.tz-cname b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bubblehead{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.bubble .who{margin:0}
+.notedrop button.noteline,#page-notifications .noterow.noteline{display:flex !important;align-items:center;gap:10px;text-align:left}
+.notecopy{flex:1;min-width:0;text-align:left}
+.notecopy b,.notecopy small{display:block}
+#page-overview .ovface .pbubble{width:100% !important;height:100% !important;border:0}
+#page-overview .ovact button.ovactrow,button.tz-tract.ovactrow{display:flex !important;align-items:center;gap:10px;text-align:left}
+.ovactcopy{flex:1;min-width:0}
+.ovactcopy b,.ovactcopy span{display:block}
+.tz-avatar-btn{padding:0;border:0;background:transparent;border-radius:50%}
+.tz-avatar-btn .pbubble{width:104px;height:104px;font-size:32px;border-width:4px}
+</style>
 <link rel="stylesheet" href="marketing-chrome.css?v=1">
 </head>
 <body class="welcome-on front-on">
@@ -1903,8 +1927,9 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
         <p class="notedrop-title">Notifications</p>
         <div id="noteDropList"></div>
       </div>
-      <button type="button" class="profilebtn" id="profileBtn" aria-label="Profile" aria-haspopup="dialog">
-        <img class="profilepic" id="profilePic" src="images/default-avatar.png" alt="">
+      <button type="button" class="profilebtn" id="profileBtn" aria-label="Profile photo" aria-haspopup="dialog">
+        <img class="profilepic" id="profilePic" alt="" hidden>
+        <span class="pbubble pbubble-initials" id="profileInitials" hidden></span>
         <span class="tz-person" id="profileFallback" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5.2 19.2c1.3-3.2 3.4-4.8 6.8-4.8s5.5 1.6 6.8 4.8"/></svg></span>
       </button>
       <button type="button" class="btn-ghost headlogin" id="headLogin">Log in</button>
@@ -2410,8 +2435,13 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <section class="page" id="page-mytrainer">
   <div class="card">
     <p class="note" id="myTrainerRole">You are signed in as a client.</p>
-    <h2>My Trainer</h2>
-    <p id="myTrainerName">Looking up your trainer…</p>
+    <div class="mytrainer-head">
+      <span id="myTrainerFace"></span>
+      <div>
+        <h2>My Trainer</h2>
+        <p id="myTrainerName">Looking up your trainer…</p>
+      </div>
+    </div>
     <p class="note" id="myTrainerNote"></p>
     <div id="myTrainerJoin">
       <div class="field"><label class="f" for="myTrainerCode">Invite code</label><input id="myTrainerCode" maxlength="12" autocapitalize="characters" autocomplete="off" placeholder="From your trainer"></div>
@@ -3174,7 +3204,10 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   <form class="card" id="setProfileCard">
     <h2>Edit profile</h2>
     <div class="setavatar">
-      <img id="setAvatar" src="images/default-avatar.png" alt="Profile photo">
+      <button type="button" class="pbubble pbubble-lg" id="setAvatarBtn" aria-label="Profile photo">
+        <img id="setAvatar" alt="" hidden>
+        <span class="pbubble-initials" id="setAvatarInitials"></span>
+      </button>
       <div class="grow">
         <button type="button" class="full" id="setAvatarChange">Change photo</button>
         <button type="button" class="full" id="setAvatarRemove">Remove photo</button>
@@ -3824,10 +3857,17 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       <h2 id="avatarTitle">Profile photo</h2>
       <button type="button" class="sm ghost" id="avatarClose">Done</button>
     </div>
-    <img id="avatarPreview" src="images/default-avatar.png" alt="Profile photo">
-    <button type="button" class="primary full" id="avatarChange">Change photo</button>
+    <div class="pbubble pbubble-lg" id="avatarPreviewWrap">
+      <img id="avatarPreview" alt="" hidden>
+      <span class="pbubble-initials" id="avatarPreviewInitials"></span>
+    </div>
+    <p class="note" id="avatarMsg" hidden></p>
+    <button type="button" class="primary full" id="avatarCam">Take photo</button>
+    <button type="button" class="full" id="avatarChange">Choose photo</button>
     <button type="button" class="full" id="avatarRemove">Remove photo</button>
-    <input id="avatarFile" type="file" accept="image/*" hidden>
+    <button type="button" class="full" id="avatarProfile">Open profile</button>
+    <input id="avatarCamFile" type="file" accept="image/*" capture="user" hidden>
+    <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden>
   </div>
 </div>
 
@@ -3841,6 +3881,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 <script src="direct-chat.js"></script>
 <script src="notify-feed.js"></script>
 <script src="account-sync.js"></script>
+<script src="avatar.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -5298,15 +5339,40 @@ function greetingName(){
   const first = full.split(/\s+/).filter(Boolean)[0] || full;
   return first.charAt(0).toUpperCase()+first.slice(1);
 }
-function paintHeaderAvatar(){
-  const img = $("profilePic");
-  const fb = $("profileFallback");
-  if(!img) return;
+function profileDisplayName(){
+  const auth = currentAuth();
+  const account = auth ? accountForAuth(auth) : null;
+  if(account && String(account.name||"").trim()) return String(account.name).trim();
+  const greet = greetingName();
+  return greet && greet!=="there" ? greet : "";
+}
+function faceHtml(name, url, size){
+  if(!window.Avatar) return "";
+  const photo = Avatar.isPhoto(url) ? url : "";
+  return Avatar.bubbleHtml({name:name, url:photo, size:size||36});
+}
+function paintFace(img, initials, name){
+  if(!img && !initials) return;
   const src = currentAvatar();
-  const stock = !src || src.indexOf("default-avatar.png")>=0;
-  if(!stock && img.getAttribute("src")!==src) img.src = src;
-  img.hidden = stock;
-  if(fb) fb.hidden = !stock;
+  const photo = window.Avatar ? Avatar.isPhoto(src) : !!(src && src.indexOf("default-avatar.png")<0);
+  if(img){
+    img.hidden = !photo;
+    if(photo && img.getAttribute("src")!==src) img.src = src;
+  }
+  if(initials){
+    initials.hidden = !!photo;
+    initials.textContent = window.Avatar ? Avatar.initials(name||"") : "";
+  }
+}
+function paintHeaderAvatar(){
+  paintFace($("profilePic"), $("profileInitials"), profileDisplayName());
+  paintFace($("setAvatar"), $("setAvatarInitials"), profileDisplayName());
+  paintFace($("avatarPreview"), $("avatarPreviewInitials"), profileDisplayName());
+  const bubble = $("bubblePreview");
+  if(bubble){
+    const src = currentAvatar();
+    if(window.Avatar && Avatar.isPhoto(src)) bubble.src = src;
+  }
 }
 function ordinalDate(ds){
   const d = parseYmd(ds);
@@ -9093,13 +9159,9 @@ $("setProfileCard").onsubmit = (e) => {
   settingsMsg("setProfileMsg", "Profile saved");
   toast("Profile saved");
 };
-$("setAvatarChange").onclick = () => $("avatarFile").click();
-$("setAvatarRemove").onclick = () => {
-  if(!currentAuth()) return;
-  writeAvatar("");
-  settingsMsg("setProfileMsg", "Photo removed");
-  toast("Photo removed");
-};
+$("setAvatarChange").onclick = () => openAvatarSheet();
+if($("setAvatarBtn")) $("setAvatarBtn").onclick = () => openAvatarSheet();
+$("setAvatarRemove").onclick = () => { removeAvatar(); };
 $("setPassCard").onsubmit = (e) => {
   e.preventDefault();
   const next = $("setPass").value;
@@ -10373,6 +10435,7 @@ async function loadAccountPair(id){
   } catch(e){
     if(!(e && e.code==="missing")) throw e;
   }
+  await hydrateAvatars([trainerId, clientId]);
   return {
     id:"acct:"+clientId, accountChat:true, conversationId:conversationId, trainerId:trainerId, clientAccountId:clientId,
     inviteCode:"", clientName:clientName, trainerName:trainerName,
@@ -10994,8 +11057,12 @@ function paintMessages(list){
   if(!rows.length){ box.innerHTML = '<div class="empty">No messages yet.</div>'; return; }
   box.innerHTML = rows.map(m=>{
     const mine = m.sender===ID.role;
-    const who = mine ? "You" : (m.sender==="trainer" ? "Trainer" : ((openPair && openPair.clientName) || "Client"));
-    return '<div class="bubble'+(mine?' me':'')+'"><div class="who">'+esc(who)+'</div>'+esc(m.body)+'</div>';
+    const pair = openPair || {};
+    const who = mine ? "You" : (m.sender==="trainer" ? (pair.trainerName || "Trainer") : (pair.clientName || "Client"));
+    const otherId = m.sender==="trainer" ? pair.trainerId : (pair.clientAccountId || accountClientId(pair.id));
+    const faceName = mine ? (profileDisplayName() || "You") : who;
+    const faceUrl = mine ? currentAvatar() : avatarUrlFor(otherId);
+    return '<div class="bubble'+(mine?' me':'')+'"><div class="bubblehead">'+faceHtml(faceName, faceUrl, 28)+'<div class="who">'+esc(who)+'</div></div>'+esc(m.body)+'</div>';
   }).join("");
   if(nearBottom) box.scrollTop = box.scrollHeight;
 }
@@ -11501,13 +11568,13 @@ function paintOverviewChrome(){
   $("ovTabActivity").setAttribute("aria-selected", onOverview ? "false" : "true");
 }
 function personButton(p){
-  const photo = p.photo ? '<img alt="" src="'+esc(p.photo)+'">' : "";
-  return '<button type="button" class="ovperson" data-overview="'+esc(p.id)+'">'+photo+"<span>"+esc(p.name)+"</span></button>";
+  const url = avatarUrlFor(accountClientId(p.id));
+  return '<button type="button" class="ovperson" data-overview="'+esc(p.id)+'">'+faceHtml(p.name, url, 40)+"<span>"+esc(p.name)+"</span></button>";
 }
 function groupFaces(people){
-  const shown = people.filter(p=>p.photo).slice(0, OV_FACE_MAX);
+  const shown = people.slice(0, OV_FACE_MAX);
   const extra = people.length - shown.length;
-  const faces = shown.map(p=>'<button type="button" class="ovface" data-overview="'+esc(p.id)+'" aria-label="'+esc(p.name)+'"><img alt="" src="'+esc(p.photo)+'"></button>').join("");
+  const faces = shown.map(p=>'<button type="button" class="ovface" data-overview="'+esc(p.id)+'" aria-label="'+esc(p.name)+'">'+faceHtml(p.name, avatarUrlFor(accountClientId(p.id)), 40)+"</button>").join("");
   const more = extra>0 ? '<span class="ovmore">+'+extra+"</span>" : "";
   return faces || more ? '<div class="ovfaces">'+faces+more+"</div>" : "";
 }
@@ -11570,7 +11637,7 @@ function paintActivity(people){
     box.innerHTML = '<p class="ovempty">No saved activity yet.</p>';
     return;
   }
-  box.innerHTML = '<div class="ovact">'+items.map(item=>'<button type="button" data-overview="'+esc(item.id)+'"><b>'+esc(item.title)+'</b><span>'+esc(item.meta)+'</span></button>').join("")+"</div>";
+  box.innerHTML = '<div class="ovact">'+items.map(item=>'<button type="button" class="ovactrow" data-overview="'+esc(item.id)+'">'+faceHtml(item.title, avatarUrlFor(accountClientId(item.id)), 32)+'<span class="ovactcopy"><b>'+esc(item.title)+'</b><span>'+esc(item.meta)+'</span></span></button>').join("")+"</div>";
 }
 function paintOverviewBody(people, status){
   const box = $("ovGroups");
@@ -11612,6 +11679,8 @@ async function paintOverview(){
     return;
   }
   const pairs = await Link.pairsForTrainer();
+  if(token!==overviewPaintToken) return;
+  await hydrateAvatars(pairs.map(p => accountClientId(p && p.id)));
   if(token!==overviewPaintToken) return;
   const packed = await overviewLogs();
   if(token!==overviewPaintToken) return;
@@ -11676,7 +11745,9 @@ function clientGroupHtml(id, pairs){
     const list = people.length
       ? '<div class="tz-ctable"><span>Name</span><span>Program</span><span>Phase</span></div>'+people.map(p=>{
           const parts = clientProgramParts(p);
-          return '<div class="tz-client"><div class="tz-crowline"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><b>'+esc(p.clientName||"Client")+'</b><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><button type="button" class="tz-cremove" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'" aria-label="Remove '+esc(p.clientName||"this client")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>Remove</button></div><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button>'+(String(p.id||"").indexOf("acct:")===0 ? '<button type="button" data-cgact="view" data-cgid="'+esc(p.id)+'">View as '+esc(p.clientName||"client")+'</button>' : "")+'</div></div>';
+          const clientId = accountClientId(p.id);
+          const clientFace = faceHtml(p.clientName||"Client", avatarUrlFor(clientId), 36);
+          return '<div class="tz-client"><div class="tz-crowline"><button type="button" class="tz-crow" data-cgopen="'+esc(p.id)+'"><span class="tz-cname">'+clientFace+'<b>'+esc(p.clientName||"Client")+'</b></span><span>'+esc(parts.program)+'</span><span>'+esc(parts.phase)+'</span></button><button type="button" class="tz-cremove" data-cgremove="'+esc(p.id)+'" data-cgname="'+esc(p.clientName||"this client")+'" aria-label="Remove '+esc(p.clientName||"this client")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M9 7V5h6v2M8 7l1 12h6l1-12"/></svg>Remove</button></div><div class="tz-cacts"><button type="button" data-cgact="dash" data-cgid="'+esc(p.id)+'">Dash</button><button type="button" data-cgact="goals" data-cgid="'+esc(p.id)+'">Goals</button><button type="button" data-cgact="program" data-cgid="'+esc(p.id)+'">Training program</button><button type="button" data-cgact="meals" data-cgid="'+esc(p.id)+'">Meal plan</button><button type="button" data-cgact="calendar" data-cgid="'+esc(p.id)+'">Calendar</button><button type="button" data-cgact="progress" data-cgid="'+esc(p.id)+'">Progress</button>'+(String(p.id||"").indexOf("acct:")===0 ? '<button type="button" data-cgact="view" data-cgid="'+esc(p.id)+'">View as '+esc(p.clientName||"client")+'</button>' : "")+'</div></div>';
         }).join("")
       : '<p class="cgempty">No clients here yet.<button type="button" class="primary emptyact" data-cgadd>Add a client</button></p>';
     panel = '<div class="cgpanel">'+extra+list+'</div>';
@@ -11699,6 +11770,8 @@ async function paintClientGroups(){
     const key = String(p && p.clientName || "").trim().toLowerCase();
     p._log = key && packed && packed.byName ? packed.byName[key] : null;
   });
+  if(currentTab!=="clients" || !signedInTrainer()) return;
+  await hydrateAvatars(pairs.map(p => accountClientId(p && p.id)));
   if(currentTab!=="clients" || !signedInTrainer()) return;
   if(CLIENT_GROUP_ORDER.indexOf(clientGroupId)<0) clientGroupId = "coaching";
   box.innerHTML = CLIENT_GROUP_ORDER.map(id=>clientGroupHtml(id, pairs)).join("");
@@ -11738,6 +11811,7 @@ function renderClientGroups(){
 async function loadMyTrainer(){
   if(!clientView()) return null;
   let name = "";
+  let trainerId = "";
   let connected = false;
   const local = demoLoad().pairs.find(p => p && p.clientDevice && p.clientDevice===ID.deviceId);
   if(local){
@@ -11755,6 +11829,10 @@ async function loadMyTrainer(){
           const rows = await sbAuth("profiles?id=eq."+encodeURIComponent(tid)+"&select=name");
           const profileName = rows && rows[0] && rows[0].name ? String(rows[0].name).trim() : "";
           if(profileName) name = profileName;
+          await hydrateAvatars([tid]);
+          trainerId = String(tid);
+          const known = knownAvatars[tid];
+          if(known && known.name) name = known.name;
         }
       }
     } catch(e){}
@@ -11765,11 +11843,13 @@ async function loadMyTrainer(){
       if(pair && (pair.clientDevice===ID.deviceId || pair.trainerName)){
         connected = true;
         if(!name) name = String(pair.trainerName || "").trim();
+        if(!trainerId && pair.trainerId) trainerId = String(pair.trainerId);
       }
     } catch(e){}
   }
   if(!connected) return null;
-  return {name: name || "Your trainer"};
+  if(trainerId) await hydrateAvatars([trainerId]);
+  return {name: name || "Your trainer", trainerId: trainerId};
 }
 async function paintMyTrainer(){
   const nameEl = $("myTrainerName");
@@ -11779,13 +11859,16 @@ async function paintMyTrainer(){
   if(!nameEl || !clientView()) return;
   const info = await loadMyTrainer();
   if(currentTab!=="mytrainer" || !clientView()) return;
+  const face = $("myTrainerFace");
   if(info){
     nameEl.textContent = info.name;
+    if(face) face.innerHTML = faceHtml(info.name, avatarUrlFor(info.trainerId), 56);
     if(noteEl) noteEl.textContent = "This is the trainer connected to your account.";
     if(join) join.hidden = true;
     if(chat) chat.hidden = false;
     return;
   }
+  if(face) face.innerHTML = "";
   nameEl.textContent = "Connect with your trainer first";
   if(noteEl) noteEl.textContent = window.DirectChat ? DirectChat.copy.connectFirst : "Enter the invite code your trainer sent. Joining connects only your account.";
   if(join) join.hidden = false;
@@ -11810,7 +11893,7 @@ function trainerHomeHtml(people){
   }).join("");
   const items = activityItems(people).slice(0, 12);
   const feed = items.length
-    ? items.map(item=>'<button type="button" class="tz-tract" data-overview="'+esc(item.id)+'"><b>'+esc(item.title)+'</b><span>'+esc(item.meta)+'</span></button>').join("")
+    ? items.map(item=>'<button type="button" class="tz-tract ovactrow" data-overview="'+esc(item.id)+'">'+faceHtml(item.title, avatarUrlFor(accountClientId(item.id)), 32)+'<span class="ovactcopy"><b>'+esc(item.title)+'</b><span>'+esc(item.meta)+'</span></span></button>').join("")
     : '<p class="tz-dashempty">No recent activity yet.</p>';
   return '<section class="tz-dash"><h2>We\'ve auto-tagged your clients based on their needs.</h2><div class="tz-needs">'+needs+'</div><div class="tz-dashlinks"><button type="button" data-trclients="1">View all clients</button><button type="button" data-trauto="1">Set up auto messages</button></div><h3>Recent activities</h3>'+feed+'</section>';
 }
@@ -12043,12 +12126,10 @@ async function paintClientFile(){
   const workouts = log && log.workouts && typeof log.workouts==="object" ? log.workouts : {};
   const goals = savedGoals(log);
   const file = readClientFile(pair.id);
-  const photo = pickClientPhoto(pair);
   const who = pair.clientName || "Client";
-  const initials = who.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w.charAt(0)).join("").toUpperCase() || "C";
-  $("cfPhoto").innerHTML = photo
-    ? '<img alt="'+esc(who+" progress photo")+'" src="'+photo+'">'
-    : '<span class="cfinitials">'+esc(initials)+'</span>';
+  const clientId = accountClientId(pair.id) || pair.clientAccountId || "";
+  await hydrateAvatars([clientId]);
+  $("cfPhoto").innerHTML = faceHtml(who, avatarUrlFor(clientId), 72) || '<span class="cfinitials">'+esc(who.charAt(0).toUpperCase() || "C")+'</span>';
   if(!cfEditing){
     $("cfName").hidden = false;
     $("cfEdit").hidden = false;
@@ -12644,6 +12725,7 @@ if($("quickInviteCopy")) $("quickInviteCopy").onclick = () => {
 };
 document.addEventListener("keydown", (e) => {
   if(e.key!=="Escape") return;
+  if($("avatarSheet") && $("avatarSheet").style.display==="flex"){ closeAvatarSheet(); return; }
   const sheet = $("quickInvite");
   if(!sheet || sheet.hidden) return;
   closeQuickInvite();
@@ -15484,7 +15566,9 @@ function youHtml(view){
         if(window.PersonTools && window.PersonTools.exerciseTrack(ex)!=="lift" && exState(logged, ex.id).checked) cardio++;
       });
     });
-    return '<div class="tz-profile"><img class="tz-avatar" src="'+esc(currentAvatar())+'" alt=""><h2>'+esc(greetingName())+'</h2><div class="tz-stats"><div><small>Total workouts</small><b>'+workouts+'</b></div><div><small>Total cardio</small><b>'+cardio+'</b></div></div><button type="button" class="tz-disclosure" data-avatar="1">Change photo</button></div><div class="tz-account"><p class="tz-kicker">MY ACCOUNT</p><button type="button" class="tz-row" data-openmenu="1"><b>Menu</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="coach"><b>Coach</b><span class="chev"></span></button><button type="button" class="tz-row" data-openplan="1"><b>Plan chat</b><span class="chev"></span></button><button type="button" class="tz-row" data-libopen="exercises"><b>Exercise library</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="videos"><b>Videos</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="sessions"><b>Sessions</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="events"><b>Events</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="settings"><b>Settings</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="notifications"><b>Notifications</b><span class="chev"></span></button></div>';
+    const photoUrl = window.Avatar && Avatar.isPhoto(currentAvatar()) ? currentAvatar() : "";
+    const face = '<button type="button" class="tz-avatar-btn" data-avatar="1" aria-label="Profile photo">'+faceHtml(name, photoUrl, 104)+'</button>';
+    return '<div class="tz-profile">'+face+'<h2>'+esc(greetingName())+'</h2><div class="tz-stats"><div><small>Total workouts</small><b>'+workouts+'</b></div><div><small>Total cardio</small><b>'+cardio+'</b></div></div><button type="button" class="tz-disclosure" data-avatar="1">Change photo</button></div><div class="tz-account"><p class="tz-kicker">MY ACCOUNT</p><button type="button" class="tz-row" data-openmenu="1"><b>Menu</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="coach"><b>Coach</b><span class="chev"></span></button><button type="button" class="tz-row" data-openplan="1"><b>Plan chat</b><span class="chev"></span></button><button type="button" class="tz-row" data-libopen="exercises"><b>Exercise library</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="videos"><b>Videos</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="sessions"><b>Sessions</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="events"><b>Events</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="settings"><b>Settings</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="notifications"><b>Notifications</b><span class="chev"></span></button></div>';
   }
   if(view==="premium") return '<div class="card"><p>Premium is not open yet. There is nothing to buy.</p></div>';
   if(view==="profile"){
@@ -16038,21 +16122,21 @@ async function gatherNotices(){
       }
       const name = full.clientName || "A client";
       if(full.clientDevice){
-        items.push({id:"join:"+full.id, title:name+" joined", body:"They used your invite", at:Number(full.joinedAt)||Number(full.createdAt)||0, go:"client", pairId:full.id});
+        items.push({id:"join:"+full.id, title:name+" joined", body:"They used your invite", at:Number(full.joinedAt)||Number(full.createdAt)||0, go:"client", pairId:full.id, who:name, actorId:accountClientId(full.id)});
       }
       (full.weighIns||[]).forEach(w=>{
         if(!w || !(Number(w.weight)>0)) return;
         const at = Number(w.createdAt) || (/^\d{4}-\d{2}-\d{2}$/.test(String(w.date||"")) ? parseYmd(w.date).getTime() : 0);
-        items.push({id:"wt:"+full.id+":"+(w.id||w.date), title:name+" logged a weight", body:r1(w.weight)+" lb"+(w.date?" · "+fmtDate(w.date):""), at:at, go:"client", pairId:full.id});
+        items.push({id:"wt:"+full.id+":"+(w.id||w.date), title:name+" logged a weight", body:r1(w.weight)+" lb"+(w.date?" · "+fmtDate(w.date):""), at:at, go:"client", pairId:full.id, who:name, actorId:accountClientId(full.id)});
       });
       (full.checkins||[]).forEach(c=>{
         if(!checkinAnswered(c)) return;
         const at = Number(c.createdAt) || (/^\d{4}-\d{2}-\d{2}$/.test(String(c.date||"")) ? parseYmd(c.date).getTime() : 0);
-        items.push({id:"cin:"+full.id+":"+(c.id||c.date), title:name+" sent a check-in", body:c.date?fmtDate(c.date):"Check-in", at:at, go:"client", pairId:full.id});
+        items.push({id:"cin:"+full.id+":"+(c.id||c.date), title:name+" sent a check-in", body:c.date?fmtDate(c.date):"Check-in", at:at, go:"client", pairId:full.id, who:name, actorId:accountClientId(full.id)});
       });
       (full.activity||[]).forEach(a=>{
         if(!a || a.kind!=="workout") return;
-        items.push({id:"act:"+full.id+":"+a.id, title:name+" logged a workout", body:a.title||"Workout", at:Number(a.at)||0, go:"client", pairId:full.id});
+        items.push({id:"act:"+full.id+":"+a.id, title:name+" logged a workout", body:a.title||"Workout", at:Number(a.at)||0, go:"client", pairId:full.id, who:name, actorId:accountClientId(full.id)});
       });
     }
     try {
@@ -16061,7 +16145,7 @@ async function gatherNotices(){
         const workouts = row.workouts && typeof row.workouts==="object" ? row.workouts : {};
         Object.keys(workouts).forEach(date=>{
           if(!/^\d{4}-\d{2}-\d{2}$/.test(date) || !workoutEntryComplete(workouts[date])) return;
-          items.push({id:"log:"+(row.owner_id||"")+":"+date, title:(row.name||"A client")+" logged a workout", body:fmtDate(date), at:parseYmd(date).getTime(), go:"clients"});
+          items.push({id:"log:"+(row.owner_id||"")+":"+date, title:(row.name||"A client")+" logged a workout", body:fmtDate(date), at:parseYmd(date).getTime(), go:"clients", who:row.name||"A client", actorId:row.owner_id||""});
         });
       });
     } catch(e){}
@@ -16087,6 +16171,7 @@ async function gatherNotices(){
       items.push({id:"due:"+week, title:"Check-in is due", body:"Send this week's check-in", at:parseYmd(week).getTime()+8*60*60000, go:"checkin"});
     }
   }
+  await hydrateAvatars(items.map(n => n && (n.actorId || accountClientId(n.pairId))));
   const seen = {};
   const read = noteReadMap();
   return items.filter(n=>{
@@ -16115,7 +16200,11 @@ function paintNoteList(list){
     host.innerHTML = '<div class="empty"><p class="empty__body">Nothing new right now. Today\'s plans and client updates will show up here.</p></div>';
     return;
   }
-  host.innerHTML = list.map(n=>'<button type="button" class="noterow'+(n.unread?" unread":"")+'" data-note="'+esc(n.id)+'"><b>'+esc(n.title)+'</b><small>'+esc(n.body)+'</small><small>'+esc(noteWhen(n.at))+'</small></button>').join("");
+  host.innerHTML = list.map(n=>{
+    const who = n.who || n.title || "";
+    const url = avatarUrlFor(n.actorId || accountClientId(n.pairId));
+    return '<button type="button" class="noterow noteline'+(n.unread?" unread":"")+'" data-note="'+esc(n.id)+'">'+faceHtml(who, url, 36)+'<span class="notecopy"><b>'+esc(n.title)+'</b><small>'+esc(n.body)+'</small><small>'+esc(noteWhen(n.at))+'</small></span></button>';
+  }).join("");
 }
 function paintNoteBadge(list){
   const n = (list||[]).filter(item=>item.unread).length;
@@ -16183,7 +16272,7 @@ function paintServerBadge(rows){
   }
   if(btn) btn.setAttribute("aria-label", n ? "Notifications, "+n+" unread" : "Notifications");
 }
-function paintNoteDrop(rows){
+async function paintNoteDrop(rows){
   const host = $("noteDropList");
   if(!host) return;
   serverNotes = rows || [];
@@ -16192,9 +16281,12 @@ function paintNoteDrop(rows){
     host.innerHTML = '<div class="empty">'+esc(empty)+'</div>';
     return;
   }
+  await hydrateAvatars(serverNotes.map(row => row && row.actor_id));
   host.innerHTML = serverNotes.map(row=>{
     const when = row.created_at ? fmtVideoWhen(Date.parse(row.created_at)||0) : "";
-    return '<button type="button" class="'+(row.read_at?"":"unread")+'" data-server-note="'+esc(row.id)+'"><b>'+esc(row.title||"Notification")+'</b><small>'+esc(row.body||"")+'</small>'+(when?'<small>'+esc(when)+'</small>':"")+'</button>';
+    const known = row.actor_id && knownAvatars[row.actor_id];
+    const who = known && known.name ? known.name : (row.title || "Notification");
+    return '<button type="button" class="noteline '+(row.read_at?"":"unread")+'" data-server-note="'+esc(row.id)+'">'+faceHtml(who, avatarUrlFor(row.actor_id), 36)+'<span class="notecopy"><b>'+esc(row.title||"Notification")+'</b><small>'+esc(row.body||"")+'</small>'+(when?'<small>'+esc(when)+'</small>':"")+'</span></button>';
   }).join("") + '<button type="button" data-server-note="activity">Today\'s activity</button>';
 }
 async function loadServerNotes(){
@@ -16219,7 +16311,7 @@ async function refreshServerNotes(){
     return;
   }
   paintServerBadge(rows);
-  if($("noteDrop") && !$("noteDrop").hidden) paintNoteDrop(rows);
+  if($("noteDrop") && !$("noteDrop").hidden) await paintNoteDrop(rows);
 }
 async function markServerNotesRead(rows){
   const ids = (rows||[]).filter(row=>row && !row.read_at && row.id).map(row=>row.id);
@@ -16290,7 +16382,7 @@ if($("noteBell")) $("noteBell").onclick = () => {
       $("noteDropList").innerHTML = '<div class="empty">'+esc(window.NotifyFeed ? NotifyFeed.copy.notReady : "Notifications are not ready on the server yet.")+'</div>';
       return;
     }
-    paintNoteDrop(rows);
+    await paintNoteDrop(rows);
     paintServerBadge(rows);
     await markServerNotesRead(rows);
   });
@@ -16493,6 +16585,7 @@ const MEMBER_LOOKS = {purple:"#3A0D5C", plum:"#3A0D5C", rose:"#3A0D5C", night:"#
 const BUBBLE_FALLBACK = "images/default-avatar.png";
 const AVATAR_KEY = "curlyGirlFitness.avatar.v1";
 let avatarPullStarted = false;
+let avatarGeneration = 0;
 function avatarOwnerKey(){
   const auth = typeof currentAuth==="function" ? currentAuth() : null;
   if(auth && auth.email) return String(auth.email).toLowerCase()+":"+(auth.role||"account");
@@ -16501,7 +16594,7 @@ function avatarOwnerKey(){
   return "device:"+device;
 }
 function avatarSrcOk(value){
-  return typeof value==="string" && (value.indexOf("data:image/")===0 || /^https?:\/\//.test(value));
+  return window.Avatar ? Avatar.isPhoto(value) : (typeof value==="string" && /^https?:\/\//.test(value));
 }
 function storedAvatar(){
   const bag = readStore(localStorage, AVATAR_KEY);
@@ -16514,47 +16607,156 @@ function storedAvatar(){
 function currentAvatar(){
   return storedAvatar() || BUBBLE_FALLBACK;
 }
-function writeAvatar(dataUrl, push){
+const knownAvatars = {};
+let avatarColumnMissing = false;
+let avatarBusy = false;
+function avatarUrlFor(id){
+  const row = id && knownAvatars[id];
+  return row && row.url ? row.url : "";
+}
+async function hydrateAvatars(ids){
+  if(avatarColumnMissing || typeof authKeyReady!=="function" || !authKeyReady()) return;
+  const want = [];
+  (ids||[]).forEach(id=>{
+    const key = String(id||"").trim();
+    if(!key || knownAvatars[key] || want.indexOf(key)>=0) return;
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) return;
+    want.push(key);
+  });
+  if(!want.length) return;
+  try {
+    const rows = await sbAuth("profiles?id=in.("+want.join(",")+")&select=id,name,avatar_url");
+    (Array.isArray(rows) ? rows : []).forEach(row=>{
+      if(!row || !row.id) return;
+      knownAvatars[row.id] = {
+        name: String(row.name||"").trim(),
+        url: window.Avatar && Avatar.isPhoto(row.avatar_url) ? row.avatar_url : ""
+      };
+    });
+    want.forEach(id=>{ if(!knownAvatars[id]) knownAvatars[id] = {name:"", url:""}; });
+  } catch(e){
+    const msg = String(e && e.message || "");
+    if(/avatar_url/i.test(msg) && /column|schema|could not find|does not exist/i.test(msg)) avatarColumnMissing = true;
+  }
+}
+function writeAvatar(url){
+  avatarGeneration += 1;
   const raw = readStore(localStorage, AVATAR_KEY);
   const bag = raw && typeof raw==="object" && !Array.isArray(raw) ? raw : {};
   const key = avatarOwnerKey();
   if(!key) return;
-  if(avatarSrcOk(dataUrl)) bag[key] = dataUrl;
+  const keep = avatarSrcOk(url) ? url : "";
+  if(keep) bag[key] = keep;
   else delete bag[key];
   try { localStorage.setItem(AVATAR_KEY, JSON.stringify(bag)); }
-  catch(e){ throw new Error("That photo is too large for this phone"); }
-  if(typeof memberCanStyle==="function" && memberCanStyle()){
-    try { writeMyLook({bubble: avatarSrcOk(dataUrl) ? dataUrl : ""}); }
-    catch(e){}
+  catch(e){
+    if(String(url||"").indexOf("data:")===0) return;
+    throw new Error("That photo is too large for this phone");
+  }
+  if(keep.indexOf("data:")!==0 && typeof memberCanStyle==="function" && memberCanStyle()){
+    try { writeMyLook({bubble:""}); } catch(err){}
   }
   applyMemberLook();
-  if($("avatarPreview")) $("avatarPreview").src = currentAvatar();
-  if($("bubblePreview")) $("bubblePreview").src = currentAvatar();
-  if(push!==false) pushAvatar(avatarSrcOk(dataUrl) ? dataUrl : "");
 }
-function pushAvatar(dataUrl){
-  Promise.resolve().then(()=>pushAvatarAsync(dataUrl)).catch(()=>{});
+function avatarStorageMessage(status, text){
+  const body = String(text||"");
+  if(status===404 || /bucket|not found/i.test(body)) return "Photo could not be saved. The avatars storage setup still needs to be run in Supabase.";
+  if(status===401 || status===403) return "Photo could not be saved. Sign in again, then retry.";
+  if(status===413) return "That photo is still too large after cropping.";
+  return "Could not save that photo.";
 }
-async function pushAvatarAsync(dataUrl){
-  if(typeof authKeyReady!=="function" || !authKeyReady()) return;
+async function uploadAvatarBlob(blob){
+  if(!authKeyReady()) throw new Error("Sign in to save your photo.");
   const session = await authSession();
-  if(!session || !session.user) return;
-  await sbAuth("profiles?id=eq."+encodeURIComponent(session.user.id), {
-    method:"PATCH",
-    body:{avatar_url: dataUrl || ""}
+  if(!session || !session.user) throw new Error("Sign in to save your photo.");
+  if(!window.Avatar) throw new Error("Could not save that photo.");
+  const path = Avatar.storagePath(session.user.id, blob.type);
+  const other = path.slice(-5)===".webp" ? "jpg" : "webp";
+  const base = AUTH_PROJECT_URL.replace(/\/$/,"");
+  const up = await fetch(base+"/storage/v1/object/avatars/"+path, {
+    method:"POST",
+    headers:{
+      apikey: AUTH_PUBLISHABLE_KEY,
+      Authorization: "Bearer "+session.access_token,
+      "Content-Type": blob.type || "image/jpeg",
+      "x-upsert": "true"
+    },
+    body: blob
   });
+  if(!up.ok){
+    const text = await up.text();
+    throw new Error(avatarStorageMessage(up.status, text));
+  }
+  fetch(base+"/storage/v1/object/avatars/"+session.user.id+"/avatar."+other, {
+    method:"DELETE",
+    headers:{apikey: AUTH_PUBLISHABLE_KEY, Authorization: "Bearer "+session.access_token}
+  }).catch(()=>{});
+  const saved = Avatar.cacheBust(Avatar.publicUrl(base, path), Date.now());
+  try {
+    await sbAuth("profiles?id=eq."+encodeURIComponent(session.user.id), {
+      method:"PATCH",
+      body:{avatar_url: saved}
+    });
+  } catch(e){
+    const msg = String(e && e.message || "");
+    if(/avatar_url/i.test(msg)) avatarColumnMissing = true;
+    knownAvatars[session.user.id] = {name: profileDisplayName(), url: saved};
+    writeAvatar(saved);
+    throw new Error("The photo uploaded, but it could not be saved on your profile. Run the avatars setup in Supabase.");
+  }
+  knownAvatars[session.user.id] = {name: profileDisplayName(), url: saved};
+  writeAvatar(saved);
+  return saved;
+}
+async function clearRemoteAvatar(){
+  if(!authKeyReady()) return false;
+  const session = await authSession();
+  if(!session || !session.user) return false;
+  const base = AUTH_PROJECT_URL.replace(/\/$/,"");
+  try {
+    await sbAuth("profiles?id=eq."+encodeURIComponent(session.user.id), {
+      method:"PATCH",
+      body:{avatar_url: ""}
+    });
+  } catch(e){
+    const msg = String(e && e.message || "");
+    if(/avatar_url/i.test(msg)) avatarColumnMissing = true;
+    throw new Error(/avatar_url|column|schema/i.test(msg)
+      ? "The photo could not be removed on the profile. Run the avatars setup in Supabase."
+      : "Could not remove that photo.");
+  }
+  ["jpg","webp"].forEach(ext=>{
+    fetch(base+"/storage/v1/object/avatars/"+session.user.id+"/avatar."+ext, {
+      method:"DELETE",
+      headers:{apikey: AUTH_PUBLISHABLE_KEY, Authorization: "Bearer "+session.access_token}
+    }).catch(()=>{});
+  });
+  knownAvatars[session.user.id] = {name: profileDisplayName(), url: ""};
+  return true;
 }
 async function pullAvatar(){
+  const seen = avatarGeneration;
   try{
     if(typeof authKeyReady!=="function" || !authKeyReady()) return;
-    if(storedAvatar()) return;
     const session = await authSession();
+    if(seen!==avatarGeneration) return;
     if(!session || !session.user) return;
     const rows = await sbAuth("profiles?id=eq."+encodeURIComponent(session.user.id)+"&select=avatar_url");
-    const url = rows && rows[0] && rows[0].avatar_url;
-    if(!avatarSrcOk(url) || storedAvatar()) return;
-    writeAvatar(url, false);
-  }catch(e){}
+    const url = rows && rows[0] ? String(rows[0].avatar_url||"") : "";
+    if(seen!==avatarGeneration) return;
+    if(avatarSrcOk(url)){
+      knownAvatars[session.user.id] = {name: profileDisplayName(), url: url};
+      writeAvatar(url);
+      return;
+    }
+    const local = storedAvatar();
+    if(local && String(local).indexOf("data:image/")===0) return;
+    knownAvatars[session.user.id] = {name: profileDisplayName(), url: ""};
+    writeAvatar("");
+  }catch(e){
+    const msg = String(e && e.message || "");
+    if(/avatar_url/i.test(msg) && /column|schema|could not find|does not exist/i.test(msg)) avatarColumnMissing = true;
+  }
 }
 function memberCanStyle(){
   return !document.body.classList.contains("welcome-on") && (ID.role==="client" || ID.role==="solo");
@@ -16601,11 +16803,6 @@ function applyMemberLook(){
   if(meta) meta.setAttribute("content", page);
   applyTheme();
   paintHeaderAvatar();
-  const img = document.getElementById("profilePic");
-  const next = currentAvatar();
-  if(img && !img.hidden && img.getAttribute("src")!==next) img.src = next;
-  const setAv = document.getElementById("setAvatar");
-  if(setAv && setAv.getAttribute("src")!==next) setAv.src = next;
   if(!avatarPullStarted){ avatarPullStarted = true; pullAvatar(); }
 }
 function paintMyPage(){
@@ -17733,30 +17930,72 @@ $("lookPicks").onclick = (e) => {
   applyMemberLook();
   paintMyPage();
 };
+function avatarNote(text){
+  const el = $("avatarMsg");
+  if(!el) return;
+  el.hidden = !text;
+  el.textContent = text || "";
+}
+function refreshAvatarSurfaces(){
+  if(currentTab==="you" && youView==="home"){
+    const body = $("youBody");
+    if(body) body.dataset.view = "";
+    renderYou();
+  }
+  if(currentTab==="coach" && openPair) paintMessages(openPair.messages||[]);
+}
 function openAvatarSheet(){
   if(document.body.classList.contains("welcome-on") || !currentAuth()) return;
-  if($("avatarPreview")) $("avatarPreview").src = currentAvatar();
+  paintHeaderAvatar();
+  const phone = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if($("avatarCam")) $("avatarCam").hidden = !phone;
+  if($("avatarChange")) $("avatarChange").textContent = phone ? "Photo library" : "Choose photo";
+  avatarNote("");
   if($("avatarSheet")) $("avatarSheet").style.display = "flex";
 }
 function closeAvatarSheet(){
   if($("avatarSheet")) $("avatarSheet").style.display = "none";
 }
-async function onBubbleFile(file){
-  if(!file || !currentAuth()) return;
-  if(file.type && file.type.indexOf("image/")!==0){ toast("Choose a photo"); return; }
+async function saveAvatarFile(file){
+  if(!file || !currentAuth() || avatarBusy) return;
+  const problem = window.Avatar ? Avatar.fileProblem(file) : "";
+  if(problem){ avatarNote(problem); toast(problem); return; }
+  avatarBusy = true;
+  avatarNote("Saving photo…");
   try {
-    const blob = await cropSquare(file, 256);
-    const url = await blobToDataUrl(blob);
-    const img = $("profilePic");
-    if(img) img.src = url;
-    if($("avatarPreview")) $("avatarPreview").src = url;
-    if($("bubblePreview")) $("bubblePreview").src = url;
-    writeAvatar(url);
-    paintMyPage();
+    const prepared = await Avatar.prepare(file);
+    await uploadAvatarBlob(prepared.blob);
+    avatarNote("");
     toast("Photo updated");
+    refreshAvatarSurfaces();
   } catch(err) {
-    toast(err && err.message ? err.message : "Could not use that photo");
+    const msg = err && err.message ? err.message : "Could not save that photo.";
+    avatarNote(msg);
+    toast(msg);
+  } finally {
+    avatarBusy = false;
   }
+}
+async function removeAvatar(){
+  if(!currentAuth() || avatarBusy) return;
+  avatarBusy = true;
+  avatarNote("Removing photo…");
+  try {
+    await clearRemoteAvatar();
+    writeAvatar("");
+    avatarNote("");
+    toast("Photo removed");
+    refreshAvatarSurfaces();
+  } catch(err) {
+    const msg = err && err.message ? err.message : "Could not remove that photo.";
+    avatarNote(msg);
+    toast(msg);
+  } finally {
+    avatarBusy = false;
+  }
+}
+function onBubbleFile(file){
+  saveAvatarFile(file);
 }
 $("bubbleCamBtn").onclick = () => $("bubbleCamFile").click();
 $("bubbleLibBtn").onclick = () => $("bubbleLibFile").click();
@@ -17770,34 +18009,35 @@ $("bubbleLibFile").onchange = () => {
   $("bubbleLibFile").value = "";
   onBubbleFile(file);
 };
-$("bubbleClear").onclick = () => {
-  if(!currentAuth()) return;
-  writeAvatar("");
-  paintMyPage();
-  toast("Photo removed");
-};
+$("bubbleClear").onclick = () => { removeAvatar(); };
 $("profileBtn").onclick = () => {
-  if(document.body.classList.contains("welcome-on")){ showWelcome("login"); return; }
-  if(!(currentAuth() && currentAuth().email)){ openAvatarSheet(); return; }
-  youView = "home";
-  const body = $("youBody");
-  if(body) body.dataset.view = "";
-  go("you");
+  if(document.body.classList.contains("welcome-on") || !(currentAuth() && currentAuth().email)){
+    showWelcome("login");
+    return;
+  }
+  openAvatarSheet();
 };
 $("avatarClose").onclick = () => closeAvatarSheet();
 $("avatarSheet").addEventListener("click", e=>{ if(e.target===$("avatarSheet")) closeAvatarSheet(); });
+if($("avatarCam")) $("avatarCam").onclick = () => $("avatarCamFile").click();
 $("avatarChange").onclick = () => $("avatarFile").click();
+if($("avatarCamFile")) $("avatarCamFile").onchange = () => {
+  const file = $("avatarCamFile").files && $("avatarCamFile").files[0];
+  $("avatarCamFile").value = "";
+  onBubbleFile(file);
+};
 $("avatarFile").onchange = () => {
   const file = $("avatarFile").files && $("avatarFile").files[0];
   $("avatarFile").value = "";
   onBubbleFile(file);
 };
-$("avatarRemove").onclick = () => {
-  if(!currentAuth()) return;
-  writeAvatar("");
-  if($("avatarPreview")) $("avatarPreview").src = currentAvatar();
-  paintMyPage();
-  toast("Photo removed");
+$("avatarRemove").onclick = () => { removeAvatar(); };
+if($("avatarProfile")) $("avatarProfile").onclick = () => {
+  closeAvatarSheet();
+  youView = "home";
+  const body = $("youBody");
+  if(body) body.dataset.view = "";
+  go("you");
 };
 paintSignupRole();
 paintLoginRole();
