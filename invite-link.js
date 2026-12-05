@@ -60,6 +60,54 @@
     };
   }
 
+  // iOS reads `&body=`. Android, Windows Phone Link, and macOS Messages
+  // read the query after `?`. `?&body=` is the form that keeps the
+  // prefilled text on all of them. The leading + on the number stays literal.
+  var SMS_BODY_JOIN = "?&body=";
+
+  function usDigits(raw) {
+    return String(raw || "").replace(/\D/g, "");
+  }
+
+  function nationalUsDigits(raw) {
+    var d = usDigits(raw);
+    if (d.charAt(0) === "1") d = d.slice(1);
+    return d.length > 10 ? d.slice(0, 10) : d;
+  }
+
+  function formatUsPhone(raw) {
+    var all = usDigits(raw);
+    var d = nationalUsDigits(raw);
+    if (!d) return all.charAt(0) === "1" ? "+1 " : "";
+    if (d.length < 4) return "(" + d;
+    if (d.length < 7) return "(" + d.slice(0, 3) + ") " + d.slice(3);
+    return "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6);
+  }
+
+  function usPhoneError(raw) {
+    var d = usDigits(raw);
+    if (!d) return "Enter a US phone number.";
+    if (d.length === 11 && d.charAt(0) === "1") d = d.slice(1);
+    if (d.length !== 10) return "Enter a 10-digit US phone number.";
+    var area = d.slice(0, 3);
+    var exchange = d.slice(3, 6);
+    if (area.charAt(0) < "2" || exchange.charAt(0) < "2") return "Enter a valid US phone number.";
+    if (area.charAt(1) === "1" && area.charAt(2) === "1") return "Enter a valid US phone number.";
+    if (exchange.charAt(1) === "1" && exchange.charAt(2) === "1") return "Enter a valid US phone number.";
+    return "";
+  }
+
+  function usPhoneE164(raw) {
+    if (usPhoneError(raw)) return "";
+    return "+1" + nationalUsDigits(raw);
+  }
+
+  function smsInviteHref(phone, code, pageUrl) {
+    var e164 = usPhoneE164(phone);
+    if (!e164) return "";
+    return "sms:" + e164 + SMS_BODY_JOIN + encodeURIComponent(inviteShareMessage(code, pageUrl));
+  }
+
   function randomBytes(n) {
     var out = new Uint8Array(n);
     var cryptoObj = typeof crypto !== "undefined" && crypto.getRandomValues ? crypto : null;
@@ -134,6 +182,11 @@
     inviteShareText: inviteShareText,
     inviteShareMessage: inviteShareMessage,
     sharePayload: sharePayload,
+    SMS_BODY_JOIN: SMS_BODY_JOIN,
+    formatUsPhone: formatUsPhone,
+    usPhoneError: usPhoneError,
+    usPhoneE164: usPhoneE164,
+    smsInviteHref: smsInviteHref,
     makeInviteCode: makeInviteCode,
     freshInviteCode: freshInviteCode,
     isDuplicateError: isDuplicateError,

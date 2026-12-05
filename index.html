@@ -1585,6 +1585,16 @@ body.login-open .headlogin{display:none !important}
 .invitesteps{margin:16px 0 0; padding-left:20px; color:var(--text-2); font:500 13px/18px var(--font)}
 .invitesteps li{margin:8px 0}
 #inviteView{padding:8px 0 24px}
+#inviteView .invite-phone{margin-top:12px}
+#inviteView #invitePhone{background:var(--field); color:var(--text); border:1.5px solid var(--field-border)}
+#inviteView #invitePhone:focus{border-color:var(--accent); box-shadow:var(--focus)}
+.invite-deskhelp{display:none; margin:8px 0 0}
+@media (min-width:1024px){
+  .invite-deskhelp{display:block}
+}
+.inviteqr{margin:16px 0 4px; padding:0; display:flex; flex-direction:column; align-items:center; gap:8px}
+.inviteqr canvas{display:block; width:180px; height:180px; border-radius:12px; background:#F4F1FA; border:1.5px solid var(--field-border); box-shadow:0 0 0 1px rgba(196,182,232,.35),0 8px 22px rgba(138,123,176,.35); image-rendering:pixelated}
+.inviteqr figcaption{margin:0; font:600 13px/18px var(--font); color:var(--accent-ink)}
 .cfinitials{width:72px; height:72px; border-radius:50%; background:var(--accent-16); color:var(--accent-ink); display:grid; place-items:center; font:700 20px/1 var(--font)}
 #cfNoteInput{min-height:120px; resize:none}
 .weekdots .dot{width:6px; height:6px; border-radius:50%; background:transparent; display:block; margin:4px auto 0; border:0}
@@ -2770,6 +2780,17 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       <p class="note" id="inviteLinkText"></p>
       <button class="btn-primary full" type="button" id="inviteCopy">Copy code</button>
       <button class="btn-secondary full" type="button" id="inviteShare">Share</button>
+      <div class="field invite-phone">
+        <label class="f" for="invitePhone">Client phone</label>
+        <input id="invitePhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-5555" maxlength="24" spellcheck="false" aria-describedby="invitePhoneErr">
+        <p class="fielderr" id="invitePhoneErr" hidden></p>
+      </div>
+      <button class="btn-secondary full" type="button" id="inviteText">Text invite</button>
+      <p class="note invite-deskhelp" id="inviteDeskHelp">Text invite opens this computer's texting app (Phone Link on Windows). The QR code is the backup.</p>
+      <figure class="inviteqr">
+        <div id="inviteQr"></div>
+        <figcaption>Scan with your phone</figcaption>
+      </figure>
       <ol class="invitesteps">
         <li>Share this invite.</li>
         <li>Your client opens the link.</li>
@@ -3600,7 +3621,9 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 
 <script src="plan-chat.js"></script>
 <script src="person-tools.js"></script>
-<script src="invite-link.js?v=5"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="invite-qr.js?v=1"></script>
+<script src="invite-link.js?v=6"></script>
 <script src="role-nav.js"></script>
 <script src="direct-chat.js"></script>
 <script src="notify-feed.js"></script>
@@ -11399,6 +11422,15 @@ function paintInviteFocus(pair){
   }
   if($("inviteCodeText")) $("inviteCodeText").textContent = pair.inviteCode || "";
   if($("inviteLinkText")) $("inviteLinkText").textContent = pair.inviteCode ? inviteJoinUrl(pair.inviteCode) : "";
+  paintInviteQr(pair.inviteCode);
+  const phone = $("invitePhone");
+  if(phone && phone.dataset.forCode !== (pair.inviteCode || "")){
+    phone.dataset.forCode = pair.inviteCode || "";
+    phone.value = "";
+    phone.removeAttribute("aria-invalid");
+    const err = $("invitePhoneErr");
+    if(err){ err.hidden = true; err.textContent = ""; }
+  }
   if($("clientFile")) $("clientFile").hidden = true;
   if($("clientFileTabs")) $("clientFileTabs").hidden = true;
   if($("cfPaneSummary")) $("cfPaneSummary").hidden = true;
@@ -11936,6 +11968,90 @@ if($("inviteShare")) $("inviteShare").onclick = () => {
       copyInviteMessage(code);
     });
   } else copyInviteMessage(code);
+};
+function paintInviteQr(code){
+  const host = $("inviteQr");
+  if(!host) return;
+  host.replaceChildren();
+  const clean = normalizeCode(code);
+  if(!clean || !window.InviteQr || !InviteQr.draw) return;
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "QR code of the invite link. Scan with your phone.");
+  host.appendChild(canvas);
+  InviteQr.draw(canvas, inviteJoinUrl(clean));
+}
+function placePhoneCaret(input, digitsBefore){
+  if(!input.setSelectionRange) return;
+  const value = input.value;
+  if(!digitsBefore){
+    const open = value.indexOf("(");
+    const pos = open >= 0 ? open + 1 : value.length;
+    input.setSelectionRange(pos, pos);
+    return;
+  }
+  let seen = 0;
+  for(let i = 0; i < value.length; i++){
+    const ch = value.charAt(i);
+    if(ch >= "0" && ch <= "9"){
+      seen++;
+      if(seen === digitsBefore){
+        input.setSelectionRange(i + 1, i + 1);
+        return;
+      }
+    }
+  }
+  input.setSelectionRange(value.length, value.length);
+}
+function onInvitePhoneInput(){
+  const input = $("invitePhone");
+  if(!input || !window.InviteLink || !InviteLink.formatUsPhone) return;
+  const start = input.selectionStart == null ? input.value.length : input.selectionStart;
+  const digitsBefore = input.value.slice(0, start).replace(/\D/g, "").length;
+  const next = InviteLink.formatUsPhone(input.value);
+  if(next !== input.value){
+    input.value = next;
+    placePhoneCaret(input, digitsBefore);
+  }
+  if(InviteLink.usPhoneE164 && InviteLink.usPhoneE164(input.value)){
+    input.removeAttribute("aria-invalid");
+    const err = $("invitePhoneErr");
+    if(err) err.hidden = true;
+  }
+}
+function openSmsHref(href){
+  const a = document.createElement("a");
+  a.href = href;
+  a.setAttribute("aria-hidden", "true");
+  a.tabIndex = -1;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+if($("invitePhone")){
+  $("invitePhone").addEventListener("input", onInvitePhoneInput);
+  $("invitePhone").addEventListener("keydown", (e) => {
+    if(e.key !== "Enter") return;
+    e.preventDefault();
+    if($("inviteText")) $("inviteText").click();
+  });
+}
+if($("inviteText")) $("inviteText").onclick = () => {
+  const code = ($("inviteCodeText") && $("inviteCodeText").textContent) || "";
+  if(!normalizeCode(code)){ toast("No invite code"); return; }
+  const input = $("invitePhone");
+  const phone = (input && input.value) || "";
+  const href = window.InviteLink && InviteLink.smsInviteHref ? InviteLink.smsInviteHref(phone, code, location.href) : "";
+  const err = $("invitePhoneErr");
+  if(!href){
+    const msg = window.InviteLink && InviteLink.usPhoneError ? InviteLink.usPhoneError(phone) : "Enter a US phone number.";
+    if(err){ err.hidden = false; err.textContent = msg; }
+    if(input){ input.setAttribute("aria-invalid", "true"); input.focus(); }
+    return;
+  }
+  if(err) err.hidden = true;
+  if(input) input.removeAttribute("aria-invalid");
+  openSmsHref(href);
 };
 $("ovMenu").onclick = () => { if(signedInTrainer()) $("menuBtn").click(); };
 $("ovAdd").onclick = () => overviewAddClient();
