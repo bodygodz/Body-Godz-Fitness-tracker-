@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const InviteLink = require("./invite-link.js");
 
-const HOME = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/";
+const HOME = "https://curlygurlfitness.app/";
 
 test("share and copy carry exactly one invite link", function () {
   const code = "TBMQ2XA8";
@@ -31,13 +31,15 @@ test("join query keeps a real code and ignores the bare client flag", function (
   assert.equal(InviteLink.normalizeInviteCode(" p26-25a "), "P2625A");
 });
 
-test("app root keeps the GitHub Pages path", function () {
+test("app root is the custom domain with no repo path", function () {
+  assert.equal(InviteLink.APP_HOME, HOME);
+  assert.equal(InviteLink.appRootUrl(), HOME);
   assert.equal(
-    InviteLink.appRootUrl("https://bodygodz.github.io/Body-Godz-Fitness-tracker-/index.html?x=1#today"),
+    InviteLink.appRootUrl("https://curlygurlfitness.app/index.html?x=1#today"),
     HOME
   );
   assert.equal(
-    InviteLink.appRootUrl("https://bodygodz.github.io/Body-Godz-Fitness-tracker-"),
+    InviteLink.appRootUrl("https://curlygurlfitness.app"),
     HOME
   );
 });
@@ -91,7 +93,7 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
   const png = fs.readFileSync(path.join(__dirname, "images/og-card.png"));
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
-  const image = "https://bodygodz.github.io/Body-Godz-Fitness-tracker-/images/og-card.png?v=2";
+  const image = "https://curlygurlfitness.app/images/og-card.png?v=2";
   const pages = ["index.html", "beta/index.html"].map(function (name) {
     return fs.readFileSync(path.join(__dirname, name), "utf8");
   });
@@ -99,6 +101,7 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
     const head = src.slice(0, src.indexOf("<body"));
     assert.equal(head.indexOf('property="og:site_name" content="Curly Gurl Fitness"') >= 0, true);
     assert.equal(head.indexOf('property="og:image" content="' + image + '"') >= 0, true);
+    assert.equal(head.indexOf('name="twitter:image" content="' + image + '"') >= 0, true);
     assert.equal(head.indexOf('property="og:image:width" content="1200"') >= 0, true);
     assert.equal(head.indexOf('property="og:image:height" content="630"') >= 0, true);
     assert.equal(head.indexOf('property="og:type" content="website"') >= 0, true);
@@ -109,7 +112,7 @@ test("static preview tags name Curly Gurl Fitness and point at the wide card", f
   assert.equal(home.indexOf("<title>Curly Gurl Fitness</title>") >= 0, true);
   assert.equal(home.indexOf('property="og:title" content="Curly Gurl Fitness"') >= 0, true);
   assert.equal(home.indexOf('property="og:description" content="Train with your coach. Workouts, meals, and check-ins in one place."') >= 0, true);
-  assert.equal(home.indexOf('property="og:url"') < 0, true);
+  assert.equal(home.indexOf('property="og:url" content="https://curlygurlfitness.app/"') >= 0, true);
   const page = pages[0];
   assert.equal(page.indexOf('Remove "+who+" from your clients?') >= 0, true);
   assert.equal(page.indexOf('id="cfRemove"') >= 0, true);

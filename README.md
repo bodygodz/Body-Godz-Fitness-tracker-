@@ -2,7 +2,7 @@
 
 A single-page fitness tracker and trainer-client app (plain HTML/CSS/JS, no build step).
 
-Live: https://bodygodz.github.io/Body-Godz-Fitness-tracker-/
+Live: https://curlygurlfitness.app/
 
 Workouts, meals, the cookbook, the exercise library, and weight stay in this browser under the existing `nicFitnessTracker.v1` save.
 
