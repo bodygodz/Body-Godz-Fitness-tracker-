@@ -15,10 +15,10 @@
 <script src="app-update.js?v=1"></script>
 <script>
 /* Each deploy must bump version.json, CGF_VERSION, sw.js?v, and CGF_SHELL together. */
-var CGF_VERSION = "13";
+var CGF_VERSION = "14";
 if (window.AppUpdate) {
   window.addEventListener("load", function () {
-    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=13" });
+    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=14" });
   });
 }
 </script>
@@ -9281,13 +9281,13 @@ $("setPassCard").onsubmit = (e) => {
     try {
       const client = await authClient();
       const { error } = await client.auth.updateUser({ password: next });
-      if(error) throw new Error(error.message || "Could not change the password.");
+      if(error) throw new Error(friendlyErrorText(error, "Could not change the password."));
       $("setPass").value = "";
       $("setPass2").value = "";
       settingsMsg("setPassMsg", "Password updated.");
       toast("Password updated");
     } catch(err) {
-      settingsMsg("setPassMsg", err && err.message ? err.message : "Could not change the password.");
+      settingsMsg("setPassMsg", friendlyErrorText(err, "Could not change the password."));
     }
   })();
 };
@@ -9303,12 +9303,12 @@ $("setEmailCard").onsubmit = (e) => {
     try {
       const client = await authClient();
       const { error } = await client.auth.updateUser({ email: email });
-      if(error) throw new Error(error.message || "Could not change the email.");
+      if(error) throw new Error(friendlyErrorText(error, "Could not change the email."));
       $("setEmailNext").value = "";
       settingsMsg("setEmailMsg", "Check your email to confirm the new address.");
       toast("Check your email to confirm the new address");
     } catch(err) {
-      settingsMsg("setEmailMsg", err && err.message ? err.message : "Could not change the email.");
+      settingsMsg("setEmailMsg", friendlyErrorText(err, "Could not change the email."));
     }
   })();
 };
@@ -10128,8 +10128,28 @@ function updateDemoBanner(){
   const banner = $("demoBanner");
   if(banner) banner.hidden = true;
 }
+const SERVER_UNREACHABLE_MSG = "Can't reach the server right now. Please try again in a minute.";
+/* Network-level failures (Safari "Load failed", Chrome "Failed to fetch",
+   Firefox "NetworkError...") and server errors (5xx, including Cloudflare
+   52x) are shown as one friendly message. Real auth messages such as
+   "Invalid login credentials" or "already registered" pass through. */
+function isNetworkLevelError(e){
+  if(!e) return false;
+  if(e.name==="AuthRetryableFetchError") return true;
+  const status = Number(e.status);
+  if(status>=500 && status<600) return true;
+  const msg = String(e.message || (typeof e==="string" ? e : "")).trim();
+  if(/^(load failed|failed to fetch|fetch failed)\.?$/i.test(msg)) return true;
+  if(/networkerror|network request failed|network connection was lost|internet connection appears to be offline/i.test(msg)) return true;
+  if(/^HTTP 5\d\d\b/i.test(msg)) return true;
+  return false;
+}
+function friendlyErrorText(e, fallback){
+  if(isNetworkLevelError(e)) return SERVER_UNREACHABLE_MSG;
+  return e && e.message ? e.message : fallback;
+}
 function run(fn){
-  Promise.resolve().then(fn).catch(e => toast(e && e.message ? e.message : "Something went wrong"));
+  Promise.resolve().then(fn).catch(e => toast(friendlyErrorText(e, "Something went wrong")));
 }
 function runBusy(button, fn){
   if(button && button.dataset.busy==="1") return;
@@ -10142,7 +10162,7 @@ function runBusy(button, fn){
     button.dataset.busy = "";
     button.disabled = false;
   };
-  Promise.resolve().then(fn).catch(e => toast(e && e.message ? e.message : "Something went wrong")).then(finish, finish);
+  Promise.resolve().then(fn).catch(e => toast(friendlyErrorText(e, "Something went wrong"))).then(finish, finish);
 }
 
 let pairOpen = !!(ID.activePairId && ID.role==="trainer");
@@ -16821,7 +16841,7 @@ async function enablePhoneAlerts(){
   try {
     const perm = await Notification.requestPermission();
     if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
-    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=13")));
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=14")));
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
@@ -18098,15 +18118,21 @@ async function authSignUp(name, email, password, role){
   const client = await authClient();
   const pending = readPendingInvite();
   const redirect = pending && pending.code ? inviteJoinUrl(pending.code) : (location.origin + location.pathname);
-  const { data, error } = await client.auth.signUp({
+  let data, error;
+  try {
+    ({ data, error } = await client.auth.signUp({
     email: email,
     password: password,
     options: {
       data: { name: name, role: role },
       emailRedirectTo: redirect
     }
-  });
+    }));
+  } catch(e) {
+    error = e;
+  }
   if(error){
+    if(isNetworkLevelError(error)) throw new Error(SERVER_UNREACHABLE_MSG);
     const msg = String(error.message||"");
     if(/already registered|already exists/i.test(msg)){
       const err = new Error("That email already has an account. Trainer and client need two different emails.");
@@ -18128,8 +18154,18 @@ async function authSignUp(name, email, password, role){
 }
 async function authSignIn(email, password){
   const client = await authClient();
-  const { data, error } = await client.auth.signInWithPassword({ email: email, password: password });
+  let data, error;
+  try {
+    ({ data, error } = await client.auth.signInWithPassword({ email: email, password: password }));
+  } catch(e) {
+    error = e;
+  }
   if(error){
+    if(isNetworkLevelError(error)){
+      const down = new Error(SERVER_UNREACHABLE_MSG);
+      down.code = "auth";
+      throw down;
+    }
     const msg = String(error.message||"");
     const err = new Error(msg || "Could not sign in");
     if(/not confirmed/i.test(msg)) err.code = "email_not_confirmed";
