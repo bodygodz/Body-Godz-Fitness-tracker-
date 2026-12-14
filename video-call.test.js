@@ -126,7 +126,7 @@ test("engine: caller offers on ready, callee answers, ICE waits for the remote d
   assert.strictEqual(sentA.length, 2, "a closed engine stays quiet");
 });
 
-test("page wiring: button in chat, banner, call screen, service worker v13", () => {
+test("page wiring: button in chat, banner, call screen, service worker v14", () => {
   const html = fs.readFileSync(__dirname + "/index.html", "utf8");
   assert.ok(html.includes('id="chatCall"'));
   assert.ok(html.includes('id="callRing"') && html.includes('id="callRingYes"') && html.includes('id="callRingNo"'));
@@ -137,8 +137,8 @@ test("page wiring: button in chat, banner, call screen, service worker v13", () 
   assert.ok(html.includes("config:{private:true"), "signaling uses a private Realtime channel");
   assert.ok(!html.includes('sw.js?v=11"'));
   assert.ok(!html.includes('sw.js?v=12"'));
-  assert.ok(html.includes('sw.js?v=13"'));
+  assert.ok(html.includes('sw.js?v=14"'));
   const sw = fs.readFileSync(__dirname + "/sw.js", "utf8");
-  assert.ok(sw.includes('"cgf-shell-v13"'));
+  assert.ok(sw.includes('"cgf-shell-v14"'));
   assert.ok(sw.includes("requireInteraction"));
 });
