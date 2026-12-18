@@ -31,7 +31,7 @@ test("the logged-out nav uses the reference labels in order", function () {
   assert.equal(nav.indexOf("As seen in"), -1);
   assert.equal(html.indexOf('id="mktSignIn"') >= 0, true);
   assert.equal(html.indexOf('id="mktStart"') >= 0, true);
-  assert.equal(html.indexOf('href="marketing-chrome.css?v=3"') >= 0, true);
+  assert.equal(html.indexOf('href="marketing-chrome.css?v=4"') >= 0, true);
   assert.equal(html.indexOf('src="marketing-chrome.js?v=1"') >= 0, true);
 });
 
@@ -43,6 +43,9 @@ test("the logged-out footer keeps the five columns and the signature", function 
   });
   assert.equal(foot.indexOf("Trainerize"), -1);
   assert.equal(foot.indexOf("As seen in"), -1);
+  assert.equal(foot.indexOf('href="mailto:CurlyGurlFitness@gmail.com"') >= 0, true);
+  assert.equal(foot.indexOf("CurlyGurlFitness@gmail.com") >= 0, true);
+  assert.equal(foot.indexOf("icloud"), -1);
   assert.equal(html.indexOf('id="frontCreator"') >= 0, true);
   assert.equal(html.indexOf("class=\"welcome-script\"") >= 0, true);
   assert.equal(html.indexOf("images/welcome-script.png") >= 0, false);
@@ -58,9 +61,9 @@ test("the logged-out footer keeps the five columns and the signature", function 
 test("the service worker version is bumped and still stays on the network", function () {
   const html = read("index.html");
   const sw = read("sw.js");
-  assert.equal(html.indexOf('sw.js?v=15') >= 0, true);
+  assert.equal(html.indexOf('sw.js?v=16') >= 0, true);
   assert.equal(html.indexOf('href="trainerize.css?v=8"') >= 0, true);
-  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v15"') >= 0, true);
+  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v16"') >= 0, true);
   const tz = read("trainerize.css");
   assert.equal(tz.indexOf('font-family:"Alex Brush"') >= 0, true);
   assert.equal(tz.indexOf("fonts/AlexBrush-Regular.woff2") >= 0, true);
