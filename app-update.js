@@ -9,7 +9,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var VERSION = "14";
+  var VERSION = "15";
   var CHECK_MS = 6 * 60 * 1000;
   var STORAGE_KEY = "cgf-updated";
   var COPY = { message: "New version available, tap to refresh" };
@@ -83,6 +83,8 @@
     var pending = false;
     var pendingVersion = null;
     var registration = null;
+    var firstInstall = null;
+    var controlledAtStart = !!(nav && nav.serviceWorker && nav.serviceWorker.controller);
     var timer = 0;
     var observer = null;
 
@@ -183,11 +185,19 @@
       Promise.resolve(nav.serviceWorker.register(swUrl)).then(function (reg) {
         registration = reg;
         if (!reg) return;
+        // The first worker to install on a page that had none is not an
+        // update, so it must not show the banner on a first visit.
+        if (reg.active && !nav.serviceWorker.controller) firstInstall = reg.active;
         if (reg.waiting && nav.serviceWorker.controller) offer("sw", pendingVersion);
         if (typeof reg.addEventListener === "function") {
           reg.addEventListener("updatefound", function () {
             var worker = reg.installing;
             if (!worker || typeof worker.addEventListener !== "function") return;
+            if (!controlledAtStart && !firstInstall) {
+              firstInstall = worker;
+              return;
+            }
+            if (worker === firstInstall) return;
             worker.addEventListener("statechange", function () {
               if ((worker.state === "installed" || worker.state === "activated") && nav.serviceWorker.controller) {
                 offer("sw", pendingVersion);

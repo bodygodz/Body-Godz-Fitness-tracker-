@@ -12,13 +12,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<script src="app-update.js?v=1"></script>
+<script src="app-update.js?v=2"></script>
 <script>
 /* Each deploy must bump version.json, CGF_VERSION, sw.js?v, and CGF_SHELL together. */
-var CGF_VERSION = "14";
+var CGF_VERSION = "15";
 if (window.AppUpdate) {
   window.addEventListener("load", function () {
-    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=14" });
+    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=15" });
   });
 }
 </script>
@@ -10285,7 +10285,16 @@ async function getSb(){
   sbSig = sig;
   return sb;
 }
+// The old device-pairing table public.pairs is not in this project, so every
+// call to it came back 404 and the caller used its local fallback. Skip the
+// request and give callers that same "missing" result.
+function legacyPairsMissing(){
+  const err = new Error("The legacy pairs table is not in this project");
+  err.code = "missing";
+  return err;
+}
 async function sbFetch(path, options){
+  if(/^pairs(\?|$)/.test(String(path||""))) throw legacyPairsMissing();
   const k = cloudKeys();
   const opt = options || {};
   const res = await fetch(k.supabaseUrl.replace(/\/$/,"")+"/rest/v1/"+path, {
@@ -16841,7 +16850,7 @@ async function enablePhoneAlerts(){
   try {
     const perm = await Notification.requestPermission();
     if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
-    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=14")));
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=15")));
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
@@ -18349,15 +18358,8 @@ async function publishInvite(code){
   return stored;
 }
 async function mintInviteCode(){
-  try {
-    const minted = await sbAuth("rpc/cgf_create_invite", { method: "POST", body: {} });
-    const clean = normalizeCode(typeof minted==="string" ? minted : "");
-    if(clean.length>=4) return clean;
-    throw new Error("The invite was not saved.");
-  } catch(e){
-    const missing = window.InviteLink ? InviteLink.isMissingRpc(e) : (e && (e.code==="missing" || e.code==="PGRST202"));
-    if(!missing) throw e;
-  }
+  // cgf_create_invite is not in this project (404 every time), so invites
+  // are made the way that fallback already did: a fresh code saved to invites.
   const seen = new Set();
   try {
     const rows = await sbAuth("invites?select=code");

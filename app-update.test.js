@@ -129,7 +129,7 @@ test("start registers the worker, shows the bar on a waiting update, and reloads
   const intervals = [];
   const handle = U.start({
     version: "13",
-    swUrl: "sw.js?v=13",
+    swUrl: "sw.js?v=14",
     navigator: nav,
     document: doc,
     window: win,
@@ -139,7 +139,7 @@ test("start registers the worker, shows the bar on a waiting update, and reloads
     clearInterval() {}
   });
   await new Promise((r) => setImmediate(r));
-  assert.equal(nav.registered, "sw.js?v=13");
+  assert.equal(nav.registered, "sw.js?v=14");
   assert.equal(bar.hidden, false, "waiting worker with a controller shows the bar");
   assert.equal(bar.textContent, "New version available, tap to refresh");
 
@@ -214,17 +214,17 @@ test("page wiring, version 14 is aligned, and the service worker still claims wi
   const html = read("index.html");
   const sw = read("sw.js");
   const version = JSON.parse(read("version.json"));
-  assert.equal(version.v, "14");
-  assert.equal(U.VERSION, "14");
-  assert.match(html, /var CGF_VERSION = "14"/);
-  assert.ok(html.includes('swUrl: "sw.js?v=14"'));
-  assert.ok(html.includes('register("sw.js?v=14")'));
-  assert.ok(!html.includes("sw.js?v=13"));
-  assert.ok(sw.includes('CGF_SHELL = "cgf-shell-v14"'));
-  assert.ok(!sw.includes("cgf-shell-v13"));
+  assert.equal(version.v, "15");
+  assert.equal(U.VERSION, "15");
+  assert.match(html, /var CGF_VERSION = "15"/);
+  assert.ok(html.includes('swUrl: "sw.js?v=15"'));
+  assert.ok(html.includes('register("sw.js?v=15")'));
+  assert.ok(!html.includes("sw.js?v=14"));
+  assert.ok(sw.includes('CGF_SHELL = "cgf-shell-v15"'));
+  assert.ok(!sw.includes("cgf-shell-v14"));
   assert.ok(html.includes('id="updateBar"'));
   assert.ok(html.includes("New version available, tap to refresh"));
-  assert.ok(html.includes('src="app-update.js?v=1"'));
+  assert.ok(html.includes('src="app-update.js?v=2"'));
   assert.ok(html.includes("AppUpdate.start"));
   assert.ok(html.includes("Each deploy must bump version.json"));
   assert.match(sw, /skipWaiting/);
@@ -238,4 +238,46 @@ test("page wiring, version 14 is aligned, and the service worker still claims wi
   assert.match(readme, /version\.json/);
   assert.match(readme, /CGF_VERSION/);
   assert.match(readme, /CGF_SHELL/);
+});
+
+test("first visit: the first service worker install does not show the banner, a later update does", async () => {
+  const bar = element({ id: "updateBar", hidden: true, className: "updatebar" });
+  const doc = fakeDocument([bar]);
+  const regListeners = {};
+  const reg = {
+    waiting: null,
+    installing: null,
+    active: null,
+    async update() {},
+    addEventListener(type, fn) { (regListeners[type] ||= []).push(fn); }
+  };
+  const sw = { controller: null, register: async () => reg };
+  const handle = U.start({
+    version: "15",
+    navigator: { serviceWorker: sw },
+    document: doc,
+    window: { location: { pathname: "/", search: "", hash: "", replace() {} }, addEventListener() {} },
+    sessionStorage: { getItem() { return null; }, setItem() {} },
+    fetch: async () => ({ ok: true, json: async () => ({ v: "15" }) }),
+    setInterval() { return 1; },
+    clearInterval() {}
+  });
+  await new Promise((r) => setImmediate(r));
+  function install(worker) {
+    const listeners = {};
+    worker.addEventListener = (type, fn) => { (listeners[type] ||= []).push(fn); };
+    reg.installing = worker;
+    (regListeners.updatefound || []).forEach((fn) => fn());
+    worker.state = "installed";
+    (listeners.statechange || []).forEach((fn) => fn());
+    worker.state = "activated";
+    sw.controller = worker;
+    reg.active = worker;
+    (listeners.statechange || []).forEach((fn) => fn());
+  }
+  install({ state: "installing" });
+  assert.equal(bar.hidden, true, "first install on a first visit is not an update");
+  install({ state: "installing" });
+  assert.equal(bar.hidden, false, "a newer worker arriving later is an update");
+  handle.stop();
 });
