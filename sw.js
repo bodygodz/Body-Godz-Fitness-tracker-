@@ -1,8 +1,8 @@
 /* Lets Android Chrome offer Install. Requests stay on the network.
-   Shell v14. A new worker takes over so an older worker cannot keep serving a cached copy.
+   Shell v15. A new worker takes over so an older worker cannot keep serving a cached copy.
    Activating drops older caches so a refresh picks up the in-app update prompt.
    Each deploy must bump version.json, CGF_VERSION in index.html, sw.js?v, and CGF_SHELL together. */
-var CGF_SHELL = "cgf-shell-v14";
+var CGF_SHELL = "cgf-shell-v15";
 self.addEventListener("install", function () {
   self.skipWaiting();
 });
