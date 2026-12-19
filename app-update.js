@@ -9,7 +9,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var VERSION = "16";
+  var VERSION = "17";
   var CHECK_MS = 6 * 60 * 1000;
   var STORAGE_KEY = "cgf-updated";
   var COPY = { message: "New version available, tap to refresh" };

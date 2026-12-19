@@ -24,6 +24,14 @@ Logged meals, logged workouts, and weight are left in place. JSON backup import 
 
 The account copy lives in `public.personal_plans`. Run `supabase/personal-plans.sql` in the Supabase SQL editor before that copy can follow the account to another phone. Until then, Plan chat keeps it for that sign-in on the phone.
 
+## Connect AI app
+
+A signed-in client, personal account, or trainer can open **Connect AI app** and create a named connection for Grok Bot, Claude, ChatGPT, or another MCP app. The connector URL is `https://igqxmqirscpurssbuacu.supabase.co/functions/v1/cgf-mcp`. The personal token is shown once. Curly Gurl stores only a SHA-256 hash.
+
+Run `supabase/ai-connector.sql` in the Supabase SQL editor, then deploy `supabase/functions/cgf-mcp` with JWT verification off. The function checks the personal token itself.
+
+Personal tools read and merge that account's plan. Trainer tools appear only when `profiles.role` is trainer, and every trainer call re-checks that role and the trainer-client link.
+
 Today has a Cut card: protein logged today against that person’s protein target, next to whether logged lift loads held. A checked box with no weight or reps is not counted. Workout has a Cardio card for moderate minutes and interval sessions, separate from the lifting list. Meals can build a grocery list from that person’s meal plan for the week. The list is not an order. None of these set a default calorie, protein, or cardio target.
 
 Settings fields for two phones:

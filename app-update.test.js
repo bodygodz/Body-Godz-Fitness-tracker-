@@ -210,18 +210,18 @@ test("start does not auto-reload on controllerchange and defers during a call", 
   handle.stop();
 });
 
-test("page wiring, version 16 is aligned, and the service worker still claims without caching", () => {
+test("page wiring, version 17 is aligned, and the service worker still claims without caching", () => {
   const html = read("index.html");
   const sw = read("sw.js");
   const version = JSON.parse(read("version.json"));
-  assert.equal(version.v, "16");
-  assert.equal(U.VERSION, "16");
-  assert.match(html, /var CGF_VERSION = "16"/);
-  assert.ok(html.includes('swUrl: "sw.js?v=16"'));
-  assert.ok(html.includes('register("sw.js?v=16")'));
-  assert.ok(!html.includes("sw.js?v=15"));
-  assert.ok(sw.includes('CGF_SHELL = "cgf-shell-v16"'));
-  assert.ok(!sw.includes("cgf-shell-v15"));
+  assert.equal(version.v, "17");
+  assert.equal(U.VERSION, "17");
+  assert.match(html, /var CGF_VERSION = "17"/);
+  assert.ok(html.includes('swUrl: "sw.js?v=17"'));
+  assert.ok(html.includes('register("sw.js?v=17")'));
+  assert.ok(!html.includes("sw.js?v=16"));
+  assert.ok(sw.includes('CGF_SHELL = "cgf-shell-v17"'));
+  assert.ok(!sw.includes("cgf-shell-v16"));
   assert.ok(html.includes('id="updateBar"'));
   assert.ok(html.includes("New version available, tap to refresh"));
   assert.ok(html.includes('src="app-update.js?v=2"'));

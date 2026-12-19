@@ -15,10 +15,10 @@
 <script src="app-update.js?v=2"></script>
 <script>
 /* Each deploy must bump version.json, CGF_VERSION, sw.js?v, and CGF_SHELL together. */
-var CGF_VERSION = "16";
+var CGF_VERSION = "17";
 if (window.AppUpdate) {
   window.addEventListener("load", function () {
-    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=16" });
+    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=17" });
   });
 }
 </script>
@@ -592,6 +592,13 @@ a.howto:active{opacity:.75}
 .modalback{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
 .modalbox{background:var(--wash);color:var(--text);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:min(86vh,720px);overflow:auto;padding:14px 14px calc(16px + var(--safe-b))}
 .modalbox h2{font-size:15px;margin:0;text-transform:none;letter-spacing:0;color:var(--text);font-weight:700}
+.aicopyrow{display:flex;gap:8px;align-items:flex-start;margin:0 0 10px}
+.aicopyrow code{flex:1;min-width:0;display:block;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:600 12px/18px var(--font);color:var(--text)}
+.ailist{list-style:none;margin:8px 0 0;padding:0}
+.ailist li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ailist .meta{color:var(--muted);font-size:12px;font-weight:500}
+.aicreated{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.aicreated h3,.card h3{font:700 15px/20px var(--font);margin:12px 0 8px}
 .pickhit{display:block;width:100%;text-align:left;background:transparent;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px}
 .pickhit .meta{color:var(--muted);font-size:11.5px;font-weight:500;white-space:normal}
 textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none;min-width:0;font:inherit;color:var(--text);min-height:96px;resize:vertical}
@@ -2676,6 +2683,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
         <button type="button" class="full" id="groceryCopy">Copy list</button>
       </div>
       <button type="button" class="tz-disclosure" id="planChatMealsToggle">Plan chat</button>
+      <button type="button" class="tz-disclosure" id="connectAiMealsBtn">Connect AI app</button>
       <div id="planChatMeals" hidden></div>
       <details style="margin-top:10px">
         <summary class="btn-ghost"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="stroke:currentColor;fill:none;stroke-width:1.75"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/></svg> Copy plan</summary>
@@ -2827,6 +2835,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
       <p id="cardioIntervals"></p>
     </div>
     <button type="button" class="tz-disclosure" id="planChatWorkoutToggle">Plan chat</button>
+    <button type="button" class="tz-disclosure" id="connectAiWorkoutBtn">Connect AI app</button>
     <div id="planChatWorkout" hidden></div>
     <div class="toolbar">
       <button class="sm" id="btnLibrary">Exercise library</button>
@@ -3276,6 +3285,10 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   <div class="card" id="accountCard">
     <h2>Account</h2>
     <p id="accountWho"></p>
+  </div>
+  <div class="card" id="aiConnectorCard">
+    <h2>Connected AI apps</h2>
+    <div id="aiConnectorSettings"></div>
   </div>
   <form class="card" id="setProfileCard">
     <h2>Edit profile</h2>
@@ -3925,6 +3938,16 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
   </div>
 </div>
 
+<div class="modalback" id="aiConnectorSheet" role="dialog" aria-modal="true" aria-labelledby="aiConnectorTitle">
+  <div class="modalbox">
+    <div class="row" style="justify-content:space-between">
+      <h2 id="aiConnectorTitle">Connect AI app</h2>
+      <button type="button" class="sm ghost" id="aiConnectorClose">Done</button>
+    </div>
+    <div id="aiConnectorSheetBody"></div>
+  </div>
+</div>
+
 <div class="modalback" id="calSheet" role="dialog" aria-modal="true" aria-labelledby="calSheetTitle">
   <div class="modalbox">
     <div class="row" style="justify-content:space-between">
@@ -3975,6 +3998,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
 </div>
 
 <script src="plan-chat.js"></script>
+<script src="ai-connector.js"></script>
 <script src="person-tools.js"></script>
 <script src="qrcode.js?v=1"></script>
 <script src="invite-qr.js?v=2"></script>
@@ -6911,6 +6935,7 @@ async function paintTrainerStart(seq){
 function renderTrainerMeals(){
   if($("planChatMeals")) $("planChatMeals").hidden = true;
   if($("planChatMealsToggle")) $("planChatMealsToggle").hidden = true;
+  if($("connectAiMealsBtn")) $("connectAiMealsBtn").hidden = false;
   if($("mealDays")) $("mealDays").hidden = true;
   const seq = ++trainerMealPaint;
   const pairId = trainerMealPairId();
@@ -6990,6 +7015,7 @@ function renderMeals(){
   }
   if($("mealDays")) $("mealDays").hidden = false;
   if($("planChatMealsToggle")) $("planChatMealsToggle").hidden = false;
+  if($("connectAiMealsBtn")) $("connectAiMealsBtn").hidden = false;
   showMealParts({
     mealDiaryNav:true,
     mModeNote:true,
@@ -7775,6 +7801,7 @@ function showWoViews(){
   $("woEditor").style.display = editor?"":"none";
   if($("planChatWorkout") && editor) $("planChatWorkout").hidden = true;
   if($("planChatWorkoutToggle")) $("planChatWorkoutToggle").hidden = !!editor || !!build;
+  if($("connectAiWorkoutBtn")) $("connectAiWorkoutBtn").hidden = !!editor || !!build;
 }
 function renderWorkout(){
   if(woView==="library") woView="home";
@@ -8416,6 +8443,9 @@ if($("planChatMealsToggle")) $("planChatMealsToggle").onclick = () => {
   el.hidden = !el.hidden;
   if(!el.hidden) paintPlanChat();
 };
+if($("connectAiWorkoutBtn")) $("connectAiWorkoutBtn").onclick = () => openAiConnector();
+if($("connectAiMealsBtn")) $("connectAiMealsBtn").onclick = () => openAiConnector();
+if($("aiConnectorClose")) $("aiConnectorClose").onclick = () => closeAiConnector();
 if($("calEvents")) $("calEvents").onclick = () => go("events");
 if($("checkinBackBoard")) $("checkinBackBoard").onclick = () => { checkinStep = "board"; renderCheckin(); };
 $("woDoneBtn").onclick = () => {
@@ -9202,6 +9232,8 @@ function renderSettings(){
   $("sCal").value = st.calTarget??""; $("sPro").value = st.proteinTarget??""; $("sGoal").value = st.goalWeight??"";
   renderPresetEditor(S.presets);
   if(typeof fillConnectionSettings==="function") fillConnectionSettings();
+  if(typeof loadAiConnections==="function") loadAiConnections();
+  else if(typeof paintAiConnector==="function") paintAiConnector();
 }
 function renderPresetEditor(list){
   $("presetEditor").innerHTML = list.map((p,i)=>`<div class="presetedit" data-prow="${i}"><input value="${esc(p.name)}" data-k="name" placeholder="Name"><input type="number" inputmode="numeric" value="${p.cal}" data-k="cal" placeholder="kcal"><input type="number" inputmode="decimal" value="${p.protein}" data-k="protein" placeholder="g"><button class="x" data-pdel="${i}" aria-label="Remove">×</button></div>`).join("");
@@ -15707,7 +15739,7 @@ function youHtml(view){
     });
     const photoUrl = window.Avatar && Avatar.isPhoto(currentAvatar()) ? currentAvatar() : "";
     const face = '<button type="button" class="tz-avatar-btn" data-avatar="1" aria-label="Profile photo">'+faceHtml(name, photoUrl, 104)+'</button>';
-    return '<div class="tz-profile">'+face+'<h2>'+esc(greetingName())+'</h2><div class="tz-stats"><div><small>Total workouts</small><b>'+workouts+'</b></div><div><small>Total cardio</small><b>'+cardio+'</b></div></div><button type="button" class="tz-disclosure" data-avatar="1">Change photo</button></div><div class="tz-account"><p class="tz-kicker">MY ACCOUNT</p><button type="button" class="tz-row" data-openmenu="1"><b>Menu</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="coach"><b>Coach</b><span class="chev"></span></button><button type="button" class="tz-row" data-openplan="1"><b>Plan chat</b><span class="chev"></span></button><button type="button" class="tz-row" data-libopen="exercises"><b>Exercise library</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="videos"><b>Videos</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="sessions"><b>Sessions</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="events"><b>Events</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="settings"><b>Settings</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="notifications"><b>Notifications</b><span class="chev"></span></button></div>';
+    return '<div class="tz-profile">'+face+'<h2>'+esc(greetingName())+'</h2><div class="tz-stats"><div><small>Total workouts</small><b>'+workouts+'</b></div><div><small>Total cardio</small><b>'+cardio+'</b></div></div><button type="button" class="tz-disclosure" data-avatar="1">Change photo</button></div><div class="tz-account"><p class="tz-kicker">MY ACCOUNT</p><button type="button" class="tz-row" data-openmenu="1"><b>Menu</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="coach"><b>Coach</b><span class="chev"></span></button><button type="button" class="tz-row" data-openplan="1"><b>Plan chat</b><span class="chev"></span></button><button type="button" class="tz-row" data-openaiconnect="1"><b>Connect AI app</b><span class="chev"></span></button><button type="button" class="tz-row" data-libopen="exercises"><b>Exercise library</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="videos"><b>Videos</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="sessions"><b>Sessions</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="events"><b>Events</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="settings"><b>Settings</b><span class="chev"></span></button><button type="button" class="tz-row" data-go="notifications"><b>Notifications</b><span class="chev"></span></button></div>';
   }
   if(view==="premium") return '<div class="card"><p>Premium is not open yet. There is nothing to buy.</p></div>';
   if(view==="profile"){
@@ -16023,6 +16055,10 @@ function onYouClick(e){
     go("workout");
     const el = $("planChatWorkout");
     if(el){ el.hidden = false; paintPlanChat(); const input = el.querySelector("[data-planchat-input]"); if(input) input.focus(); }
+    return;
+  }
+  if(e.target.closest("[data-openaiconnect]")){
+    openAiConnector();
     return;
   }
   const goBtn = e.target.closest("[data-go]");
@@ -16851,7 +16887,7 @@ async function enablePhoneAlerts(){
   try {
     const perm = await Notification.requestPermission();
     if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
-    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=16")));
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=17")));
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
@@ -19435,6 +19471,109 @@ document.addEventListener("click", function(e){
 });
 mountPlanChat("planChatWorkout");
 mountPlanChat("planChatMeals");
+let aiConnectorCreated = null;
+let aiConnectorRows = [];
+function aiConnectorSignedIn(){
+  return !!(typeof currentAuth==="function" && currentAuth());
+}
+function paintAiConnectorHost(id){
+  const host = $(id);
+  if(!host || !window.AiConnector) return;
+  host.innerHTML = AiConnector.managerHtml({
+    signedIn: aiConnectorSignedIn(),
+    created: aiConnectorCreated,
+    connections: aiConnectorRows
+  });
+}
+function paintAiConnector(){
+  paintAiConnectorHost("aiConnectorSettings");
+  paintAiConnectorHost("aiConnectorSheetBody");
+}
+async function loadAiConnections(){
+  aiConnectorRows = [];
+  if(!aiConnectorSignedIn()){ paintAiConnector(); return; }
+  try {
+    const rows = await sbAuth("rpc/cgf_list_ai_connector_tokens", {method:"POST", body:{}});
+    aiConnectorRows = Array.isArray(rows) ? rows : [];
+  } catch(e){
+    aiConnectorRows = [];
+  }
+  paintAiConnector();
+}
+function openAiConnector(){
+  paintAiConnector();
+  if($("aiConnectorSheet")) $("aiConnectorSheet").style.display = "flex";
+  loadAiConnections();
+}
+function closeAiConnector(){
+  if($("aiConnectorSheet")) $("aiConnectorSheet").style.display = "none";
+}
+async function copyAiValue(kind, host){
+  const root = host || document;
+  let text = "";
+  if(kind==="url") text = window.AiConnector ? AiConnector.MCP_URL : "";
+  else if(kind==="token") text = aiConnectorCreated && aiConnectorCreated.token || "";
+  else if(kind==="token-url") text = window.AiConnector ? AiConnector.tokenUrl(aiConnectorCreated && aiConnectorCreated.token) : "";
+  if(!text){ toast("Nothing to copy"); return; }
+  try {
+    if(navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+    else {
+      const box = document.createElement("textarea");
+      box.value = text;
+      document.body.appendChild(box);
+      box.select();
+      document.execCommand("copy");
+      box.remove();
+    }
+    toast("Copied");
+  } catch(e){ toast("Copy failed"); }
+}
+async function createAiConnection(host){
+  if(!aiConnectorSignedIn()){ toast("Sign in to connect an AI app"); return; }
+  const input = host && host.querySelector("[data-ai-label]");
+  const label = window.AiConnector ? AiConnector.cleanLabel(input && input.value) : String(input && input.value || "").trim();
+  if(!label){ toast("Name this connection, for example Grok Bot"); return; }
+  try {
+    const created = await sbAuth("rpc/cgf_create_ai_connector_token", {method:"POST", body:{p_label:label}});
+    aiConnectorCreated = created && created.token ? created : (Array.isArray(created) ? created[0] : created);
+    toast("Connection created. Copy the token now.");
+    await loadAiConnections();
+  } catch(e){
+    toast(e && e.message ? e.message : "Could not create that connection");
+  }
+}
+async function revokeAiConnection(id){
+  if(!id) return;
+  if(!confirm("Revoke this AI app connection? That app will stop sending plans.")) return;
+  try {
+    await sbAuth("rpc/cgf_revoke_ai_connector_token", {method:"POST", prefer:"return=minimal", body:{p_id:id}});
+    if(aiConnectorCreated && aiConnectorCreated.id===id) aiConnectorCreated = null;
+    toast("Connection revoked");
+    await loadAiConnections();
+  } catch(e){
+    toast(e && e.message ? e.message : "Could not revoke that connection");
+  }
+}
+document.addEventListener("click", function(e){
+  const createBtn = e.target && e.target.closest ? e.target.closest("[data-ai-create]") : null;
+  if(createBtn){
+    createAiConnection(createBtn.closest("#aiConnectorSettings, #aiConnectorSheetBody, .card, .modalbox"));
+    return;
+  }
+  const copyBtn = e.target && e.target.closest ? e.target.closest("[data-ai-copy]") : null;
+  if(copyBtn){
+    copyAiValue(copyBtn.getAttribute("data-ai-copy"), copyBtn.closest("#aiConnectorSettings, #aiConnectorSheetBody"));
+    return;
+  }
+  const revokeBtn = e.target && e.target.closest ? e.target.closest("[data-ai-revoke]") : null;
+  if(revokeBtn){
+    revokeAiConnection(revokeBtn.getAttribute("data-ai-revoke"));
+  }
+});
+if($("aiConnectorSheet")) $("aiConnectorSheet").addEventListener("click", function(e){
+  if(e.target===$("aiConnectorSheet")) closeAiConnector();
+});
+paintAiConnector();
 window.__fitness = {get state(){return S;}, KEY, applyBarcode, planOwnerKey, readAccountRec};
 })();
 </script>
