@@ -137,8 +137,8 @@ test("page wiring: button in chat, banner, call screen, service worker v14", () 
   assert.ok(html.includes("config:{private:true"), "signaling uses a private Realtime channel");
   assert.ok(!html.includes('sw.js?v=11"'));
   assert.ok(!html.includes('sw.js?v=12"'));
-  assert.ok(html.includes('sw.js?v=15"'));
+  assert.ok(html.includes('sw.js?v=16"'));
   const sw = fs.readFileSync(__dirname + "/sw.js", "utf8");
-  assert.ok(sw.includes('"cgf-shell-v15"'));
+  assert.ok(sw.includes('"cgf-shell-v16"'));
   assert.ok(sw.includes("requireInteraction"));
 });

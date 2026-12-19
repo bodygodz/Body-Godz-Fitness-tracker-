@@ -43,6 +43,13 @@ test("the logged-out footer keeps the five columns and the signature", function 
   });
   assert.equal(foot.indexOf("Trainerize"), -1);
   assert.equal(foot.indexOf("As seen in"), -1);
+  const company = foot.slice(foot.indexOf("<h2>Company</h2>"), foot.indexOf("<h2>Resources</h2>"));
+  assert.equal(company.indexOf("Careers") < company.indexOf("Contact us"), true);
+  assert.equal(company.indexOf("Contact us") < company.indexOf("mailto:CurlyGurlFitness@gmail.com"), true);
+  assert.equal(company.indexOf("mailto:CurlyGurlFitness@gmail.com") < company.indexOf("Privacy and legal"), true);
+  assert.equal(foot.split("CurlyGurlFitness@gmail.com").length - 1, 2);
+  assert.equal(foot.indexOf("mkt-foot-mail"), -1);
+  assert.equal(foot.indexOf("icloud"), -1);
   assert.equal(html.indexOf('id="frontCreator"') >= 0, true);
   assert.equal(html.indexOf("class=\"welcome-script\"") >= 0, true);
   assert.equal(html.indexOf("images/welcome-script.png") >= 0, false);
@@ -58,9 +65,9 @@ test("the logged-out footer keeps the five columns and the signature", function 
 test("the service worker version is bumped and still stays on the network", function () {
   const html = read("index.html");
   const sw = read("sw.js");
-  assert.equal(html.indexOf('sw.js?v=15') >= 0, true);
+  assert.equal(html.indexOf('sw.js?v=16') >= 0, true);
   assert.equal(html.indexOf('href="trainerize.css?v=8"') >= 0, true);
-  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v15"') >= 0, true);
+  assert.equal(sw.indexOf('CGF_SHELL = "cgf-shell-v16"') >= 0, true);
   const tz = read("trainerize.css");
   assert.equal(tz.indexOf('font-family:"Alex Brush"') >= 0, true);
   assert.equal(tz.indexOf("fonts/AlexBrush-Regular.woff2") >= 0, true);

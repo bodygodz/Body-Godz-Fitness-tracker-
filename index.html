@@ -15,10 +15,10 @@
 <script src="app-update.js?v=2"></script>
 <script>
 /* Each deploy must bump version.json, CGF_VERSION, sw.js?v, and CGF_SHELL together. */
-var CGF_VERSION = "15";
+var CGF_VERSION = "16";
 if (window.AppUpdate) {
   window.addEventListener("load", function () {
-    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=15" });
+    AppUpdate.start({ version: CGF_VERSION, swUrl: "sw.js?v=16" });
   });
 }
 </script>
@@ -2420,6 +2420,7 @@ body:not(.welcome-on) .wotype.sel{background:var(--wash) !important;border-color
           <li><a href="#frontCreator">About</a></li>
           <li><a href="#">Careers</a></li>
           <li><a href="#">Contact us</a></li>
+          <li><a href="mailto:CurlyGurlFitness@gmail.com">CurlyGurlFitness@gmail.com</a></li>
           <li><a href="#">Privacy and legal</a></li>
           <li><a href="#">Cookie settings</a></li>
         </ul>
@@ -16850,7 +16851,7 @@ async function enablePhoneAlerts(){
   try {
     const perm = await Notification.requestPermission();
     if(perm!=="granted"){ await refreshPushState(); pushNote = PushAlerts.stateMessage(pushStateNow) || PushAlerts.copy.failed; return false; }
-    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=15")));
+    const reg = await (navigator.serviceWorker.getRegistration().then(r=>r || navigator.serviceWorker.register("sw.js?v=16")));
     await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if(!sub) sub = await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:PushAlerts.urlBase64ToUint8Array(PushAlerts.VAPID_PUBLIC_KEY)});
