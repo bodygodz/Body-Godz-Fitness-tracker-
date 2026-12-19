@@ -31,7 +31,7 @@ test("the logged-out nav uses the reference labels in order", function () {
   assert.equal(nav.indexOf("As seen in"), -1);
   assert.equal(html.indexOf('id="mktSignIn"') >= 0, true);
   assert.equal(html.indexOf('id="mktStart"') >= 0, true);
-  assert.equal(html.indexOf('href="marketing-chrome.css?v=4"') >= 0, true);
+  assert.equal(html.indexOf('href="marketing-chrome.css?v=3"') >= 0, true);
   assert.equal(html.indexOf('src="marketing-chrome.js?v=1"') >= 0, true);
 });
 
@@ -43,8 +43,12 @@ test("the logged-out footer keeps the five columns and the signature", function 
   });
   assert.equal(foot.indexOf("Trainerize"), -1);
   assert.equal(foot.indexOf("As seen in"), -1);
-  assert.equal(foot.indexOf('href="mailto:CurlyGurlFitness@gmail.com"') >= 0, true);
-  assert.equal(foot.indexOf("CurlyGurlFitness@gmail.com") >= 0, true);
+  const company = foot.slice(foot.indexOf("<h2>Company</h2>"), foot.indexOf("<h2>Resources</h2>"));
+  assert.equal(company.indexOf("Careers") < company.indexOf("Contact us"), true);
+  assert.equal(company.indexOf("Contact us") < company.indexOf("mailto:CurlyGurlFitness@gmail.com"), true);
+  assert.equal(company.indexOf("mailto:CurlyGurlFitness@gmail.com") < company.indexOf("Privacy and legal"), true);
+  assert.equal(foot.split("CurlyGurlFitness@gmail.com").length - 1, 2);
+  assert.equal(foot.indexOf("mkt-foot-mail"), -1);
   assert.equal(foot.indexOf("icloud"), -1);
   assert.equal(html.indexOf('id="frontCreator"') >= 0, true);
   assert.equal(html.indexOf("class=\"welcome-script\"") >= 0, true);
